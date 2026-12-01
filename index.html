@@ -1637,15 +1637,18 @@ function doneClose(){var o=G("rd_done");if(o)o.remove();var v=G("rd_prev");if(v)
 function hhmm(t){var d=new Date(t);return d.getDate()+" "+MES[d.getMonth()]+", "+p2(d.getHours())+":"+p2(d.getMinutes())}
 function p2(n){return String(n).padStart(2,"0")}
 function canSh(D){try{var fl=new File([D.d],D.fn,{type:"application/pdf"});return !!(navigator.canShare&&navigator.canShare({files:[fl]}))}catch(e){return false}}
+/* 30 nov: al compartir, el nombre del PDF se copia para pegarlo en el Asunto (el menú de compartir no tiene campo de asunto, ni en iPhone ni en Android) */
+var AVNM="Al compartir se copia el nombre del PDF: en el correo, pégalo en Asunto.";
+function cpNm(fn){var t=String(fn).replace(/\.pdf$/i,"");try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){})}catch(e){}return t}
 async function reSave(D){var dl=null;if(window.claude){try{dl=await window.claude.use("downloads")}catch(e){dl=null}}
   if(dl){await dl.save({filename:D.fn,data:D.d});return "PDF guardado de nuevo."}
-  if(canSh(D)){try{await navigator.share({files:[new File([D.d],D.fn,{type:"application/pdf"})]});return ""}catch(e){if(e&&e.name==="AbortError")return ""}}
+  if(canSh(D)){try{var t=cpNm(D.fn);await navigator.share({files:[new File([D.d],D.fn,{type:"application/pdf"})],title:t});return ""}catch(e){if(e&&e.name==="AbortError")return ""}}
   var u=URL.createObjectURL(new Blob([D.d],{type:"application/pdf"})),a=document.createElement("a");a.href=u;a.download=D.fn;document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);return "PDF guardado de nuevo."}
 /* revisión antes de guardar: el generador espera aquí hasta que se guarda o se corrige */
 async function saveNow(fn,data){var dl=null;if(window.claude){try{dl=await window.claude.use("downloads")}catch(e){dl=null}}
   if(dl){await dl.save({filename:fn,data:data});return}
   var fl=null;try{fl=new File([data],fn,{type:"application/pdf"})}catch(e){}
-  if(fl&&navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl]});return}
+  if(fl&&navigator.canShare&&navigator.canShare({files:[fl]})){var t=cpNm(fn);await navigator.share({files:[fl],title:t});return}
   var u=URL.createObjectURL(new Blob([data],{type:"application/pdf"})),a=document.createElement("a");a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}
 
 /* dibuja el PDF con pdf.js (incluido en la página) */
@@ -1668,7 +1671,7 @@ window.rdOut=function(f,fn,data){CAP={d:data,t:Date.now()};return new Promise(fu
   sv.onclick=async function(){sv.disabled=fix.disabled=true;st.textContent="";
     try{await saveNow(fn,data);try{if(window.rdSaved)window.rdSaved(f,fn,snap(f))}catch(_){}end();ok()}
     catch(e){sv.disabled=fix.disabled=false;if(e&&(e.name==="AbortError"||e.code==="declined")){st.textContent="No se guardó. Toca «"+sv.textContent+"» otra vez o «Corregir»."}else st.textContent="No se pudo guardar: "+((e&&e.message)||e)}};
-  bb.append(fix,sv);ft.append(st,bb,el("p","rdvn","Toca el reporte para ampliarlo."));
+  bb.append(fix,sv);ft.append(st,bb);if(sv.textContent==="Guardar o compartir")ft.append(el("p","rdvn",AVNM));ft.append(el("p","rdvn","Toca el reporte para ampliarlo."));
   o.append(h,w,ft);document.body.append(o);document.body.style.overflow="hidden"})};
 function doneOpen(f){var D=DONE[f];if(!D)return;doneClose();D.bar=0;var c=FS[f],I=D.i||[];
   var o=el("div","rdz"),p=el("div","rdzp"),b=el("div","rdzb"),hd=el("div","rdzh"),ic=el("div","rdzi","✓"),tt=el("div"),st=el("p","rdzs");o.id="rd_done";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Reporte generado");
@@ -1677,7 +1680,7 @@ function doneOpen(f){var D=DONE[f];if(!D)return;doneClose();D.bar=0;var c=FS[f],
   var mk=function(l,fn,cls){var x=el("button",cls||null,l);x.type="button";x.onclick=fn;return x};
   var after=function(){DONE[f]=null;doneClose()};
   b.append(hd,sm);
-  if(D.d){var sv=mk(window.claude||!canSh(D)?"Guardar PDF de nuevo":"Compartir PDF",async function(){sv.disabled=true;st.textContent="";try{st.textContent=await reSave(D)}catch(e){st.textContent=e&&e.code==="declined"?"Descarga cancelada.":"No se pudo guardar: "+((e&&e.message)||e)}sv.disabled=false});b.append(sv)}
+  if(D.d){var sv=mk(window.claude||!canSh(D)?"Guardar PDF de nuevo":"Compartir PDF",async function(){sv.disabled=true;st.textContent="";try{st.textContent=await reSave(D)}catch(e){st.textContent=e&&e.code==="declined"?"Descarga cancelada.":"No se pudo guardar: "+((e&&e.message)||e)}sv.disabled=false});b.append(sv);if(!window.claude&&canSh(D))b.append(el("p","rdcm",AVNM))}
   var nx=[].slice.call(document.querySelectorAll("#"+c.p+"sis button"));
   if(nx.length)b.append(mk(nx.length===1?nx[0].textContent.replace(/^Reporte del s/,"S"):"Siguiente módulo",function(){after();if(view()!==f)go(f);if(nx.length===1)nx[0].click();else setTimeout(function(){G(c.p+"sis").scrollIntoView({behavior:"smooth",block:"center"})},200)}));
   var g2=el("div","rdz2"),h=I[2],H=MAIN&&h?hosp():{};
@@ -2455,7 +2458,7 @@ function draw(){var home=G("home");if(!home)return;var L=list(),pc=G("rd_pc");
     q.onclick=function(){arm(q,function(){drop(it.id);draw()},"¿Quitar? Toca otra vez")};
     if(falta)bt.append(btn("pri",nf?"Foto · "+lbl(it,nf):"Tomar foto"+(it.n>1?" · "+lbl(it,0):""),function(){shoot(it.id)}));
     else{var se=btn("pri","Guardar o compartir");se.onclick=function(){send(it.id,se)};bt.append(se,btn("sec","+ Hoja",function(){shoot(it.id)}))}
-    bt.append(q);k.append(bt);pc.append(k)})}
+    bt.append(q);k.append(bt);if(!falta&&!window.claude)k.append(el("p","rdcm","Al compartir se copia el nombre del PDF: en el correo, pégalo en Asunto."));pc.append(k)})}
 function drop(id){var L=list(),t=L.filter(function(y){return y.id===id})[0];store(L.filter(function(y){return y.id!==id}));if(t)t.fotos.forEach(function(p){del(p.k).catch(function(){})})}
 setInterval(function(){try{if(G("home")&&!G("home").classList.contains("hide"))draw()}catch(e){}},800);setTimeout(draw,600);
 
@@ -2518,7 +2521,7 @@ function prep(it){var k=pkey(it);if(PDFC[it.id]&&PDFC[it.id].k===k)return PDFC[i
 function ready(it){var c=PDFC[it.id];return c&&c.k===pkey(it)&&c.d?c.d:null}
 async function out(it,data){var fl=new File([data],it.fn,{type:"application/pdf"});
   if(window.claude){var dl=await window.claude.use("downloads");await dl.save({filename:it.fn,data:data});return}
-  if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],title:it.fn.replace(/\.pdf$/i,"")});return}
+  if(navigator.canShare&&navigator.canShare({files:[fl]})){var t=it.fn.replace(/\.pdf$/i,"");try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){})}catch(e){}await navigator.share({files:[fl],title:t});return}
   var u=URL.createObjectURL(new Blob([data],{type:"application/pdf"})),a=document.createElement("a");a.href=u;a.download=it.fn;document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}
 async function send(id,b){var it=list().filter(function(y){return y.id===id})[0];if(!it)return;var t0=b.textContent,d=ready(it);b.disabled=true;
   try{if(!d){b.textContent="Armando el PDF…";d=await prep(it);PDFC[it.id].d=d}
