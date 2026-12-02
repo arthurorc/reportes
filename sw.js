@@ -76,4 +76,4 @@ async function revisar(c, guardada) {
   } catch (_) { /* sin red: se queda la guardada */ }
 }
 
-/* 2026-12-02d - sin lector de hoja (quitado) */
+/* 2026-12-02e - txt: area desde el equipo elegido */

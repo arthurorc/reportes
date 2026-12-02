@@ -2452,7 +2452,7 @@ function tdat(f,I){var suc=String(window.NB_SUC||"").toUpperCase(),ck=function(i
   var rf=(LS.get("rd_ref")||{})[f];if(rf&&rf.falla&&(!rf.serie||!I.s||cl(rf.serie)===cl(I.s))&&(f==="B"||!t.INC_DES))t.INC_DES=rf.falla;
   if(!t.UNI_JEF&&(f==="A"||f==="B"))t.UNI_JEF=val(f==="A"?"a_rp":"b_rp");
   ["SRV_FEC","INC_CIE"].forEach(function(k){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(t[k]||"");if(m)t[k]=m[3]+"-"+m[2]+"-"+m[1]});
-  t.UNI_NOM=I.h||"";if(!t.REP_FOL)t.REP_FOL=I.folio||"";if(!t.EQ_SER)t.EQ_SER=I.s||"";if(!t.EQ_MOD)t.EQ_MOD=I.eq||"";if(t.DOC_TIPO)t.DOC_TIPO=sA(t.DOC_TIPO).replace(/^MANTENIMIENTO\s+/,"");return t}
+  var dr=LS.get((window.REFD?"rd_":"rdm_")+f)||{};if(!t.UNI_AREA&&dr.i&&dr.i[3])t.UNI_AREA=String(dr.i[3]).trim();t.UNI_NOM=I.h||"";if(!t.REP_FOL)t.REP_FOL=I.folio||"";if(!t.EQ_SER)t.EQ_SER=I.s||"";if(!t.EQ_MOD)t.EQ_MOD=I.eq||"";if(t.DOC_TIPO)t.DOC_TIPO=sA(t.DOC_TIPO).replace(/^MANTENIMIENTO\s+/,"");return t}
 function add(f,fn){var I=LAST[f]&&LAST[f].fn===fn?LAST[f]:{fn:fn,f:f,h:"",s:"",eq:"",folio:"",fecha:""},L=list();
   if(L.some(function(x){return x.reps.some(function(r){return r.fn===fn})}))return;
   var sk=window.SIS&&I.h&&I.s?window.SIS[I.h+"|"+I.s.replace(/\s+/g,"")]:null,key=sk?f+"|"+I.h+"|"+sk+"|"+I.fecha:null,g=key?L.filter(function(x){return x.key===key})[0]:null,rep={fn:fn,eq:I.eq,s:I.s,folio:I.folio,x:info(f,I)};
