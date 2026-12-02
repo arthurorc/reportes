@@ -596,6 +596,8 @@ const P1=pad("k1_cc","k1_cb",()=>rev1()),P2=pad("k2_jc","k2_jb",()=>rev2());
 /* ---------- quién firma ---------- */
 function yo(box,cb){const b=$(box);b.textContent="";{const i=document.createElement("input");i.id=box+"_n";i.autocapitalize="characters";i.placeholder="Tu nombre";i.value=SP.get("un","");i.addEventListener("input",()=>{SP.set("un",i.value.trim());cb()});b.append(i);if(FIRMA.get()){const la=el("label"),c=document.createElement("input");c.type="checkbox";c.id=box+"_s";c.checked=true;c.style.width="auto";c.style.marginRight="8px";c.onchange=cb;la.append(c,document.createTextNode("Poner mi firma guardada"));la.style.color="var(--tx)";b.append(la)}}}
 yo("k1_yo",()=>rev1());yo("k2_yo",()=>rev2());
+/* se vuelve a armar cuando llega la firma del perfil (Mi perfil) */
+window.evYo=()=>{yo("k1_yo",()=>rev1());yo("k2_yo",()=>rev2());rev1();rev2()};
 const miNombre=box=>(($(box+"_n")||{}).value||"").trim();
 const miFirma=box=>(($(box+"_s")||{}).checked?FIRMA.get():null);
 /* ---------- formularios ---------- */
@@ -2131,7 +2133,7 @@ async function badge(){var n=0;try{if(USER)n=(await IDB.all("cola")).filter(func
 /* ---------- perfil ---------- */
 var PFD=LS.get("nb_pf_dirty")||{},fromSrv=false;
 function dirty(k){PFD[k]=1;LS.set("nb_pf_dirty",PFD)}
-(function(){var F=window.FIRMA;if(!F||F.__nb)return;var s0=F.set;F.set=function(d){var r=s0.call(F,d);if(r&&!fromSrv&&USER){dirty("firma");setTimeout(sync,50)}return r};F.__nb=1})();
+(function(){var F=window.FIRMA;if(!F||F.__nb)return;var s0=F.set;F.set=function(d){var r=s0.call(F,d);if(r&&!fromSrv&&USER){dirty("firma");setTimeout(sync,50)}if(r)setTimeout(function(){try{applyPerfil()}catch(e){}},0);return r};F.__nb=1})();
 async function loadPerfil(){if(!sb||!USER)return;
   try{var r=await sb.from("perfiles").select("*").eq("id",USER.id).maybeSingle();if(r.error)throw r.error;var d=r.data||{};
     var loc=PERF||{};PERF={email:d.email||USER.email,nombre:PFD.datos?loc.nombre:d.nombre||"",no_empleado:PFD.datos?loc.no_empleado:d.no_empleado||"",sucursal:PFD.datos?loc.sucursal:d.sucursal||"",zona:d.zona||""};
@@ -2144,10 +2146,12 @@ async function syncPerfil(){if(!sb||!USER||!(PFD.datos||PFD.firma))return;var u=
   if(PFD.firma)u.firma=(window.FIRMA&&FIRMA.get())||null;
   var r=await sb.from("perfiles").update(u).eq("id",USER.id);if(r.error)throw r.error;PFD={};LS.del("nb_pf_dirty")}
 function applyPerfil(){var P=PERF||{};window.NB_SUC=str(P.sucursal);
+  /* check lists (desinstalación y descontaminación): si ya hay firma en el perfil y aún no sale la casilla, se rearman */
+  try{if(window.evYo&&window.FIRMA&&FIRMA.get()&&G("k1_yo")&&!G("k1_yo_s"))evYo()}catch(e){}
   var set=function(id,v,ro){var e=G(id);if(!e)return;if(v&&e.value!==v){e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))}if(ro){e.readOnly=!!v;e.classList.toggle("nbro",!!v)}};
-  ["a_un","b_un","d_un"].forEach(function(id){set(id,str(P.nombre).toUpperCase(),1)});["a_ue","d_ue"].forEach(function(id){set(id,str(P.no_empleado),1)});
+  ["a_un","b_un","d_un","k1_yo_n","k2_yo_n"].forEach(function(id){set(id,str(P.nombre).toUpperCase(),1)});["a_ue","d_ue"].forEach(function(id){set(id,str(P.no_empleado),1)});
   var se=G("d_se");if(se&&!str(se.value)&&P.sucursal)set("d_se",str(P.sucursal).toUpperCase());
-  ["a_un","b_un","d_un"].forEach(function(id){var e=G(id),c=e&&e.closest(".c");if(!c||c.querySelector(".nbpf"))return;var b=btn("nbpf lk","Cambiar nombre, número o firma en Mi perfil",function(){openPerfil(false)});c.append(b)});
+  ["a_un","b_un","d_un","k1_yo_n","k2_yo_n"].forEach(function(id){var e=G(id),c=e&&e.closest(".c");if(!c||c.querySelector(".nbpf"))return;var b=btn("nbpf lk","Cambiar nombre, número o firma en Mi perfil",function(){openPerfil(false)});if(/_yo_n$/.test(id))G(id.slice(0,-2)).after(b);else c.append(b)});
   var a=G("nb_acct");if(a){var ini=str(P.nombre).replace(/^(ING|LIC|QFB|TEC|DR|DRA)\.?\s+/i,"").split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0]}).join("")||(USER&&USER.email?USER.email[0]:"?");a.textContent=ini.toUpperCase()}}
 
 function ovl(title,closeTxt,onClose){var o=el("div","rdo nbo"),p=el("div","rdp"),h=el("div","rdph"),b=el("div","rdpb");
