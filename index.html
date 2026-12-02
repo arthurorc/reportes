@@ -1544,7 +1544,9 @@ function pickH(){var H=hosp(),mine=LS.get("bio_mh")||[],o=el("div","rdo"),p=el("
   q.addEventListener("input",draw);draw();document.body.append(o);document.body.style.overflow="hidden"}
 function title(){var hb=document.querySelector(".hdr b");if(hb&&hb.dataset.t0)hb.textContent=document.body.dataset.v==="home"?"Reportes":hb.dataset.t0}
 function tabs(){title();var t=G("rd_tab");if(!t)return;var v=document.body.dataset.v;[].forEach.call(t.children,function(b){b.classList.toggle("on",b.dataset.v===v)})}
-function setupHome(){var home=G("home");if(!home||home.dataset.rd)return;home.dataset.rd="1";var first=firstCard(home),h2=first&&first.querySelector("h2");if(h2)h2.textContent="Nuevo reporte";var hb=document.querySelector(".hdr b");if(hb){var T0=hb.textContent;hb.dataset.t0=T0}
+function setupHome(){var home=G("home");if(!home||home.dataset.rd)return;home.dataset.rd="1";
+  /* abrir un formato desde la lista con un reporte que ya generó su PDF: empieza uno nuevo */
+  [["ha","A"],["hb","B"],["hd","D"]].forEach(function(x){var b=G(x[0]);if(b)b.addEventListener("click",function(){var d=LS.get(NS+x[1]);if(d&&d.done)reset(x[1])},true)});var first=firstCard(home),h2=first&&first.querySelector("h2");if(h2)h2.textContent="Nuevo reporte";var hb=document.querySelector(".hdr b");if(hb){var T0=hb.textContent;hb.dataset.t0=T0}
   if(!MAIN)return;document.body.classList.add("rdm");
   ["hc","he"].forEach(function(id){var c=G(id)&&G(id).closest(".c");if(c)c.classList.add("rdhide")});
   var sr=btn("rdsr",null,function(){G("hc").click();var q=G("c_q");if(q){q.value="";ev(q,"input");try{q.focus()}catch(e){}}});sr.innerHTML=svg('<circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path>',20);sr.append(document.createTextNode("Serie, equipo u hospital"));home.insertBefore(sr,home.firstChild);var pb=btn("rdpaste",null,pasteOv);pb.innerHTML=svg('<rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path>',20);pb.append(document.createTextNode("Pegar correo de reporte"));home.insertBefore(pb,sr.nextSibling);
@@ -1559,7 +1561,7 @@ function setupHome(){var home=G("home");if(!home||home.dataset.rd)return;home.da
   document.body.append(t)}
 function drawHome(){var home=G("home");if(!home)return;setupHome();var first=firstCard(home);if(!first)return;
   var co=G("rd_co")||el("div");co.id="rd_co";co.textContent="";var n=0;
-  FK.forEach(function(f){var d=LS.get(NS+f);if(!d||!d.i||tiedP(f))return;n++;var B=sbarB(f),ok=B.filter(function(b){return b.classList.contains("ok")}).length,k=el("div","rdk"),a=el("div","rdk1"),r=el("div","rdk4"),pg=el("div","rdkp"),bt=el("div","rdk5"),ti=(d.v&&d.v[FS[f].p+"ti"])||"";
+  FK.forEach(function(f){var d=LS.get(NS+f);if(!d||!d.i||d.done||tiedP(f))return;n++;/* con PDF generado ya está en «Por cerrar» */var B=sbarB(f),ok=B.filter(function(b){return b.classList.contains("ok")}).length,k=el("div","rdk"),a=el("div","rdk1"),r=el("div","rdk4"),pg=el("div","rdkp"),bt=el("div","rdk5"),ti=(d.v&&d.v[FS[f].p+"ti"])||"";
     a.append(el("span",null,"EN CURSO · "+FS[f].n.toUpperCase()),el("span",null,d.done?"PDF generado":ago(d.t)));
     if(d.i[0])r.append(el("span","rdks",d.i[0]));if(d.i[2])r.append(el("span",null,d.i[2]));
     B.forEach(function(b,i){var s=el("i");if(b.classList.contains("ok"))s.className="on";pg.append(s)});
