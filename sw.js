@@ -4,13 +4,15 @@
 const C = "reportesprueba";
 const IDX = new URL("./", self.location).href;
 const NUEVA = new URL("__nueva", self.location).href;
-const EXTRA = ["manifest.json", "icono.png"].map(u => new URL(u, self.location).href);
+const EXTRA = ["manifest.json", "icono.png", "icono-192.png", "icono-maskable.png"].map(u => new URL(u, self.location).href);
+/* lector de folio y serie: se guarda para que funcione sin red */
+const OCR = ["ocr_tesseract.js", "ocr_eng.js", "ocr_worker.js", "ocr_core.wasm.js"].map(u => new URL(u, self.location).href);
 
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
     const c = await caches.open(C);
     await c.add(new Request(IDX, { cache: "reload" }));
-    await Promise.all(EXTRA.map(u => c.add(new Request(u, { cache: "reload" })).catch(() => {})));
+    await Promise.all(EXTRA.concat(OCR).map(u => c.add(new Request(u, { cache: "reload" })).catch(() => {})));
     await self.skipWaiting();
   })());
 });
@@ -31,6 +33,7 @@ self.addEventListener("fetch", e => {
   if (EXTRA.includes(u.origin + u.pathname)) {
     e.respondWith(caches.match(u.origin + u.pathname).then(x => x || fetch(r)));
   }
+  if (OCR.includes(u.origin + u.pathname)) e.respondWith(ocr(u.origin + u.pathname, r));
 });
 
 async function pagina() {
@@ -49,6 +52,15 @@ async function pagina() {
       "Ábrela una vez con señal y después funcionará sin red.</p></body>",
       { headers: { "Content-Type": "text/html; charset=utf-8" } }) };
   }
+}
+
+async function ocr(url, r) {
+  const c = await caches.open(C);
+  const x = await c.match(url);
+  if (x) return x;
+  const res = await fetch(r);
+  if (res.ok && res.type === "basic") await c.put(url, res.clone());
+  return res;
 }
 
 async function huella(res) {
@@ -72,4 +84,4 @@ async function revisar(c, guardada) {
   } catch (_) { /* sin red: se queda la guardada */ }
 }
 
-/* icono 2026-12-02 - guarda con cache reload */
+/* 2026-12-02b - iconos 192 y maskable y lector OCR sin red */
