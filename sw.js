@@ -84,4 +84,4 @@ async function revisar(c, guardada) {
   } catch (_) { /* sin red: se queda la guardada */ }
 }
 
-/* 2026-12-02b - iconos 192 y maskable y lector OCR sin red */
+/* 2026-12-02c - nombre definitivo: Reporte de servicio */

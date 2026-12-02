@@ -1,6 +1,6 @@
 {
-  "name": "Reportes con cuentas (prueba)",
-  "short_name": "Rep. nube",
+  "name": "Reporte de servicio",
+  "short_name": "Reportes",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

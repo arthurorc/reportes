@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icono.png" sizes="512x512">
-<meta name="apple-mobile-web-app-title" content="Rep. nube">
+<meta name="apple-mobile-web-app-title" content="Reportes">
 <meta name="theme-color" content="#0b4f8f">
 <script id="nbBoot">
 /* Copia de prueba con cuentas (Supabase), 25 nov 2026.
@@ -68,7 +68,7 @@ cargar(f,el){if(!f)return;const im=new Image(),u=URL.createObjectURL(f);el&&(el.
 window.addEventListener("load",()=>{try{FIRMA.pinta()}catch(e){}});
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Reportes con cuentas (prueba)</title>
+<title>Reporte de servicio</title>
 <script>/* datos del Excel BASE_BIODIST: contacto principal y teléfono por hospital; manda el Excel */window.CONT=NB_BASE.cont;window.XL=(sv,db)=>{sv=sv||["","",""];db=db||["","",""];return [0,1,2].map(i=>String(db[i]||"").trim()?db[i]:(sv[i]||""))};window.MARCAS=NB_BASE.marcas;window.IMSSO=NB_BASE.imsso;window.MARCAE=NB_BASE.marcae;window.MARCA=(m,h,s)=>{const N=x=>String(x||"").toUpperCase().replace(/[^A-Z0-9]/g,"");return (h&&MARCAE[h+"|"+N(s)])||MARCAS[N(m)]||""};window.CN=(h,i)=>(window.CONT&&CONT[h]&&CONT[h][i])||"";</script>
 
 <script>!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t=t||self).PDFLib={})}(this,(function(t){"use strict";
@@ -2175,7 +2175,7 @@ function openPerfil(first){var old=document.querySelector(".nbo");if(old)old.rem
     try{await syncPerfil();msg.textContent="Perfil guardado en tu cuenta.";msg.className="nbm ok"}catch(e){msg.textContent=isNet(e)?"Guardado en el teléfono; se sube a tu cuenta cuando haya señal.":"Guardado en el teléfono. No se pudo subir: "+((e&&e.message)||e);msg.className="nbm"}sv.disabled=false});
   var rb=btn(null,"Revisar si hay base nueva",async function(){if(!navigator.onLine)return toast("Sin señal.","er");rb.disabled=true;await loadBase(false,true);rb.disabled=false;if(!G("nb_base"))toast("La base del teléfono está al día.")});
   var out=btn("nbout","Cerrar sesión",function(){salir(out)});
-  b.append(el("div","nbsp"),sv,msg,el("div","nbsp"),rb,el("div","nbsp"),out,el("p","nbn","Versión de prueba con cuentas · reportes guardados en la nube."))}
+  b.append(el("div","nbsp"),sv,msg,el("div","nbsp"),rb,el("div","nbsp"),out,el("p","nbn","Reportes guardados en la nube."))}
 
 async function salir(b){if(COLA&&!b.dataset.ok){b.dataset.ok="1";b.textContent="Tienes "+COLA+" sin subir. Toca otra vez para salir de todos modos";return}
   try{await sb.auth.signOut({scope:"local"})}catch(e){}LS.del(AUTHK);USER=null;PERF=null;LS.del("nb_perfil");LS.del("nb_pf_dirty");PFD={};DEL=[];LS.del("nb_del");try{await IDB.clear("mis")}catch(e){}
