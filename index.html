@@ -2419,9 +2419,16 @@ function tx(mode,fn){return db().then(function(d){return new Promise(function(ok
 var put=function(k,v){return tx("readwrite",function(s){return s.put(v,k)})},get=function(k){return tx("readonly",function(s){return s.get(k)})},del=function(k){return tx("readwrite",function(s){return s.delete(k)})};
 
 /* el reporte entra a "Por cerrar" cuando se guarda el PDF */
+/* datos del reporte para el .txt (se leen de la pantalla al guardar el PDF) */
+function val(id){var e=G(id);return e?String(e.value||"").trim():""}
+function sel(id){var e=G(id);if(!e)return "";if(e.selectedOptions&&e.selectedOptions[0]&&e.value)return String(e.selectedOptions[0].textContent||"").trim();return String(e.value||"").trim()}
+function info(f,I){try{var P={A:["a_ti","a_pr","a_co","a_un"],B:[null,"b_ds",null,"b_un"],D:["d_ti","d_pr","d_co","d_un"]}[f]||[],
+    proc=f==="B"?"CORRECTIVO":sA(sel(P[0])).replace(/^MANTENIMIENTO /,""),rf=LS.get("rd_ref"),al="";
+  if(rf&&rf.alias&&(!rf.serie||!I.s||cl(rf.serie)===cl(I.s)))al=String(rf.alias);
+  return {proc:proc,res:[P[1]&&val(P[1]),P[2]&&val(P[2])].filter(Boolean).join(" ; "),esp:P[3]?val(P[3]):"",alias:al}}catch(e){return {}}}
 function add(f,fn){var I=LAST[f]&&LAST[f].fn===fn?LAST[f]:{fn:fn,f:f,h:"",s:"",eq:"",folio:"",fecha:""},L=list();
   if(L.some(function(x){return x.reps.some(function(r){return r.fn===fn})}))return;
-  var sk=window.SIS&&I.h&&I.s?window.SIS[I.h+"|"+I.s.replace(/\s+/g,"")]:null,key=sk?f+"|"+I.h+"|"+sk+"|"+I.fecha:null,g=key?L.filter(function(x){return x.key===key})[0]:null,rep={fn:fn,eq:I.eq,s:I.s,folio:I.folio};
+  var sk=window.SIS&&I.h&&I.s?window.SIS[I.h+"|"+I.s.replace(/\s+/g,"")]:null,key=sk?f+"|"+I.h+"|"+sk+"|"+I.fecha:null,g=key?L.filter(function(x){return x.key===key})[0]:null,rep={fn:fn,eq:I.eq,s:I.s,folio:I.folio,x:info(f,I)};
   if(g){g.reps.push(rep);g.n=g.reps.length}
   else L.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),f:f,fn:fn,h:I.h,eq:sk||I.eq,s:I.s,folio:I.folio,fecha:I.fecha,key:key,reps:[rep],n:1,fotos:[]});
   store(L);JUST=Date.now();setTimeout(draw,50)}
@@ -2456,14 +2463,15 @@ function draw(){var home=G("home");if(!home)return;var L=list(),pc=G("rd_pc");
       x.onclick=function(){arm(x,function(){var L2=list(),t=L2.filter(function(y){return y.id===it.id})[0];if(!t)return;var g=t.fotos.splice(i,1)[0];store(L2);if(g)del(g.k).catch(function(){});draw()},"?")};s.append(x);fs.append(s)});k.append(fs)}
     var bt=el("div","rdpb5"),q=btn("sec","Quitar");
     q.onclick=function(){arm(q,function(){drop(it.id);draw()},"¿Quitar? Toca otra vez")};
-    if(falta)bt.append(btn("pri",nf?"Foto · "+lbl(it,nf):"Tomar foto"+(it.n>1?" · "+lbl(it,0):""),function(){shoot(it.id)}));
-    else{var se=btn("pri","Guardar o compartir");se.onclick=function(){send(it.id,se)};bt.append(se,btn("sec","+ Hoja",function(){shoot(it.id)}))}
-    bt.append(q);k.append(bt);if(!falta&&!window.claude)k.append(el("p","rdcm","Al compartir se copia el nombre del PDF: en el correo, pégalo en Asunto."));pc.append(k)})}
+    if(falta)bt.append(btn("pri",nf?"Foto · "+lbl(it,nf):"Tomar foto"+(it.n>1?" · "+lbl(it,0):""),function(){shoot(it.id)}),btn("sec","Galería",function(){shoot(it.id,1)}));
+    else{var se=btn("pri","Guardar o compartir");se.onclick=function(){send(it.id,se)};bt.append(se,btn("sec","+ Hoja",function(){shoot(it.id)}),btn("sec","Galería",function(){shoot(it.id,1)}))}
+    if(it.fotos.some(function(p){return p.sc===0}))k.append(el("p","rdcm","⚠ Una hoja no parece traer sello ni firma de color."));
+    bt.append(q);k.append(bt);if(!falta&&!window.claude)k.append(el("p","rdcm","Se comparte el PDF y un .txt. El asunto estándar se copia: si el correo no lo trae, pégalo en Asunto."));pc.append(k)})}
 function drop(id){var L=list(),t=L.filter(function(y){return y.id===id})[0];store(L.filter(function(y){return y.id!==id}));if(t)t.fotos.forEach(function(p){del(p.k).catch(function(){})})}
 setInterval(function(){try{if(G("home")&&!G("home").classList.contains("hide"))draw()}catch(e){}},800);setTimeout(draw,600);
 
 /* ---------- 4. foto de la hoja: recorte de 4 esquinas, enderezado y filtro "escáner" ---------- */
-function shoot(id){var inp=el("input");inp.type="file";inp.accept="image/*";inp.setAttribute("capture","environment");inp.style.display="none";document.body.append(inp);
+function shoot(id,gal){var inp=el("input");inp.type="file";inp.accept=gal?"image/jpeg,image/png":"image/*";if(!gal)inp.setAttribute("capture","environment");inp.style.display="none";document.body.append(inp);
   inp.onchange=function(){var fl=inp.files&&inp.files[0];inp.remove();if(!fl)return;var u=URL.createObjectURL(fl),im=new Image();
     im.onload=function(){edit(id,im,u)};im.onerror=function(){URL.revokeObjectURL(u);alertOv("No se pudo abrir la foto. Intenta otra vez.")};im.src=u};
   inp.click()}
@@ -2487,9 +2495,10 @@ function edit(id,im,url){var it=list().filter(function(y){return y.id===id})[0];
   var ok=btn("pri","Usar esta hoja",async function(){ok.disabled=true;ok.textContent="Procesando…";await new Promise(function(r){setTimeout(r,30)});
     try{var out=warp(src,P,scan),blob=await new Promise(function(r){out.toBlob(r,"image/jpeg",scan?.7:.75)}),th=document.createElement("canvas");th.width=104;th.height=Math.round(104*out.height/out.width);th.getContext("2d").drawImage(out,0,0,th.width,th.height);
       var key=id+"_"+Date.now().toString(36);await put(key,await blob.arrayBuffer());var L=list(),x=L.filter(function(y){return y.id===id})[0];if(!x){del(key);close();return}
-      x.fotos.push({k:key,th:th.toDataURL("image/jpeg",.5),w:out.width,h:out.height});store(L);close();draw()}
+      x.fotos.push({k:key,th:th.toDataURL("image/jpeg",.5),w:out.width,h:out.height,sc:out.col>=MINC?1:0});store(L);close();draw()}
     catch(e){ok.disabled=false;ok.textContent="Usar esta hoja";msg.textContent="No se pudo guardar la hoja: "+((e&&e.message)||e)}});
-  bb.append(md,mc);bb2.append(btn(null,"Cancelar",close),btn(null,"Otra foto",function(){close();shoot(id)}),ok);ft.append(msg,bb,bb2);
+  var tal=btn(null,"Sin recorte",function(){P=[[0,0],[SW,0],[SW,SH],[0,SH]];ok.onclick()});
+  bb.append(md,mc,tal);bb2.append(btn(null,"Cancelar",close),btn(null,"Otra foto",function(){close();shoot(id)}),ok);ft.append(msg,bb,bb2);
   o.append(h,w,ft);document.body.append(o);document.body.style.overflow="hidden";window.addEventListener("resize",lay);setTimeout(lay,30)}
 /* perspectiva: cuadrado unitario → cuadrilátero (Heckbert) y muestreo bilineal */
 function warp(src,P,scan){var d=function(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])},wq=(d(P[0],P[1])+d(P[3],P[2]))/2,hq=(d(P[0],P[3])+d(P[1],P[2]))/2,asp=hq/Math.max(1,wq),W,H;
@@ -2497,16 +2506,19 @@ function warp(src,P,scan){var d=function(a,b){return Math.hypot(a[0]-b[0],a[1]-b
   var x0=P[0][0],y0=P[0][1],x1=P[1][0],y1=P[1][1],x2=P[2][0],y2=P[2][1],x3=P[3][0],y3=P[3][1],dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3,g=0,hh=0;
   if(Math.abs(dx3)>1e-9||Math.abs(dy3)>1e-9){var den=dx1*dy2-dx2*dy1;g=(dx3*dy2-dx2*dy3)/den;hh=(dx1*dy3-dx3*dy1)/den}
   var a=x1-x0+g*x1,b=x3-x0+hh*x3,c=x0,dd=y1-y0+g*y1,e=y3-y0+hh*y3,f=y0;
-  var SW=src.width,SH=src.height,S=src.getContext("2d").getImageData(0,0,SW,SH).data,out=document.createElement("canvas");out.width=W;out.height=H;var oc=out.getContext("2d"),O=oc.createImageData(W,H),D=O.data,Lm=scan?new Uint8ClampedArray(W*H):null;
+  var col=0,H18=H*.18,SW=src.width,SH=src.height,S=src.getContext("2d").getImageData(0,0,SW,SH).data,out=document.createElement("canvas");out.width=W;out.height=H;var oc=out.getContext("2d"),O=oc.createImageData(W,H),D=O.data,Lm=scan?new Uint8ClampedArray(W*H):null;
   for(var j=0;j<H;j++){var v=(j+.5)/H;for(var i=0;i<W;i++){var u=(i+.5)/W,z=g*u+hh*v+1,X=(a*u+b*v+c)/z-.5,Y=(dd*u+e*v+f)/z-.5,xi=Math.floor(X),yi=Math.floor(Y),fx=X-xi,fy=Y-yi;
       if(xi<0){xi=0;fx=0}if(yi<0){yi=0;fy=0}if(xi>=SW-1){xi=SW-2;fx=1}if(yi>=SH-1){yi=SH-2;fy=1}
       var p=(yi*SW+xi)*4,q=p+SW*4,o=(j*W+i)*4,w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy;
       var R=S[p]*w00+S[p+4]*w10+S[q]*w01+S[q+4]*w11,Gc=S[p+1]*w00+S[p+5]*w10+S[q+1]*w01+S[q+5]*w11,B=S[p+2]*w00+S[p+6]*w10+S[q+2]*w01+S[q+6]*w11;
+      if(j>H18){var mx=Math.max(R,Gc,B);if(mx-Math.min(R,Gc,B)>70&&mx<215)col++}
       if(scan)Lm[j*W+i]=.299*R+.587*Gc+.114*B;else{D[o]=R;D[o+1]=Gc;D[o+2]=B;D[o+3]=255}}}
   if(scan){var I=new Uint32Array((W+1)*(H+1)),rr=Math.max(8,Math.round(W/22));for(j=0;j<H;j++){var s=0;for(i=0;i<W;i++){s+=Lm[j*W+i];I[(j+1)*(W+1)+i+1]=I[j*(W+1)+i+1]+s}}
     for(j=0;j<H;j++){var ya=Math.max(0,j-rr),yb=Math.min(H,j+rr+1);for(i=0;i<W;i++){var xa=Math.max(0,i-rr),xb=Math.min(W,i+rr+1),m=(I[yb*(W+1)+xb]-I[ya*(W+1)+xb]-I[yb*(W+1)+xa]+I[ya*(W+1)+xa])/((xb-xa)*(yb-ya)),
       t=Lm[j*W+i]/(m+1),vv=255*Math.min(1,Math.max(0,(t-.5)/(.9-.5))),o2=(j*W+i)*4;D[o2]=D[o2+1]=D[o2+2]=vv;D[o2+3]=255}}}
-  oc.putImageData(O,0,0);return out}
+  oc.putImageData(O,0,0);out.col=col;return out}
+/* aviso de sello: si la hoja no trae tinta de color (sello o firma azul) fuera del encabezado, se avisa antes de enviar. Ajustar MINC con hojas reales */
+var MINC=3000;
 
 /* ---------- 5. armar el PDF y enviarlo ---------- */
 async function build(it){var P=window.PDFLib;if(!P)throw new Error("falta pdf-lib");var doc=await P.PDFDocument.create();doc.setTitle(it.fn.replace(/\.pdf$/i,""));
@@ -2519,11 +2531,27 @@ async function build(it){var P=window.PDFLib;if(!P)throw new Error("falta pdf-li
 var PDFC={};function pkey(it){return it.fn+"|"+it.fotos.map(function(p){return p.k}).join(",")}
 function prep(it){var k=pkey(it);if(PDFC[it.id]&&PDFC[it.id].k===k)return PDFC[it.id].p;var p=build(it);PDFC[it.id]={k:k,p:p};p.catch(function(){if(PDFC[it.id]&&PDFC[it.id].k===k)delete PDFC[it.id]});return p}
 function ready(it){var c=PDFC[it.id];return c&&c.k===pkey(it)&&c.d?c.d:null}
-async function out(it,data){var fl=new File([data],it.fn,{type:"application/pdf"});
-  if(window.claude){var dl=await window.claude.use("downloads");await dl.save({filename:it.fn,data:data});return}
-  if(navigator.canShare&&navigator.canShare({files:[fl]})){var t=it.fn.replace(/\.pdf$/i,"");try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){})}catch(e){}await navigator.share({files:[fl],title:t});return}
+/* asunto estándar y archivo .txt para la automatización (campos de prueba; se ajustan cuando se confirmen) */
+var sx=function(v){return String(v==null?"":v).replace(/\s*[\r\n]+\s*/g," ; ").trim()};
+function subj(it){var r=it.reps[0]||{},x=r.x||{},se=/SIN SERIE/i.test(it.s||"")||!String(it.s||"").trim()?"SINSERIE":sA(it.s).replace(/[^A-Z0-9-]+/g,"-").replace(/^-+|-+$/g,""),
+    fo=it.folio?sA(it.folio).replace(/[^A-Z0-9-]+/g,"-").replace(/^-+|-+$/g,""):"SR";
+  return ["REPORTE",x.proc||"SERVICIO",fo,ab(it.h),se,it.fecha||""].join(" | ")}
+function txt(it){var L=[],suc=String(window.NB_SUC||"VERACRUZ").toUpperCase();
+  it.reps.forEach(function(r,i){var x=r.x||{};if(i)L.push("");if(it.reps.length>1)L.push("HOJA: "+(i+1)+"/"+it.reps.length);
+    L.push("FECHA_ACTIVIDAD: "+sx(it.fecha),"SUCURSAL: "+suc,"ALIAS: "+sx(x.alias),"HOSPITAL: "+sx(it.h),"ANALIZADOR: "+sx(r.eq||it.eq),"SERIE: "+sx(r.s||it.s),"REPORTE_JDE: "+sx(r.folio||it.folio),
+      "PROCESO: "+sx(x.proc),"PERTENECE: PROVEEDOR","RESUMEN: "+sx(x.res),"ESPECIALISTA: "+sx(x.esp))});
+  return L.join("\r\n")+"\r\n"}
+async function out(it,data){var fl=new File([data],it.fn,{type:"application/pdf"}),tn=it.fn.replace(/\.pdf$/i,".txt"),tx=new File([txt(it)],tn,{type:"text/plain"}),sb=subj(it);
+  if(window.claude){var dl=await window.claude.use("downloads");await dl.save({filename:it.fn,data:data});await dl.save({filename:tn,data:new TextEncoder().encode(txt(it))});return}
+  if(navigator.canShare&&navigator.canShare({files:[fl,tx]})){try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(sb).catch(function(){})}catch(e){}await navigator.share({files:[fl,tx],title:sb,text:sb});return}
+  if(navigator.canShare&&navigator.canShare({files:[fl]})){var t=sb;try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){})}catch(e){}await navigator.share({files:[fl],title:t});return}
   var u=URL.createObjectURL(new Blob([data],{type:"application/pdf"})),a=document.createElement("a");a.href=u;a.download=it.fn;document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}
-async function send(id,b){var it=list().filter(function(y){return y.id===id})[0];if(!it)return;var t0=b.textContent,d=ready(it);b.disabled=true;
+function askOv(t,yes,no){return new Promise(function(r){var o=el("div","rdz"),p=el("div","rdzp"),b=el("div","rdzb"),c=function(v){o.remove();document.body.style.overflow="";r(v)};
+  o.setAttribute("role","dialog");b.append(el("p",null,t),btn("pri",no,function(){c(false)}),btn(null,yes,function(){c(true)}));p.append(b);o.append(p);document.body.append(o);document.body.style.overflow="hidden"})}
+async function send(id,b){var it=list().filter(function(y){return y.id===id})[0];if(!it)return;var t0=b.textContent,d=ready(it);
+  var sin=it.fotos.map(function(p,i){return p.sc===0?i+1:0}).filter(Boolean);
+  if(sin.length&&!(await askOv((sin.length>1?"Las hojas "+sin.join(", ")+" no parecen traer":"La hoja "+sin[0]+" no parece traer")+" sello ni firma de color. Revisa que estén firmadas y selladas por el usuario.","Enviar de todos modos","Revisar antes")))return;
+  b.disabled=true;
   try{if(!d){b.textContent="Armando el PDF…";d=await prep(it);PDFC[it.id].d=d}
     await out(it,d);b.disabled=false;b.textContent=t0;doneOv(it)}
   catch(e){b.disabled=false;b.textContent=t0;if(e&&e.name==="AbortError")return;
