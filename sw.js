@@ -1,7 +1,7 @@
 /* Reporte de servicio - modo sin conexión.
    Guarda la página en el teléfono, la abre aunque no haya red y,
    cuando hay red, revisa en segundo plano si hay versión nueva. */
-const C = "reportesprueba";
+const C = "reportes";
 const IDX = new URL("./", self.location).href;
 const NUEVA = new URL("__nueva", self.location).href;
 const EXTRA = ["manifest.json", "icono.png", "icono-192.png", "icono-maskable.png"].map(u => new URL(u, self.location).href);

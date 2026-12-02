@@ -815,7 +815,7 @@ function mt(n,c){if(document.querySelector('meta[name="'+n+'"]'))return;var m=do
 function aviso(){if(document.getElementById("sw_av"))return;var b=document.createElement("button");b.id="sw_av";b.type="button";
 b.textContent="Hay una versión nueva. Toca aquí para actualizar (guarda antes lo que estés llenando).";
 b.style.cssText="position:fixed;left:10px;width:calc(100% - 20px);box-sizing:border-box;top:calc(env(safe-area-inset-top) + 8px);z-index:99999;background:#0b4f8f;color:#fff;border:0;border-radius:12px;padding:12px 14px;font:600 15px -apple-system,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);text-align:left";
-b.onclick=function(){b.textContent="Actualizando…";caches.open("reportesprueba").then(function(c){return c.delete("__nueva")}).then(function(){location.reload()},function(){location.reload()})};
+b.onclick=function(){b.textContent="Actualizando…";caches.open("reportes").then(function(c){return c.delete("__nueva")}).then(function(){location.reload()},function(){location.reload()})};
 document.body.append(b)}
 function revisa(){if(window.caches)caches.match("__nueva").then(function(r){if(r)aviso()}).catch(function(){})}
 navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.t==="nueva")revisa()});try{navigator.serviceWorker.startMessages()}catch(e){}
