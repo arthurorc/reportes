@@ -71,3 +71,5 @@ async function revisar(c, guardada) {
     for (const cl of await self.clients.matchAll({ type: "window" })) cl.postMessage({ t: "nueva" });
   } catch (_) { /* sin red: se queda la guardada */ }
 }
+
+/* icono 2026-12-02 */
