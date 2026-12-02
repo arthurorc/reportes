@@ -9,8 +9,8 @@ const EXTRA = ["manifest.json", "icono.png"].map(u => new URL(u, self.location).
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
     const c = await caches.open(C);
-    await c.add(IDX);
-    await Promise.all(EXTRA.map(u => c.add(u).catch(() => {})));
+    await c.add(new Request(IDX, { cache: "reload" }));
+    await Promise.all(EXTRA.map(u => c.add(new Request(u, { cache: "reload" })).catch(() => {})));
     await self.skipWaiting();
   })());
 });
@@ -72,4 +72,4 @@ async function revisar(c, guardada) {
   } catch (_) { /* sin red: se queda la guardada */ }
 }
 
-/* icono 2026-12-02 */
+/* icono 2026-12-02 - guarda con cache reload */
