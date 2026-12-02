@@ -2520,7 +2520,7 @@ function edit(id,im,url){var it=list().filter(function(y){return y.id===id})[0];
   var ok=btn("pri","Usar esta hoja",async function(){ok.disabled=true;ok.textContent="Procesando…";await new Promise(function(r){setTimeout(r,30)});
     try{var out=warp(src,P,scan),blob=await new Promise(function(r){out.toBlob(r,"image/jpeg",scan?.7:.75)}),th=document.createElement("canvas");th.width=104;th.height=Math.round(104*out.height/out.width);th.getContext("2d").drawImage(out,0,0,th.width,th.height);
       var key=id+"_"+Date.now().toString(36);await put(key,await blob.arrayBuffer());var L=list(),x=L.filter(function(y){return y.id===id})[0];if(!x){del(key);close();return}
-      var az=-1;try{az=azul(warp(src,P,false,800))}catch(e){}
+      var az=-1;try{az=azul(warp(src,P,false,1000))}catch(e){}
       x.fotos.push({k:key,th:th.toDataURL("image/jpeg",.5),w:out.width,h:out.height,az:az});store(L);close();draw()}
     catch(e){ok.disabled=false;ok.textContent="Usar esta hoja";msg.textContent="No se pudo guardar la hoja: "+((e&&e.message)||e)}});
   var tal=btn(null,"Sin recorte",function(){P=[[0,0],[SW,0],[SW,SH],[0,SH]];ok.onclick()});
@@ -2544,11 +2544,24 @@ function warp(src,P,scan,MXo){var M=MXo||1650;var d=function(a,b){return Math.hy
   oc.putImageData(O,0,0);return out}
 
 
-/* ---------- 4b. firma en azul (2 dic): cuenta trazos azules fuera del encabezado (ahí va el logo azul).
-   Solo avisa antes de compartir; no bloquea. AZMIN se ajusta con fotos reales ---------- */
-var AZMIN=120;
-function azul(cv){var W=cv.width,H=cv.height,d=cv.getContext("2d").getImageData(0,0,W,H).data,n=0,y0=Math.round(H*.2);
-  for(var y=y0;y<H;y++)for(var x=0;x<W;x++){var i=(y*W+x)*4,r=d[i],g=d[i+1],b=d[i+2];if(b-r>=40&&b-g>=12&&r+g+b<540)n++}return n}
+/* ---------- 4b. firma en azul (2 dic, calibrada con 5 hojas Biodist reales) ----------
+   Se busca la barra oscura «PARA USO EXCLUSIVO DEL CLIENTE» y se cuentan trazos más azules y más oscuros que el papel
+   en el recuadro de la firma del cliente (abajo a la derecha). Así no cuenta la firma del técnico ni el logo.
+   Sin barra (otros formatos): se revisa la mitad de abajo de la hoja. Medido a 1000 px: firmadas 250-800, sin firma azul 0-16 */
+var AZMIN=80;
+function lumA(cv){var W=cv.width,H=cv.height,d=cv.getContext("2d").getImageData(0,0,W,H).data,L=new Float32Array(W*H);for(var i=0;i<W*H;i++)L[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];return {W:W,H:H,L:L,d:d}}
+function barra(g){var W=g.W,H=g.H,L=g.L,v=[];for(var i=0;i<L.length;i+=7)v.push(L[i]);v.sort(function(a,b){return a-b});var pp=v[Math.floor(v.length*.9)],th=pp*.62,GAP=Math.round(W*.02),bands=[],b=null;
+  for(var y=0;y<H;y++){var best=0,bs=0,st=-1,last=-1e9;for(var x=0;x<W;x++){if(L[y*W+x]<th){if(x-last>GAP)st=x;last=x;if(x-st+1>best){best=x-st+1;bs=st}}}
+    if(best>=W*.45){if(!b)b={y0:y,y1:y,l:bs,r:bs+best};else{b.y1=y;b.l=Math.min(b.l,bs);b.r=Math.max(b.r,bs+best)}}else if(b){bands.push(b);b=null}}
+  if(b)bands.push(b);var bar=null;
+  bands.forEach(function(x){if(x.y1-x.y0>=2&&x.y1-x.y0<H*.04&&x.y0>H*.45&&x.y0<H*.85&&(!bar||x.r-x.l>bar.r-bar.l))bar=x});return bar}
+function med(a){a.sort(function(x,y){return x-y});return a.length?a[a.length>>1]:0}
+function azul(cv){var g=lumA(cv),W=g.W,H=g.H,d=g.d,L=g.L,bar=barra(g),x0,x1,y0,y1;
+  if(bar){var Wf=bar.r-bar.l;x0=Math.round(bar.l+.49*Wf);x1=bar.r;y0=bar.y1+2;y1=Math.min(H,Math.round(bar.y1+.17*Wf))}else{x0=0;x1=W;y0=Math.round(H*.5);y1=H}
+  var R=[],G=[],B=[],LL=[];for(var y=y0;y<y1;y+=3)for(var x=x0;x<x1;x+=3){var i=(y*W+x)*4;R.push(d[i]);G.push(d[i+1]);B.push(d[i+2]);LL.push(L[y*W+x])}
+  var pr=med(R),pg=med(G),pb=med(B),pl=med(LL),n=0;
+  for(y=y0;y<y1;y++)for(x=x0;x<x1;x++){i=(y*W+x)*4;var r=d[i],gg=d[i+1],bb=d[i+2];if((bb-r)-(pb-pr)>=25&&(bb-gg)-(pb-pg)>=10&&L[y*W+x]<pl-40)n++}
+  return n}
 function sinAzul(it){var a=[];it.fotos.forEach(function(p,i){if(p.az>=0&&p.az<AZMIN)a.push(i+1)});return a}
 /* ---------- 5. armar el PDF y enviarlo ---------- */
 async function build(it){var P=window.PDFLib;if(!P)throw new Error("falta pdf-lib");var doc=await P.PDFDocument.create();doc.setTitle(it.fn.replace(/\.pdf$/i,""));
