@@ -23,7 +23,7 @@ if(S&&ls&&!S.__rp){
   try{Object.defineProperty(S,"length",{configurable:true,enumerable:true,get:function(){return mine(this)?keys(this).length:L.get.call(this)}})}catch(e){}
   S.clear=function(){if(!mine(this))return c.call(this);var o=this;keys(o).forEach(function(q){r.call(o,P+q)})};
   S.__rp=1}
-try{var F=window.IDBFactory&&IDBFactory.prototype;if(F&&!F.__rp){var op=F.open;F.open=function(n){var a=[].slice.call(arguments);a[0]="rp_"+n;return op.apply(this,a)};F.__rp=1}}catch(e){}
+try{var F=window.IDBFactory&&IDBFactory.prototype;if(F&&!F.__rp){var op=F.open;F.open=function(n){var a=[].slice.call(arguments);a[0]="rp_"+n;return op.apply(this,a)};F.__op=op;F.__rp=1}}catch(e){}
 
 var B=null;try{B=JSON.parse(localStorage.getItem("nb_base")||"null")}catch(e){B=null}
 var ok=!!(B&&typeof B==="object");B=ok?B:{};
@@ -2543,7 +2543,7 @@ function ocrW(){if(!OCRP){OCRP=(async function(){var base=new URL(".",location.h
     if(!window.OCR_ENG)await new Promise(function(ok,ko){var s=document.createElement("script");s.src=base+"ocr_eng.js";s.onload=ok;s.onerror=ko;document.head.append(s)});
     /* el idioma se deja en la caché de Tesseract (IndexedDB keyval-store, clave ./eng.traineddata) y el lector lo toma de ahí */
     var eng=Uint8Array.from(atob(window.OCR_ENG),function(c){return c.charCodeAt(0)});
-    await new Promise(function(ok,ko){var q=indexedDB.open("keyval-store");q.onupgradeneeded=function(){q.result.createObjectStore("keyval")};q.onerror=function(){ko(q.error)};q.onsuccess=function(){var t=q.result.transaction("keyval","readwrite");t.objectStore("keyval").put(eng,"./eng.traineddata");t.oncomplete=function(){q.result.close();ok()};t.onerror=function(){ko(t.error)}}});
+    await new Promise(function(ok,ko){var F=IDBFactory.prototype,q=(F.__op||F.open).call(indexedDB,"keyval-store");/* sin el prefijo rp_: el lector (otro hilo) la busca con su nombre real */q.onupgradeneeded=function(){q.result.createObjectStore("keyval")};q.onerror=function(){ko(q.error)};q.onsuccess=function(){var t=q.result.transaction("keyval","readwrite");t.objectStore("keyval").put(eng,"./eng.traineddata");t.oncomplete=function(){q.result.close();ok()};t.onerror=function(){ko(t.error)}}});
     return await window.Tesseract.createWorker("eng",1,{workerPath:base+"ocr_worker.js",corePath:base+"ocr_core.wasm.js",langPath:base,workerBlobURL:true,cacheMethod:"readOnly"})})();
   OCRP.catch(function(){OCRP=null})}return OCRP}
 /* O/0, I/1, S/5… se confunden al leer: se comparan ya convertidos */
