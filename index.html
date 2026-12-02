@@ -1727,7 +1727,7 @@ var LB=[["folio",/Reporte\s*\/\s*Folio\s*:/i],["alias",/Cliente\s*Alias\s*:/i],[
 function parseMail(t){t=String(t||"").replace(/\r/g,"").replace(/[   ]/g," ");var pos=[],from=0,o={};
   LB.forEach(function(L){var m=L[1].exec(t.slice(from));if(m){pos.push({k:L[0],a:from+m.index,b:from+m.index+m[0].length});from=from+m.index+m[0].length}});
   pos.forEach(function(p,i){var e=i+1<pos.length?pos[i+1].a:t.length;o[p.k]=t.slice(p.b,e).replace(/\s+/g," ").trim()});
-  var head=t.slice(0,pos.length?pos[0].a:t.length),fo=(o.folio||"").match(/[A-Za-z0-9\-]+/);
+  var head=t.slice(0,pos.length?pos[0].a:t.length),fo=((o.folio||"").match(/[A-Za-z0-9\-]+/g)||[]).filter(function(x){return /\d/.test(x)}).slice(0,1);if(!fo.length)fo=null;
   if(!fo){var q=/(?:^|\n)\s*(\d{5,8})\s*\//.exec(t);fo=q?[q[1]]:null}
   var mod=o.modelo||"",mm;if(/^OTROS?$/i.test(mod)&&o.notas&&(mm=/Modelo\s*:\s*(.+)$/i.exec(o.notas)))mod=mm[1].trim();
   var serie=(o.serie||"").replace(/\s+/g,""),urg=/URGENTE|DETENID/i.test(head),es=/Estatus\s*:\s*([^\n\/]+)/i.exec(head),est=es?es[1].trim():(urg?"Urgente"+(/DETENID/i.test(head)?" · detenido":""):""),ac=/Actividad\s+directa\s*:\s*([^\n]+)/i.exec(head);
@@ -1767,8 +1767,8 @@ function pendList(){var L=LS.get(PK);return Array.isArray(L)?L:[]}
 function pendAdd(it){var L=pendList(),i=-1;L.forEach(function(x,k){if(it.folio&&sn(x.folio)===sn(it.folio))i=k});if(i>=0){it.t=L[i].t;if(L[i].snap&&!it.snap)it.snap=L[i].snap;L[i]=it}else L.push(it);LS.set(PK,L);return i>=0}
 function pendDel(it){LS.set(PK,pendList().filter(function(x){return !(x.t===it.t&&x.folio===it.folio)}))}
 function fidOf(f){return f==="B"?"b_nf":FS[f].p+"nr"}
-function pendDone(f){var fo=sn(val(fidOf(f)));if(!fo)return;var L=pendList(),n=L.filter(function(x){return sn(x.folio)!==fo});if(n.length!==L.length)LS.set(PK,n)}
-function refSet(f,m){var o=LS.get(RK)||{};o[f]={folio:m.folio,falla:m.falla,cont:m.cont,tel:m.tel,urg:m.urg,est:m.estatus,alias:m.alias,serie:m.serie,mod:m.modelo};LS.set(RK,o);refDraw(f)}
+function pendDone(f){var fo=sn(val(fidOf(f))),pt=((LS.get(RK)||{})[f]||{}).pt,L=pendList(),n=L.filter(function(x){return !((fo&&sn(x.folio)===fo)||(pt&&x.t===pt))});if(n.length!==L.length)LS.set(PK,n)}
+function refSet(f,m){var o=LS.get(RK)||{};o[f]={pt:m.t,folio:m.folio,falla:m.falla,cont:m.cont,tel:m.tel,urg:m.urg,est:m.estatus,alias:m.alias,serie:m.serie,mod:m.modelo};LS.set(RK,o);refDraw(f)}
 function refDel(f){var o=LS.get(RK);if(o&&o[f]){delete o[f];LS.set(RK,o)}var b=G("rd_ref"+f);if(b)b.remove()}
 function refDraw(f){var o=(LS.get(RK)||{})[f],F=G(f),old=G("rd_ref"+f);if(old)old.remove();if(!o||!F)return;
   var b=el("div","rdref"),t=el("div","t","DEL CORREO · FOLIO "+(o.folio||"—")+(o.urg?" · "+(o.est||"URGENTE").toUpperCase():""));b.id="rd_ref"+f;b.append(t);
@@ -1851,7 +1851,7 @@ window.rdMail={parse:parseMail,match:match,dbs:dbs,pend:pendList,fill:doFill,pas
 function start(){document.body.dataset.v=view();FK.forEach(function(f){var d=LS.get(NS+f);if(d&&d.v)restore(f,d)});FK.forEach(function(f){var d=LS.get(NS+f);if(d&&d.v)refDraw(f);else refDel(f)});drawHome();setTimeout(function(){FK.forEach(paint);if(view()==="home")drawHome()},420)}
 /* la versión cifrada reescribe la página: con "Recordar" el evento load no llega, por eso arranca sin esperarlo */
 var started=false;function start0(){if(started)return;started=true;try{if(window.FIRMA)FIRMA.pinta()}catch(e){}start()}
-window.rdApi={snap:snap,restore:restore,reset:reset,go:go,view:view,drawHome:drawHome,fidOf:fidOf,FS:FS,LS:LS,NS:NS};
+window.rdApi={snap:snap,restore:restore,reset:reset,go:go,view:view,drawHome:drawHome,fidOf:fidOf,FS:FS,LS:LS,NS:NS,parseMail:parseMail,pendList:pendList,pendAdd:pendAdd,pendDone:pendDone,doFill:doFill};
 setTimeout(start0,0);window.addEventListener("load",start0);document.addEventListener("DOMContentLoaded",start0);
 })();
 </script>
