@@ -2439,13 +2439,15 @@ function tdat(f,I){var suc=String(window.NB_SUC||"").toUpperCase(),ck=function(i
   if(f==="A")t={EMP_COD:"BIO",REP_FOL:val("a_nr"),DOC_TIPO:sel("a_ti"),UNI_CE:val("a_ci"),UNI_AREA:val("a_ma"),SUC_SRV:suc,SUC_EMP:suc,EQ_MOD:val("a_mq"),EQ_SER:val("a_q"),
     INC_DES:sel("a_mo"),SRV_ACT:val("a_pr"),MAT_DET:rows("a_ct",["CAT","CANT","DES"]),TEC_NOM:val("a_un"),SRV_FEC:val("a_fe"),H_TRAS:val("a_h1"),H_INI:val("a_h2"),H_FIN:val("a_h3"),H_REG:val("a_h4"),
     SRV_COM:val("a_co"),CLI_NOM:val("a_cn"),FIR_CLI:ink("a_cc")?"SI":"",FIR_TEC:fir("a_fc")};
-  else if(f==="B")t={EMP_COD:"BIO",REP_FOL:val("b_nf"),DOC_TIPO:"CORRECTIVO",UNI_AREA:val("b_ma"),SUC_SRV:suc,SUC_EMP:suc,EQ_MOD:val("b_mq"),EQ_SER:val("b_q"),INC_DES:val("b_ds"),
+  else if(f==="B")t={EMP_COD:"BIO",REP_FOL:val("b_nf"),DOC_TIPO:"CORRECTIVO",UNI_AREA:val("b_ma"),SUC_SRV:suc,SUC_EMP:suc,EQ_MOD:val("b_mq"),EQ_SER:val("b_q"),SRV_ACT:val("b_ds"),
     TEC_NOM:val("b_un"),SRV_FEC:val("b_fa")||val("b_fe"),H_INI:val("b_ho"),INC_CIE:val("b_fc"),CLI_NOM:val("b_jn"),FIR_CLI:ink("b_jc")?"SI":"",FIR_TEC:fir("b_fi")};
   else if(f==="D")t={EMP_COD:"DCP",REP_FOL:val("d_nr"),DOC_TIPO:sel("d_ti"),UNI_JEF:val("d_jl"),UNI_CE:val("d_ci"),UNI_TEL:val("d_te"),UNI_AREA:val("d_ma")||val("d_ar"),SUC_SRV:val("d_su")||suc,
     SUC_EMP:val("d_se")||suc,CTR_NUM:val("d_ct"),CTR_PAR:val("d_pa"),SRV_MOD:(G("d_cu")||{}).value||"",EQ_MOD:val("d_mq"),EQ_SER:val("d_q"),INC_DES:sel("d_mo"),SRV_ACT:val("d_pr"),
     INS_USO:rad("d_in"),MAT_DET:rows("d_rl",["CANT","CAT","DES"]),TEC_NOM:val("d_un"),SRV_FEC:val("d_fe"),H_TRAS:val("d_hv"),H_INI:val("d_h1"),H_FIN:val("d_h2"),H_REG:val("d_h3"),
     SRV_COM:val("d_co"),CLI_NOM:val("d_cn"),FIR_CLI:ink("d_cc")?"SI":"",FIR_TEC:fir("d_fi")};
   else t={};
+  /* la falla viene del correo del reporte (el recuadro del formato IMSS Bienestar lleva las actividades) */
+  var rf=(LS.get("rd_ref")||{})[f];if(rf&&rf.falla&&(!rf.serie||!I.s||cl(rf.serie)===cl(I.s))&&(f==="B"||!t.INC_DES))t.INC_DES=rf.falla;
   t.UNI_NOM=I.h||"";if(!t.REP_FOL)t.REP_FOL=I.folio||"";if(!t.EQ_SER)t.EQ_SER=I.s||"";if(!t.EQ_MOD)t.EQ_MOD=I.eq||"";if(t.DOC_TIPO)t.DOC_TIPO=sA(t.DOC_TIPO);return t}
 function add(f,fn){var I=LAST[f]&&LAST[f].fn===fn?LAST[f]:{fn:fn,f:f,h:"",s:"",eq:"",folio:"",fecha:""},L=list();
   if(L.some(function(x){return x.reps.some(function(r){return r.fn===fn})}))return;
