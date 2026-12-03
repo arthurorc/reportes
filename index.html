@@ -2161,7 +2161,7 @@ function ovl(title,closeTxt,onClose){var o=el("div","rdo nbo"),p=el("div","rdp")
   h.append(el("b",null,title),btn(null,closeTxt||"Cerrar",close));p.append(h,b);o.append(p);o.addEventListener("click",function(e){if(e.target===o)close()});
   document.body.append(o);document.body.style.overflow="hidden";return{o:o,b:b,close:close}}
 
-function openPerfil(first){var old=document.querySelector(".nbo");if(old)old.remove();var P=PERF||{},V=ovl("Mi perfil","Listo",function(){if(!str((PERF||{}).nombre)&&USER)toast("Falta tu nombre en Mi perfil: el PDF saldría sin él.","er",4500)}),b=V.b;
+function openPerfil(first){var old=document.querySelector(".nbo");if(old)old.remove();var P=PERF||{},V=ovl("Mi perfil","Listo",function(){/* «Listo» también guarda lo que se cambió */try{if(nm&&str(nm.value)&&(str(nm.value).toUpperCase()!==str(P.nombre)||str(ne.value)!==str(P.no_empleado)||str(su.value).toUpperCase()!==str(P.sucursal))){sv.onclick();toast("Perfil guardado.")}}catch(e){}if(!str((PERF||{}).nombre)&&USER)toast("Falta tu nombre en Mi perfil: el PDF saldría sin él.","er",4500)}),b=V.b;
   if(first)b.append(el("p","nbn","Completa tus datos una vez: salen en todos tus reportes y se guardan en tu cuenta (si cambias de iPhone, se recuperan)."));
   var f=function(lab,val,o){var l=el("label",null,lab),i=el("input");i.value=val||"";Object.keys(o||{}).forEach(function(k){i[k]=o[k]});b.append(l,i);return i};
   var em=f("Correo",(USER&&USER.email)||P.email,{readOnly:true});em.className="nbro";
@@ -2568,7 +2568,7 @@ function warp(src,P,scan,MXo){var M=MXo||1650;var d=function(a,b){return Math.hy
    Se busca la barra oscura «PARA USO EXCLUSIVO DEL CLIENTE» y se cuentan trazos más azules y más oscuros que el papel
    en el recuadro de la firma del cliente (abajo a la derecha). Así no cuenta la firma del técnico ni el logo.
    Sin barra (otros formatos): se revisa la mitad de abajo de la hoja. Medido a 1000 px: firmadas 250-800, sin firma azul 0-16 */
-var AZMIN=80;
+var AZMIN=150;/* 3 dic: hoja impresa por la app sin firma 63; firma real más débil 276 */
 function lumA(cv){var W=cv.width,H=cv.height,d=cv.getContext("2d").getImageData(0,0,W,H).data,L=new Float32Array(W*H);for(var i=0;i<W*H;i++)L[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];return {W:W,H:H,L:L,d:d}}
 function barra(g){var W=g.W,H=g.H,L=g.L,v=[];for(var i=0;i<L.length;i+=7)v.push(L[i]);v.sort(function(a,b){return a-b});var pp=v[Math.floor(v.length*.9)],th=pp*.62,GAP=Math.round(W*.02),bands=[],b=null;
   for(var y=0;y<H;y++){var best=0,bs=0,st=-1,last=-1e9;for(var x=0;x<W;x++){if(L[y*W+x]<th){if(x-last>GAP)st=x;last=x;if(x-st+1>best){best=x-st+1;bs=st}}}
@@ -2581,7 +2581,8 @@ function azulN(cv,esp){var g=lumA(cv),W=g.W,H=g.H,d=g.d,L=g.L,bar=barra(g),x0,x1
   else if(bar){var Wf=bar.r-bar.l;x0=Math.round(bar.l+.49*Wf);x1=bar.r;y0=bar.y1+2;y1=Math.min(H,Math.round(bar.y1+.17*Wf))}else{x0=0;x1=W;y0=Math.round(H*.5);y1=H}
   var R=[],G=[],B=[],LL=[];for(var y=y0;y<y1;y+=3)for(var x=x0;x<x1;x+=3){var i=(y*W+x)*4;R.push(d[i]);G.push(d[i+1]);B.push(d[i+2]);LL.push(L[y*W+x])}
   var pr=med(R),pg=med(G),pb=med(B),pl=med(LL),n=0;
-  for(y=y0;y<y1;y++)for(x=x0;x<x1;x++){i=(y*W+x)*4;var r=d[i],gg=d[i+1],bb=d[i+2];if((bb-r)-(pb-pr)>=25&&(bb-gg)-(pb-pg)>=10&&L[y*W+x]<pl-40)n++}
+  /* renglones casi llenos (franjas y líneas impresas en azul) no cuentan: una firma no ocupa todo el ancho */
+  for(y=y0;y<y1;y++){var k=0;for(x=x0;x<x1;x++){i=(y*W+x)*4;var r=d[i],gg=d[i+1],bb=d[i+2];if((bb-r)-(pb-pr)>=25&&(bb-gg)-(pb-pg)>=10&&L[y*W+x]<pl-40)k++}if(k<(x1-x0)*.35)n+=k}
   return n}
 function azul(cv){return azulN(cv,0)}
 /* firma del especialista: recuadro «Personal de Soporte Técnico» (arriba a la derecha de la barra del cliente); -1 si no hay barra */

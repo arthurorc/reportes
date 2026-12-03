@@ -76,4 +76,4 @@ async function revisar(c, guardada) {
   } catch (_) { /* sin red: se queda la guardada */ }
 }
 
-/* 2026-12-03b - firma del especialista tambien en negro */
+/* 2026-12-03c - firma del cliente: ignora franjas azules impresas; perfil se guarda con Listo */
