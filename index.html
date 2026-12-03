@@ -2631,6 +2631,10 @@ function txts(it){return it.reps.map(function(r,ri){var x=r.x||{},t=x.t||{EMP_CO
     return {n:n,t:L.join("\r\n")+"\r\n"}})}
 async function out(it,data){var fl=new File([data],it.fn,{type:"application/pdf"}),T=txts(it),tx=T.map(function(x){return new File([x.t],x.n,{type:"text/plain"})}),sb=subj(it);
   if(window.claude){var dl=await window.claude.use("downloads");await dl.save({filename:it.fn,data:data});for(var i=0;i<T.length;i++)await dl.save({filename:T[i].n,data:new TextEncoder().encode(T[i].t)});return}
+  /* iPhone: el .txt va como archivo genérico y sin texto, para que el atajo «Enviar correo» lo adjunte en lugar de pegarlo en el cuerpo */
+  var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(IOS&&navigator.canShare){var tg=T.map(function(x){return new File([x.t],x.n,{type:"application/octet-stream"})});
+    if(navigator.canShare({files:[fl].concat(tg)})){try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(sb).catch(function(){})}catch(e){}await navigator.share({files:[fl].concat(tg)});return}}
   if(navigator.canShare&&navigator.canShare({files:[fl].concat(tx)})){try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(sb).catch(function(){})}catch(e){}await navigator.share({files:[fl].concat(tx),title:sb,text:sb});return}
   if(navigator.canShare&&navigator.canShare({files:[fl]})){var t=sb;try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){})}catch(e){}await navigator.share({files:[fl],title:t});return}
   var u=URL.createObjectURL(new Blob([data],{type:"application/pdf"})),a=document.createElement("a");a.href=u;a.download=it.fn;document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}
