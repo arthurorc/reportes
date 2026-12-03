@@ -76,4 +76,4 @@ async function revisar(c, guardada) {
   } catch (_) { /* sin red: se queda la guardada */ }
 }
 
-/* 2026-12-03e - Diseño A «Clara»: sin logo de Biodist, ícono nuevo, Inicio con «Nuevo reporte» y avance en los formatos */
+/* 2026-12-03f - Ícono nuevo: hoja firmada con sello verde */
