@@ -2048,7 +2048,7 @@ body.nbin-on{overflow:hidden}
 </style>
 <script id="nubeJs">
 /* ---------- Cuentas y nube (Supabase) ----------
-   Entrada con correo @biodist.com, Mi perfil (nombre, no. de empleado, sucursal, firma),
+   Entrada con correo @biodist.com o @dicipa.com.mx, Mi perfil (nombre, no. de empleado, sucursal, firma),
    base desde base_datos, guardado en "reportes" al tocar Guardar PDF (cola "Por subir" sin señal),
    Mis reportes (buscar, abrir, usar de base) y exportar a Excel. */
 (function(){
@@ -2195,12 +2195,12 @@ function showLogin(){if(G("nb_in"))return;var w=el("div","nbin"),c=el("div","nbb
   var l2=el("label",null,"Repite la contraseña"),i2=el("input");i2.type="password";i2.autocomplete="new-password";i2.id="nb_pw2";l2.htmlFor="nb_pw2";
   var shw=el("label","nbchk"),sc=el("input");sc.type="checkbox";sc.onchange=function(){ip.type=i2.type=sc.checked?"text":"password"};shw.append(sc,document.createTextNode("Mostrar contraseña"));
   var go=btn("pri","Entrar"),msg=el("p","nbm");msg.setAttribute("role","alert");
-  var nt=el("p","nbn","Solo pueden entrar los correos @biodist.com autorizados. ¿Olvidaste tu contraseña? Pide al administrador que la reinicie.");
+  var nt=el("p","nbn","Solo pueden entrar los correos @biodist.com o @dicipa.com.mx autorizados. ¿Olvidaste tu contraseña? Pide al administrador que la reinicie.");
   var set=function(m){mode=m;t1.classList.toggle("on",m==="in");t2.classList.toggle("on",m==="up");l2.style.display=i2.style.display=m==="up"?"":"none";go.textContent=m==="in"?"Entrar":"Crear cuenta";ip.autocomplete=m==="in"?"current-password":"new-password";msg.textContent="";msg.className="nbm"};
   t1.onclick=function(){set("in")};t2.onclick=function(){set("up")};set("in");
   var say=function(t,c){msg.textContent=t;msg.className="nbm"+(c?" "+c:"")};
   go.onclick=async function(){var em=str(ie.value).toLowerCase(),pw=ip.value;
-    if(!/^[^@\s]+@biodist\.com$/.test(em))return say("Usa tu correo de la empresa (termina en @biodist.com).","er");
+    if(!/^[^@\s]+@(biodist\.com|dicipa\.com\.mx)$/.test(em))return say("Usa tu correo de la empresa (termina en @biodist.com o @dicipa.com.mx).","er");
     if(pw.length<8)return say("La contraseña debe tener al menos 8 caracteres.","er");
     if(mode==="up"&&pw!==i2.value)return say("Las contraseñas no coinciden.","er");
     if(!navigator.onLine)return say("Sin señal. La primera entrada necesita internet.","er");
