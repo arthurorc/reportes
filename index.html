@@ -31,18 +31,6 @@ var o=function(x,d){return x&&typeof x==="object"?x:d};
 var db=function(x){x=o(x,null);return x&&x.h&&x.e?x:{h:{},e:[]}};
 window.NB_BASE={ok:ok&&!!(B.db_a||B.db_b||B.db_d),cont:o(B.cont,{}),marcas:o(B.marcas,{}),imsso:Array.isArray(B.imsso)?B.imsso:[],marcae:o(B.marcae,{}),
   db_a:db(B.db_a),db_b:db(B.db_b),db_d:db(B.db_d),sis:o(B.sis,{}),refd:(B.refd&&B.refd.e&&B.refd.r)?B.refd:{e:[],r:[]}};
-/* Altas y bajas de equipos hechas desde la app (tabla base_cambios): se aplican sobre la base descargada.
-   Las del servidor van en "nb_camb"; las que aún no se envían (sin señal), en "nb_camb_pend". */
-var kc=function(x){return String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"")};
-var cm=function(k){try{var v=JSON.parse(localStorage.getItem(k)||"null");return Array.isArray(v)?v:[]}catch(e){return[]}};
-window.NBcamb={kc:kc,list:function(){return cm("nb_camb").concat(cm("nb_camb_pend"))},
- apply:function(c){var N=window.NB_BASE,ds=[N.db_a,N.db_b,N.db_d],h=kc(c.hospital),q=kc(c.serie);if(!h||!q)return;
-  var hay=function(D){return D.e.some(function(r){return kc(r[0])===h})},dup=function(D){return D.e.some(function(r){return kc(r[3])===q&&kc(r[0])===h})};
-  if(c.tipo==="baja"){ds.forEach(function(D){for(var i=D.e.length-1;i>=0;i--){var r=D.e[i];if(kc(r[3])===q&&kc(r[0])===h)D.e.splice(i,1)}});return}
-  if(c.tipo==="alta"){var puesto=false;
-   ds.forEach(function(D,i){if(!hay(D))return;puesto=true;if(!dup(D))D.e.push(i===2?[c.hospital,c.area||"",c.equipo||"",c.serie,"","",""]:[c.hospital,c.area||"",c.equipo||"",c.serie])});
-   if(!puesto&&!dup(N.db_a))N.db_a.e.push([c.hospital,c.area||"",c.equipo||"",c.serie])}}};
-try{NBcamb.list().forEach(NBcamb.apply)}catch(e){}
 })();
 </script>
 <script>
@@ -174,7 +162,6 @@ textarea{min-height:110px;resize:vertical}
 <div class="g"><div><label for="e_fe">Fecha</label><input id="e_fe" type="date"></div><div><label for="e_nr">No. de reporte (opcional)</label><input id="e_nr" inputmode="numeric"></div></div>
 <label for="e_qn">Químico / jefe de laboratorio que recibe</label><input id="e_qn" autocapitalize="characters" placeholder="QFB. Nombre Apellido"><div class="hp" id="e_qh" style="margin:4px 0 0;font-size:13px"></div></div>
 <div class="c hide" id="e_ev"><h2><span class="evst" id="e_s3">3</span>Evidencias <span id="e_ct" class="evn"></span></h2><div id="e_li"></div></div>
-<div class="c hide" id="e_bs"><h2>Base de equipos</h2><p class="hp" id="e_bt2" style="margin:0 0 10px"></p><button id="e_bb" class="pri" type="button"></button><div id="e_bm" class="evmsg" role="status"></div></div>
 <div class="c hide" id="e_fin"><h2><span class="evst" id="e_s4">4</span>Expediente</h2><div id="e_sum" class="evsum"></div><button id="e_go" class="pri" type="button">Generar expediente PDF</button><button id="e_fs" type="button" style="margin-top:10px">Guardar fotos sueltas</button><button id="e_cl" type="button" style="margin-top:10px">Terminar y limpiar</button><div id="e_m" class="evmsg" role="status"></div></div>
 </div>
 <div id="e_k1v" class="hide"><button class="bk" id="k1_bk" type="button">‹ Volver a evidencias</button><h1>Check list de desinstalación</h1><p class="hp" id="k1_eq"></p>
@@ -554,15 +541,7 @@ const FI=document.createElement("input");FI.type="file";FI.accept="image/*";FI.m
 FI.addEventListener("change",async()=>{const k=FK,fl=[...(FI.files||[])];if(!k)return;await addFotos(k,fl);try{FI.value=""}catch(e){}});
 const pedirFoto=k=>{if(busy){toast("Espera, se está guardando la foto anterior…");return}FK=k;try{FI.value=""}catch(e){}FI.click()};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-function baseCard(ok){const c=$("e_bs"),x=!!(ok&&eq&&window.NBcambio&&((S.p==="D"&&!eq.m)||(S.p==="I"&&eq.m)));c.classList.toggle("hide",!x);if(!x)return;
- const baja=S.p==="D",hecho=!!(S.bs&&S.bs.t===(baja?"baja":"alta")&&S.bs.s===cp(eq.s));
- $("e_bt2").textContent=hecho?(baja?"Listo: este equipo ya no aparece en la base.":"Listo: este equipo ya está en la base de todos."):baja?"Al terminar la desinstalación, quita el equipo de la base para que ya no les aparezca a tus compañeros.":"Este equipo no está en la base. Agrégalo para que les aparezca a todos tus compañeros.";
- const b=$("e_bb");b.classList.toggle("hide",hecho);b.textContent=baja?"Quitar este equipo de la base":"Agregar este equipo a la base";if(!hecho)msg("e_bm","","")}
-$("e_bb").onclick=async()=>{if(!eq)return;const baja=S.p==="D",t=baja?"baja":"alta";
- if(!confirm((baja?"¿Quitar de la base para todos?":"¿Agregar a la base para todos?")+"\n\n"+eq.e+" · serie "+eq.s+"\n"+(eq.h0||eq.h)))return;
- msg("e_bm","Enviando…","");const r=await window.NBcambio(t,eq);S.bs={t,s:cp(eq.s)};save();render();
- msg("e_bm",r.ok?"Listo. Tus compañeros verán el cambio cuando abran la app con internet.":(r.net?"Sin señal: el cambio se enviará solo cuando haya internet.":"Se guardó en tu teléfono, pero el servidor no lo aceptó: "+r.err),r.ok||r.net?"":"er")};
-function render(){const p=S.p,ok=!!(eq&&p);baseCard(ok);
+function render(){const p=S.p,ok=!!(eq&&p);
  $("e_s1").textContent=eq?"✓":"1";$("e_s1").classList.toggle("ok",!!eq);
  const d2=!!(p&&S.fe);$("e_s2").textContent=d2?"✓":"2";$("e_s2").classList.toggle("ok",d2);
  $("e_ev").classList.toggle("hide",!ok);$("e_fin").classList.toggle("hide",!ok);$("e_bar").classList.toggle("hide",!ok);
@@ -2246,7 +2225,7 @@ function errTxt(e,mode){var m=String((e&&(e.message||e.msg))||e||""),code=String
 
 function entrar(u,fresh){USER=u;var w=G("nb_in");if(w)w.remove();document.body.classList.remove("nbin-on");
   if(PERF&&PERF.email&&u.email&&PERF.email!==u.email){PERF=null;LS.del("nb_perfil");LS.del("nb_pf_dirty");PFD={}}
-  applyPerfil();badge();loadPerfil();loadBase(fresh);loadCamb(true);sendCamb();sync()}
+  applyPerfil();badge();loadPerfil();loadBase(fresh);sync()}
 
 /* ---------- base desde base_datos ---------- */
 async function loadBase(fresh,force){if(NB_BASE.ok&&!force&&Date.now()-(LS.get("nb_base_t")||0)<6*36e5)return;if(!sb||!USER||!navigator.onLine){if(!NB_BASE.ok)baseMsg("Sin señal: la base de hospitales y equipos se baja la primera vez que entres con internet.");return}
@@ -2259,22 +2238,6 @@ async function loadBase(fresh,force){if(NB_BASE.ok&&!force&&Date.now()-(LS.get("
     baseMsg("Hay una base nueva de hospitales y equipos.",function(){location.reload()})}
   catch(e){if(!NB_BASE.ok)baseMsg(isNet(e)?"Sin señal: la base se baja cuando haya internet.":"No se pudo bajar la base: "+((e&&e.message)||e))}}
 function baseMsg(t,act){var c=G("nb_base");if(!c){var home=G("home");if(!home)return;c=el("div","c nbb");c.id="nb_base";home.insertBefore(c,home.firstChild)}c.textContent="";c.append(el("p",null,t));if(act)c.append(btn("pri","Usarla ahora",act))}
-
-/* ---------- altas y bajas de equipos (tabla base_cambios): valen para todos ---------- */
-var CAMBERR="";
-async function loadCamb(force,silent){if(!sb||!USER||!navigator.onLine)return;if(!force&&Date.now()-(LS.get("nb_camb_t")||0)<6e5)return;
-  try{var r=await sb.from("base_cambios").select("id,tipo,hospital,area,equipo,serie,creado").order("creado",{ascending:true}).limit(5000);if(r.error)return;
-    LS.set("nb_camb_t",Date.now());var l=r.data||[];if(JSON.stringify(l)===JSON.stringify(LS.get("nb_camb")||[]))return;
-    LS.set("nb_camb",l);if(!silent)baseMsg("Hay cambios nuevos en la lista de equipos.",function(){location.reload()})}catch(e){}}
-async function sendCamb(){var P=LS.get("nb_camb_pend")||[];if(!P.length||!sb||!USER||!navigator.onLine)return;var q=P.slice(),sent=0;
-  for(var i=0;i<q.length;i++){var p=q[i],r;try{r=await sb.from("base_cambios").insert({id:p.id,tipo:p.tipo,hospital:p.hospital,area:p.area,equipo:p.equipo,serie:p.serie})}catch(e){r={error:e}}
-    if(r.error&&String(r.error.code)!=="23505"){CAMBERR=String(r.error.message||r.error.code||r.error);if(isNet(r.error))break;continue}
-    CAMBERR="";sent++;P=P.filter(function(x){return x.id!==p.id});LS.set("nb_camb_pend",P)}
-  if(sent)await loadCamb(true,true)}
-window.NBcambio=async function(tipo,eq){var c={id:uuid(),tipo:tipo,hospital:String(eq.h0||eq.h||"").toUpperCase(),area:String(eq.a||"").toUpperCase(),equipo:String(eq.e||"").toUpperCase(),serie:String(eq.s||"").toUpperCase()};
-  var P=LS.get("nb_camb_pend")||[];P.push(c);LS.set("nb_camb_pend",P);try{NBcamb.apply(c)}catch(e){}
-  CAMBERR="";await sendCamb();var pend=(LS.get("nb_camb_pend")||[]).some(function(x){return x.id===c.id});
-  return {ok:!pend,net:!navigator.onLine,err:CAMBERR}};
 
 /* ---------- Mis reportes ---------- */
 var MIS=null,SRV=null;
@@ -2380,9 +2343,9 @@ var tries=0;function init(){if((!window.rdApi||!G("rd_tab"))&&++tries<60)return 
   if(u)entrar(u,false);else showLogin();
   sb.auth.onAuthStateChange(function(ev,s){if(ev==="SIGNED_OUT"){if(USER&&!LS.get(AUTHK)){USER=null;showLogin()}}else if(s&&s.user&&(!USER||USER.id!==s.user.id)){if(G("nb_in"))entrar(s.user,true);else USER=s.user}});
   if(u&&navigator.onLine)sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(s&&s.user){USER=s.user;sync()}else if(!LS.get(AUTHK)){USER=null;showLogin()}}).catch(function(){})}
-window.addEventListener("online",function(){badge();if(USER){sync();sendCamb();loadCamb();if(!NB_BASE.ok)loadBase(false)}});
+window.addEventListener("online",function(){badge();if(USER){sync();if(!NB_BASE.ok)loadBase(false)}});
 window.addEventListener("offline",badge);
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&USER&&navigator.onLine){sync();sendCamb();loadCamb()}});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&USER&&navigator.onLine)sync()});
 setInterval(function(){if(COLA&&USER&&navigator.onLine)sync()},60000);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,0)});else setTimeout(init,0);
 })();
