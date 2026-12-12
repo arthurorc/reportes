@@ -1455,8 +1455,8 @@ function snap(f){var c=FS[f],p=c.p,o=vals(f);o.t=Date.now();o.i=ident(f);
   var hs=G(p+"hs"),hp=G(p+"hp");if(hp&&!hid(hs)&&hp.selectedIndex>=0)o.hp=hp.options[hp.selectedIndex].text;
   var m=G(p+"mpr"),on=m&&!m.classList.contains("hide")&&m.querySelector("button.on");if(on)o.mpr=on.textContent;
   o.done=/^Listo/.test((G(p+"m")||{}).textContent||"");if(sig[f]||pend[f])o.sig=sig[f]||pend[f];return o}
-function save(f){if(lock)return;clearTimeout(tm[f]);tm[f]=0;if(isEmpty(f)){LS.del(NS+f);refDel(f);return}
-  var s=snap(f),ok=LS.set(NS+f,s);if(!ok&&s.sig){delete s.sig;ok=LS.set(NS+f,s)}if(ok)saved(f)}
+function save(f){if(lock||(bPull&&bPull[f]))return;clearTimeout(tm[f]);tm[f]=0;if(isEmpty(f)){var had=!!LS.get(NS+f);LS.del(NS+f);refDel(f);if(had)bMark(f);return}
+  var s=snap(f),ok=LS.set(NS+f,s);if(!ok&&s.sig){delete s.sig;ok=LS.set(NS+f,s)}if(ok){saved(f);bMark(f)}}
 function later(f){if(lock)return;clearTimeout(tm[f]);tm[f]=setTimeout(function(){save(f)},400)}
 function flush(){FK.forEach(function(f){if(tm[f])save(f)})}
 function setv(id,v){var e=G(id);if(!e||e.value===v)return;e.value=v;ev(e,"input");ev(e,"change")}
@@ -1485,7 +1485,7 @@ function reset(f){var c=FS[f],p=c.p,d=DEF[f];refDel(f);lock++;clearTimeout(tm[f]
     setRest(f,{v:v,c:d.c,r:d.r,rows:[]});
     var m=G(p+"mpr");if(m)[].forEach.call(m.querySelectorAll("button"),function(x){if(x.textContent==="ANUAL"&&!x.classList.contains("on"))x.click()});
     var ms=G(p+"m");if(ms){ms.textContent="";ms.className=""}}catch(e){}
-  setTimeout(function(){try{setv(p+c.main,"")}catch(e){}lock--;LS.del(NS+f)},80)}
+  setTimeout(function(){try{setv(p+c.main,"")}catch(e){}lock--;LS.del(NS+f);bMark(f)},80)}
 
 /* firma del cliente: se guarda como imagen y se vuelve a pintar al abrir el formato */
 var sigBusy=false;
@@ -1849,6 +1849,27 @@ function drawPend(){var pn=G("rd_pn");if(!pn)return;var L=pendList().slice();L.s
     x.onclick=function(){arm(x,function(){if(sameFolio(it.f,it))reset(it.f);pendDel(it);setTimeout(drawHome,140)},"¿Descartar? Toca otra vez")};
     bt.append(btn("pri",cont?"Continuar":"Llenar",function(){if(cont)doFill(it);else confirmOv(it)}),x);k.append(bt);pn.append(k)})}
 window.rdMail={parse:parseMail,match:match,dbs:dbs,pend:pendList,fill:doFill,paste:pasteOv};
+
+/* ---------- 2c. borrador en la nube (12 dic) ----------
+   El borrador de cada formato (uno por formato, como en el aparato) va a la tabla borradores.
+   Gana el más reciente (campo t). Si el formato está abierto en pantalla no se reemplaza: se espera a salir de él. */
+var BP=LS.get("rd_bpend")||{},bPull={},bTm=0,bBusy=false,bAgain=false;
+function bNB(){var N=window.NBC;return N&&N.sb&&N.uid()?N:null}
+function bMark(f){if(bPull[f])return;BP[f]=Date.now();LS.set("rd_bpend",BP);clearTimeout(bTm);bTm=setTimeout(bSync,4000)}
+function bApply(f,d){bPull[f]=1;reset(f);setTimeout(function(){if(d&&d.v){LS.set(NS+f,d);restore(f,d);refDraw(f)}
+  setTimeout(function(){bPull[f]=0;try{paint(f)}catch(e){}if(view()==="home")drawHome()},500)},150)}
+async function bSync(){var N=bNB();if(!N||!navigator.onLine)return;if(bBusy){bAgain=true;return}bBusy=true;clearTimeout(bTm);
+  try{var sb=N.sb,uid=N.uid(),r=await sb.from("borradores").select("formato,datos,t");if(r.error)throw r.error;var S={};(r.data||[]).forEach(function(x){S[x.formato]=x});
+    for(var i=0;i<FK.length;i++){var f=FK[i],L=LS.get(NS+f),lt=L&&L.v?(L.t||0):(BP[f]||0),sv=S[f],st=sv?+sv.t||0:0;
+      if(lt>st&&(BP[f]||L&&L.v)){r=await sb.from("borradores").upsert({tecnico:uid,formato:f,datos:L&&L.v?L:null,t:lt,actualizado:new Date().toISOString()},{onConflict:"tecnico,formato"});if(r.error)throw r.error;delete BP[f];LS.set("rd_bpend",BP)}
+      else if(st>lt){if(view()===f)continue;delete BP[f];LS.set("rd_bpend",BP);if(sv.datos&&sv.datos.v)bApply(f,sv.datos);else if(L&&L.v)bApply(f,null)}
+      else if(BP[f]){delete BP[f];LS.set("rd_bpend",BP)}}}
+  catch(e){}finally{bBusy=false;if(bAgain){bAgain=false;setTimeout(bSync,800)}}}
+window.rdBorSync=bSync;
+(function(){var t0=Date.now(),go1=function(){if(bNB())setTimeout(bSync,1500);else if(Date.now()-t0<6e4)setTimeout(go1,1000)};setTimeout(go1,1000);
+  setInterval(function(){if(document.visibilityState==="visible"&&view()==="home")bSync()},6e4);
+  document.addEventListener("visibilitychange",function(){bSync()});
+  window.addEventListener("online",function(){bSync()})})();
 
 /* ---------- arranque: recupera los borradores ---------- */
 function start(){document.body.dataset.v=view();FK.forEach(function(f){var d=LS.get(NS+f);if(d&&d.v)restore(f,d)});FK.forEach(function(f){var d=LS.get(NS+f);if(d&&d.v)refDraw(f);else refDel(f)});drawHome();setTimeout(function(){FK.forEach(paint);if(view()==="home")drawHome()},420)}
