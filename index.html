@@ -2678,7 +2678,7 @@ window.rdAbrev=ab;
 window.rdNm=function(f,h,s,eq){try{var fe=G(f==="B"?"b_nf":f.toLowerCase()+"_nr"),fo=fe?String(fe.value||"").trim():"",
     se=/SIN SERIE/i.test(s||"")||!String(s||"").trim()?cl(eq).slice(0,16)||"SINSERIE":sA(s).replace(/[^A-Z0-9-]+/g,"-").replace(/^-+|-+$/g,""),
     fo2=fo?sA(fo).replace(/[^A-Z0-9-]+/g,"-").replace(/^-+|-+$/g,""):"",
-    fn=(fo2||"SR")+"_"+ab(h)+"_"+se+"_"+fch(f)+".pdf";
+    fn=(fo2||"SF")+"_"+ab(h)+"_"+se+"_"+fch(f)+".pdf";
   LAST[f]={fn:fn,f:f,h:String(h||"").trim(),s:String(s||"").trim(),eq:String(eq||"").trim(),folio:fo,fecha:fch(f)};return fn}catch(e){return ""}};
 
 /* ---------- 2. almacenamiento: lista en localStorage, fotos en IndexedDB ---------- */
@@ -2943,10 +2943,10 @@ async function build(it){var P=window.PDFLib;if(!P)throw new Error("falta pdf-li
 var PDFC={};function pkey(it){return it.fn+"|"+it.fotos.concat(it.extras||[]).map(function(p){return p.k}).join(",")}
 function prep(it){var k=pkey(it);if(PDFC[it.id]&&PDFC[it.id].k===k)return PDFC[it.id].p;var p=build(it);PDFC[it.id]={k:k,p:p};p.catch(function(){if(PDFC[it.id]&&PDFC[it.id].k===k)delete PDFC[it.id]});return p}
 function ready(it){var c=PDFC[it.id];return c&&c.k===pkey(it)&&c.d?c.d:null}
-/* asunto estándar (pendiente de confirmar) */
+/* asunto estándar (confirmado 12 dic): REPORTE | TIPO | FOLIO (SF si no hay) | HOSPITAL | SERIE | FECHA */
 var sx=function(v){return String(v==null?"":v).replace(/\s*[\r\n]+\s*/g," ; ").trim()};
 function subj(it){var r=it.reps[0]||{},x=r.x||{},se=/SIN SERIE/i.test(it.s||"")||!String(it.s||"").trim()?"SINSERIE":sA(it.s).replace(/[^A-Z0-9-]+/g,"-").replace(/^-+|-+$/g,""),
-    fo=it.folio?sA(it.folio).replace(/[^A-Z0-9-]+/g,"-").replace(/^-+|-+$/g,""):"SR";
+    fo=it.folio?sA(it.folio).replace(/[^A-Z0-9-]+/g,"-").replace(/^-+|-+$/g,""):"SF";
   return ["REPORTE",x.proc||"SERVICIO",fo,ab(it.h),se,it.fecha||""].join(" | ")}
 function cln(v){return sA(v).replace(/[^A-Z0-9-]+/g,"-").replace(/^-+|-+$/g,"")}
 function txts(it){return it.reps.map(function(r,ri){var x=r.x||{},t=x.t||{EMP_COD:it.f==="D"?"DCP":"BIO",REP_FOL:r.folio||it.folio,DOC_TIPO:x.proc,UNI_NOM:it.h,EQ_MOD:r.eq||it.eq,EQ_SER:r.s||it.s,TEC_NOM:x.esp,SRV_FEC:it.fecha};
