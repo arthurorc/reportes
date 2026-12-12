@@ -3051,6 +3051,24 @@ body:has(#home:not(.hide)) .hdr>div::before{content:attr(data-fecha);display:blo
 /* pestañas */
 .rdtab{background:var(--card)}
 </style>
+<style id="visH">
+/* 12 dic · Inicio ordenado: lo del técnico arriba, administración agrupada, respaldo local discreto */
+#home>#rd_pn,#home>#nb_cola,#home>#rd_pc{order:4}
+#home>#rd_mh{order:5}
+#home>#nb_adm{order:6}
+#home>#nb_camb{order:7}
+#home>.c:has(#bx){order:9}
+#home>#nb_adm,#home>#nb_camb{border-left:1px solid var(--ln)!important;margin-bottom:10px;padding:14px}
+#home>#nb_adm{position:relative;margin-top:34px}
+#home>#nb_adm::before{content:"ADMINISTRACIÓN";position:absolute;top:-24px;left:2px;font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--mu)}
+#home>#nb_camb{margin-bottom:22px}
+#home>#nb_adm b,#home>#nb_camb b{font-size:15px}
+#home .rdhe{min-height:0;padding:12px 14px;border-radius:14px}
+#home>.c:has(#bx){background:none;border:0;box-shadow:none;padding:0;margin-bottom:12px}
+#home>.c:has(#bx)>h2{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+#home #bx,#home #bi{min-height:40px;font-size:13.5px;font-weight:500;background:none;border:1px solid var(--ln);color:var(--mu)}
+#home #bx svg,#home #bi svg{width:16px;height:16px}
+</style>
 <script id="visGjs">
 (function(){
 var D=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"],M=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
