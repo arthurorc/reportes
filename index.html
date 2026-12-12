@@ -1780,6 +1780,41 @@ function refDraw(f){var o=(LS.get(RK)||{})[f],F=G(f),old=G("rd_ref"+f);if(old)ol
   b.append(el("div","s","Del correo: "+[o.mod,o.serie&&"serie "+o.serie,o.alias].filter(Boolean).join(" · ")),el("div","s","El reporte usa lo de la base."));
   var s0=secs(f)[0];F.insertBefore(b,s0||null)}
 
+/* ---------- pendientes del correo en la nube (12 dic) ----------
+   La lista (sin el borrador guardado dentro de cada pendiente) va a la tabla pendientes.
+   PB = cómo quedó cada pendiente la última vez que se igualó con la nube; con eso se sabe qué cambió aquí y qué allá. */
+var PBK=PK+"_nube",pBusy=false,pAgain=false,pSeen="";
+function pId(x){return String(x.t||"")+"|"+sn(x.folio||"")}
+function pClean(x){var o={};Object.keys(x).forEach(function(k){if(k!=="snap")o[k]=x[k]});return o}
+function pJ(x){return JSON.stringify(pClean(x))}
+async function pSync(){var N=bNB();if(!N||!navigator.onLine)return;if(pBusy){pAgain=true;return}pBusy=true;
+  try{var sb=N.sb,uid=N.uid(),PB=LS.get(PBK)||{},r=await sb.from("pendientes").select("id,item").is("cerrado",null);if(r.error)throw r.error;
+    var S={};(r.data||[]).forEach(function(x){if(x.item)S[x.id]=x.item});
+    var L0=pendList(),M={};L0.forEach(function(x){M[pId(x)]=x});
+    var up=[],cl=[],nb={};
+    Object.keys(M).forEach(function(id){var j=pJ(M[id]);if(PB[id]!==j){up.push({tecnico:uid,id:id,item:pClean(M[id]),actualizado:new Date().toISOString()});nb[id]=j}});
+    Object.keys(PB).forEach(function(id){if(!M[id])cl.push(id)});
+    if(up.length){r=await sb.from("pendientes").upsert(up,{onConflict:"tecnico,id"});if(r.error)throw r.error}
+    for(var i=0;i<cl.length;i++){r=await sb.from("pendientes").update({cerrado:new Date().toISOString()}).eq("id",cl[i]);if(r.error)throw r.error}
+    /* lo que cambió en otro aparato */
+    var L=pendList(),M2={},chg=false,out=[];L.forEach(function(x){M2[pId(x)]=x});
+    L.forEach(function(x){var id=pId(x),sv=S[id];
+      if(nb[id]!==undefined||cl.indexOf(id)>=0){out.push(x);return}
+      if(!sv){if(PB[id]!==undefined){chg=true;return}out.push(x);return}
+      var sj=JSON.stringify(sv);if(sj!==PB[id]&&pJ(x)===PB[id]){var y=Object.assign({},sv);if(x.snap)y.snap=x.snap;out.push(y);nb[id]=pJ(y);chg=true;return}
+      nb[id]=PB[id]!==undefined?PB[id]:pJ(x);out.push(x)});
+    Object.keys(S).forEach(function(id){if(M2[id]||cl.indexOf(id)>=0)return;out.push(S[id]);nb[id]=JSON.stringify(S[id]);chg=true});
+    Object.keys(nb).forEach(function(id){if(!out.some(function(x){return pId(x)===id}))delete nb[id]});
+    if(chg)LS.set(PK,out);LS.set(PBK,nb);pSeen=JSON.stringify(pendList().map(pClean));
+    if(chg){try{drawPend()}catch(e){}if(view()==="home")drawHome()}}
+  catch(e){}finally{pBusy=false;if(pAgain){pAgain=false;setTimeout(pSync,800)}}}
+window.rdPendSync=pSync;
+(function(){var t0=Date.now(),go1=function(){if(bNB())setTimeout(pSync,2000);else if(Date.now()-t0<6e4)setTimeout(go1,1000)};setTimeout(go1,1000);
+  setInterval(function(){var j=JSON.stringify(pendList().map(pClean));if(j!==pSeen&&bNB())pSync()},5000);
+  setInterval(function(){if(document.visibilityState==="visible"&&view()==="home")pSync()},6e4);
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")pSync()});
+  window.addEventListener("online",function(){pSync()})})();
+
 /* llenar el formato desde un pendiente */
 function dirty(f){var d=LS.get(NS+f);return d?!d.done:!isEmpty(f)}
 function sameFolio(f,it){var d=LS.get(NS+f);return !!(it.folio&&d&&d.v&&sn(d.v[fidOf(f)])===sn(it.folio))}
