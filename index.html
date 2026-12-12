@@ -2301,8 +2301,9 @@ function showLogin(){if(G("nb_in"))return;var w=el("div","nbin"),c=el("div","nbb
       entrar(r.data.session.user,true)}
     catch(e){go.disabled=false;say(errTxt(e,mode),"er")}};
   [ie,ip,i2].forEach(function(i){i.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();go.click()}})});
-  c.append(hd,tb,le,ie,lp,ip,l2,i2,shw,go,msg,nt);w.append(c);document.body.append(w);document.body.classList.add("nbin-on")}
+  if(LOGINMSG){msg.textContent=LOGINMSG;msg.className="nbm er";LOGINMSG=""}c.append(hd,tb,le,ie,lp,ip,l2,i2,shw,go,msg,nt);w.append(c);document.body.append(w);document.body.classList.add("nbin-on")}
 function errTxt(e,mode){var m=String((e&&(e.message||e.msg))||e||""),code=String((e&&(e.code||e.error_code))||""),st=e&&e.status;
+  if(/banned|user_banned/i.test(m+" "+code))return "Tu cuenta está dada de baja. Avisa al administrador.";
   if(/CORREO_NO_PERMITIDO|P0001|Database error saving new user/i.test(m+" "+code)||(mode==="up"&&st===500))return "Ese correo no está autorizado. Pide al administrador que lo agregue a la lista.";
   if(/already registered|already exists|user_already_exists/i.test(m+" "+code))return "Ese correo ya tiene cuenta. Toca «Entrar» y usa tu contraseña.";
   if(/invalid login|invalid_credentials|invalid grant/i.test(m+" "+code))return "Correo o contraseña incorrectos.";
@@ -2312,7 +2313,12 @@ function errTxt(e,mode){var m=String((e&&(e.message||e.msg))||e||""),code=String
   if(isNet(e))return "Sin conexión con el servidor. Revisa tu señal.";
   return "No se pudo: "+m}
 
-function entrar(u,fresh){USER=u;var w=G("nb_in");if(w)w.remove();document.body.classList.remove("nbin-on");
+var LOGINMSG="";
+async function checkActivo(){if(!sb||!USER||!navigator.onLine)return;try{var r=await sb.rpc("es_activo");if(!r.error&&r.data===false)bloquear()}catch(e){}}
+async function bloquear(){LOGINMSG="Tu cuenta fue dada de baja. Si crees que es un error, avisa al administrador.";
+  try{await sb.auth.signOut({scope:"local"})}catch(e){}LS.del(AUTHK);USER=null;PERF=null;LS.del("nb_perfil");LS.del("nb_pf_dirty");PFD={};try{await IDB.clear("mis")}catch(e){}
+  var o=document.querySelector(".nbo");if(o){o.remove();document.body.style.overflow=""}showLogin()}
+function entrar(u,fresh){USER=u;checkActivo();var w=G("nb_in");if(w)w.remove();document.body.classList.remove("nbin-on");
   if(PERF&&PERF.email&&u.email&&PERF.email!==u.email){PERF=null;LS.del("nb_perfil");LS.del("nb_pf_dirty");PFD={}}
   applyPerfil();badge();loadPerfil();loadBase(fresh);loadCamb(true);sendCamb();sync()}
 
@@ -2522,6 +2528,26 @@ function openAdm(){if(!isAdm())return;var old=document.querySelector(".nbo");if(
     ord.forEach(function(id){var h=el("h3",null,nm(id)+" · "+G2[id].length);box.append(h);G2[id].forEach(function(x){var it=x.it,d=dias(x.t),nf=(it.fotos||[]).length,n=it.n||1,falta=Math.max(0,n-nf),c=card();if(d>=3)c.style.borderLeft="4px solid #e0a100";
       c.append(el("b",null,(it.folio?"Folio "+it.folio:"Sin número de reporte")+" · "+(it.eq||"Equipo")+(it.s?" · "+it.s:"")),el("div","nbn",it.h||""),
         el("div","nbn",(d<=0?"hoy":d===1?"hace 1 día":"hace "+d+" días")+" · "+(!nf?"Falta foto":falta?"Faltan "+falta+(falta===1?" hoja":" hojas"):"Falta enviar")));box.append(c)})})}
+  async function tecLoad(){var r=await sb.rpc("lista_tecnicos");if(r.error)throw r.error;ADM.tec=r.data||[]}
+  function viewTec(){if(!ADM.tec){box.append(el("p","nbn","Cargando…"));tecLoad().then(function(){if(cur==="tec")draw()}).catch(function(e){box.textContent="";box.append(el("p","nbn","No se pudo cargar: "+((e&&e.message)||e)))});return}
+    var L=ADM.tec,act=L.filter(function(x){return !x.baja}).length,fm=el("div");fm.style.cssText="border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:0 0 14px;background:var(--card)";
+    var ie=el("input"),inn=el("input"),iz=el("input"),msg=el("p","nbn");ie.type="email";ie.placeholder="correo@biodist.com";ie.autocapitalize="none";ie.spellcheck=false;inn.placeholder="Nombre completo";inn.autocapitalize="characters";iz.placeholder="Zona";iz.value=str((PERF||{}).zona)||"VERACRUZ";iz.autocapitalize="characters";
+    var go=btn("pri","Agregar técnico",async function(){var e=str(ie.value).toLowerCase(),n=str(inn.value);
+      if(!/^[^@\s]+@(biodist\.com|dicipa\.com\.mx)$/.test(e))return say("El correo debe terminar en @biodist.com o @dicipa.com.mx.");if(!n)return say("Escribe el nombre.");
+      go.disabled=true;var r=await sb.rpc("alta_tecnico",{p_email:e,p_nombre:n,p_zona:str(iz.value)||"VERACRUZ"});go.disabled=false;
+      if(r.error)return say("No se pudo: "+r.error.message);toast("Listo: "+e+" ya puede crear su cuenta.");ie.value=inn.value="";await tecLoad();draw()});
+    function say(t){msg.textContent=t}
+    fm.append(el("b",null,"Autorizar a un técnico"),ie,inn,iz,go,msg);box.append(fm);
+    box.append(el("p","nbn",act+" activos"+(L.length-act?" · "+(L.length-act)+" de baja":"")+". Quien está de baja ya no puede entrar ni sincronizar; sus reportes se conservan."));
+    L.forEach(function(x){var d=card(),dias=x.ultimo_acceso?Math.floor((Date.now()-Date.parse(x.ultimo_acceso))/864e5):-1;
+      if(x.baja)d.style.opacity=".75";
+      d.append(el("b",null,(x.nombre||x.email)+(x.rol==="admin"?" · Administrador":"")),el("div","nbn",x.email+(x.zona?" · "+x.zona:"")),
+        el("div","nbn",x.baja?"De baja desde "+fmtF(x.baja):x.cuenta?"Activo · "+(dias<0?"sin acceso":dias===0?"entró hoy":"último acceso hace "+dias+(dias===1?" día":" días"))+" · "+x.reportes+(x.reportes==1?" reporte":" reportes"):"Autorizado · todavía no crea su cuenta"));
+      if(x.rol!=="admin"){var b2=x.baja?btn("sec","Reactivar",async function(){b2.disabled=true;var r=await sb.rpc("alta_tecnico",{p_email:x.email,p_nombre:x.nombre||x.email,p_zona:x.zona||""});if(r.error){b2.disabled=false;return toast("No se pudo: "+r.error.message,"er",4500)}toast("Reactivado.");await tecLoad();draw()})
+        :btn("sec","Dar de baja",async function(){if(!confirm("¿Dar de baja a "+(x.nombre||x.email)+"?\n\nYa no podrá entrar ni sincronizar, ni siquiera con la app abierta. Sus reportes se conservan y puedes reactivarlo cuando quieras.\n\nAntes, confirma que ya subió todos sus reportes."))return;
+          b2.disabled=true;var r=await sb.rpc("baja_tecnico",{p_email:x.email});if(r.error){b2.disabled=false;return toast("No se pudo: "+r.error.message,"er",4500)}toast("Dado de baja.");await tecLoad();draw()});
+        b2.style.marginTop="8px";d.append(b2)}
+      box.append(d)})}
   function viewBk(){var tt=LS.get("nb_resp_t"),d=tt?Math.floor((Date.now()-tt)/864e5):-1,st=el("p","nbn"),b=btn("pri","Descargar respaldo (zip)");
     box.append(el("p","nbn","Guarda una copia de toda la base: reportes (con los borrados), perfiles, correos autorizados, catálogo, propuestas de equipos y Por cerrar. El plan gratis de Supabase no hace respaldos automáticos, así que conviene bajarla cada semana."),
       el("p","nbn","No incluye las fotos de las hojas firmadas (almacén «hojas»)."),b,st);
@@ -2543,8 +2569,8 @@ function openAdm(){if(!isAdm())return;var old=document.querySelector(".nbo");if(
         saveBlob(zip(F2),"Respaldo_reportes_"+hoy()+".zip");LS.set("nb_resp_t",Date.now());st.textContent="Respaldo descargado: "+loc(Date.now())+".";admCard()}
       catch(e){toast("No se pudo: "+((e&&e.message)||e),"er",5000)}
       b.disabled=false;b.textContent=k}}
-  function draw(){[].forEach.call(tabs.children,function(b){b.classList.toggle("on",b.dataset.k===cur)});box.textContent="";if(!ADM)return;({res:viewRes,rep:viewRep,pc:viewPc,bk:viewBk})[cur]()}
-  [["res","Resumen"],["rep","Reportes"],["pc","Por cerrar"],["bk","Respaldo"]].forEach(function(x){var b=btn(null,x[1],function(){cur=x[0];draw()});b.dataset.k=x[0];tabs.append(b)});
+  function draw(){[].forEach.call(tabs.children,function(b){b.classList.toggle("on",b.dataset.k===cur)});box.textContent="";if(!ADM)return;({res:viewRes,rep:viewRep,pc:viewPc,tec:viewTec,bk:viewBk})[cur]()}
+  [["res","Resumen"],["rep","Reportes"],["pc","Por cerrar"],["tec","Técnicos"],["bk","Respaldo"]].forEach(function(x){var b=btn(null,x[1],function(){cur=x[0];draw()});b.dataset.k=x[0];tabs.append(b)});
   box.append(el("p","nbn","Cargando…"));
   admLoad().then(draw).catch(function(e){box.textContent="";box.append(el("p","nbn","No se pudo cargar: "+((e&&e.message)||e)))})}
 
@@ -2566,7 +2592,8 @@ var tries=0;function init(){if((!window.rdApi||!G("rd_tab"))&&++tries<60)return 
   if(u&&navigator.onLine)sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(s&&s.user){USER=s.user;sync()}else if(!LS.get(AUTHK)){USER=null;showLogin()}}).catch(function(){})}
 window.addEventListener("online",function(){badge();if(USER){sync();sendCamb();loadCamb();if(!NB_BASE.ok)loadBase(false)}});
 window.addEventListener("offline",badge);
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&USER&&navigator.onLine){sync();sendCamb();loadCamb()}});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&USER&&navigator.onLine){sync();sendCamb();loadCamb();checkActivo()}});
+setInterval(function(){checkActivo()},3e5);
 setInterval(function(){if(COLA&&USER&&navigator.onLine)sync()},60000);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,0)});else setTimeout(init,0);
 })();
