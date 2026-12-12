@@ -2538,14 +2538,14 @@ function openAdm(){if(!isAdm())return;var old=document.querySelector(".nbo");if(
         el("div","nbn",(d<=0?"hoy":d===1?"hace 1 día":"hace "+d+" días")+" · "+(!nf?"Falta foto":falta?"Faltan "+falta+(falta===1?" hoja":" hojas"):"Falta enviar")));box.append(c)})})}
   async function tecLoad(){var r=await sb.rpc("lista_tecnicos");if(r.error)throw r.error;ADM.tec=r.data||[]}
   function viewTec(){if(!ADM.tec){box.append(el("p","nbn","Cargando…"));tecLoad().then(function(){if(cur==="tec")draw()}).catch(function(e){box.textContent="";box.append(el("p","nbn","No se pudo cargar: "+((e&&e.message)||e)))});return}
-    var L=ADM.tec,act=L.filter(function(x){return !x.baja}).length,fm=el("div");fm.style.cssText="border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:0 0 14px;background:var(--card)";
+    var L=ADM.tec,act=L.filter(function(x){return !x.baja}).length,fm=el("div");fm.style.cssText="margin-top:10px";var dt=el("details"),sm=el("summary",null,"+ Agregar técnico");dt.id="nb_tecnuevo";dt.style.cssText="border:1px solid var(--ln);border-radius:12px;padding:12px;margin:0 0 14px;background:var(--card)";sm.style.cssText="font-weight:600;color:var(--ac);cursor:pointer";dt.append(sm);
     var ie=el("input"),inn=el("input"),iz=el("input"),msg=el("p","nbn");ie.type="email";ie.placeholder="correo@biodist.com";ie.autocapitalize="none";ie.spellcheck=false;inn.placeholder="Nombre completo";inn.autocapitalize="characters";iz.placeholder="Zona";iz.value=str((PERF||{}).zona)||"VERACRUZ";iz.autocapitalize="characters";
     var go=btn("pri","Agregar técnico",async function(){var e=str(ie.value).toLowerCase(),n=str(inn.value);
       if(!/^[^@\s]+@(biodist\.com|dicipa\.com\.mx)$/.test(e))return say("El correo debe terminar en @biodist.com o @dicipa.com.mx.");if(!n)return say("Escribe el nombre.");
       go.disabled=true;var r=await sb.rpc("alta_tecnico",{p_email:e,p_nombre:n,p_zona:str(iz.value)||"VERACRUZ"});go.disabled=false;
       if(r.error)return say("No se pudo: "+r.error.message);toast("Listo: "+e+" ya puede crear su cuenta.");ie.value=inn.value="";await tecLoad();draw()});
     function say(t){msg.textContent=t}
-    fm.append(el("b",null,"Autorizar a un técnico"),ie,inn,iz,go,msg);box.append(fm);
+    fm.append(ie,inn,iz,go,msg);dt.append(fm);box.append(dt);
     box.append(el("p","nbn",act+" activos"+(L.length-act?" · "+(L.length-act)+" de baja":"")+". Quien está de baja ya no puede entrar ni sincronizar; sus reportes se conservan."));
     L.forEach(function(x){var d=card(),dias=x.ultimo_acceso?Math.floor((Date.now()-Date.parse(x.ultimo_acceso))/864e5):-1;
       if(x.baja)d.style.opacity=".75";
@@ -2554,14 +2554,14 @@ function openAdm(){if(!isAdm())return;var old=document.querySelector(".nbo");if(
       if(x.rol!=="admin"){var b2=x.baja?btn("sec","Reactivar",async function(){b2.disabled=true;var r=await sb.rpc("alta_tecnico",{p_email:x.email,p_nombre:x.nombre||x.email,p_zona:x.zona||""});if(r.error){b2.disabled=false;return toast("No se pudo: "+r.error.message,"er",4500)}toast("Reactivado.");await tecLoad();draw()})
         :btn("sec","Dar de baja",async function(){if(!confirm("¿Dar de baja a "+(x.nombre||x.email)+"?\n\nYa no podrá entrar ni sincronizar, ni siquiera con la app abierta. Sus reportes se conservan y puedes reactivarlo cuando quieras.\n\nAntes, confirma que ya subió todos sus reportes."))return;
           b2.disabled=true;var r=await sb.rpc("baja_tecnico",{p_email:x.email});if(r.error){b2.disabled=false;return toast("No se pudo: "+r.error.message,"er",4500)}toast("Dado de baja.");await tecLoad();draw()});
-        b2.style.marginTop="8px";d.append(b2);
+        var row=el("div");row.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px";b2.style.cssText="flex:1;min-height:40px;margin:0";row.append(b2);d.append(row);
         if(x.cuenta&&!x.baja){var rs=btn("sec","Restablecer contraseña",async function(){if(!confirm("¿Restablecer la contraseña de "+(x.nombre||x.email)+"?\n\nSe crea una contraseña temporal que verás una sola vez y se cierran sus sesiones abiertas."))return;
           var pw=clave();rs.disabled=true;var r=await sb.rpc("restablecer_clave",{p_email:x.email,p_clave:pw});if(r.error){rs.disabled=false;return toast("No se pudo: "+r.error.message,"er",4500)}
           var bx=el("div");bx.style.cssText="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--acs,#e8f0fb);text-align:center";
           var big=el("div",null,pw);big.style.cssText="font:700 24px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.06em;user-select:all;margin:4px 0";
           var cp=btn("pri","Copiar",function(){try{navigator.clipboard.writeText(pw).then(function(){cp.textContent="Copiada"})}catch(e){}});
           bx.append(el("div","nbn","Contraseña temporal de "+(x.nombre||x.email)+" (solo se muestra ahora):"),big,cp,el("div","nbn","Pásasela al técnico. Al entrar, que la cambie en Mi perfil → Cambiar contraseña."));
-          rs.replaceWith(bx)});rs.style.marginTop="8px";d.append(rs)}}
+          bx.style.flex="1 1 100%";rs.replaceWith(bx)});rs.style.cssText="flex:1;min-height:40px;margin:0";row.append(rs)}}
       box.append(d)})}
   function viewBk(){var tt=LS.get("nb_resp_t"),d=tt?Math.floor((Date.now()-tt)/864e5):-1,st=el("p","nbn"),b=btn("pri","Descargar respaldo (zip)");
     box.append(el("p","nbn","Guarda una copia de toda la base: reportes (con los borrados), perfiles, correos autorizados, catálogo, propuestas de equipos y Por cerrar. El plan gratis de Supabase no hace respaldos automáticos, así que conviene bajarla cada semana."),
@@ -3068,6 +3068,9 @@ body:has(#home:not(.hide)) .hdr>div::before{content:attr(data-fecha);display:blo
 #home>.c:has(#bx)>h2{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
 #home #bx,#home #bi{min-height:40px;font-size:13.5px;font-weight:500;background:none;border:1px solid var(--ln);color:var(--mu)}
 #home #bx svg,#home #bi svg{width:16px;height:16px}
+.nbat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible}
+.nbat button{padding:0 2px;font-size:12.5px;min-height:38px;border-radius:18px}
+#A .g,#B .g,#D .g{align-items:end}
 </style>
 <script id="visGjs">
 (function(){
