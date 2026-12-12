@@ -2269,7 +2269,14 @@ function openPerfil(first){var old=document.querySelector(".nbo");if(old)old.rem
     try{await syncPerfil();msg.textContent="Perfil guardado en tu cuenta.";msg.className="nbm ok"}catch(e){msg.textContent=isNet(e)?"Guardado en el teléfono; se sube a tu cuenta cuando haya señal.":"Guardado en el teléfono. No se pudo subir: "+((e&&e.message)||e);msg.className="nbm"}sv.disabled=false});
   var rb=btn(null,"Revisar si hay base nueva",async function(){if(!navigator.onLine)return toast("Sin señal.","er");rb.disabled=true;await loadBase(false,true);rb.disabled=false;if(!G("nb_base"))toast("La base del teléfono está al día.")});
   var out=btn("nbout","Cerrar sesión",function(){salir(out)});
-  b.append(el("div","nbsp"),sv,msg,el("div","nbsp"),rb,el("div","nbsp"),out,el("p","nbn","Reportes guardados en la nube."))}
+  var pw1=el("input"),pw2=el("input"),pm=el("p","nbm");pw1.type=pw2.type="password";pw1.autocomplete=pw2.autocomplete="new-password";pw1.placeholder="Contraseña nueva (mínimo 8)";pw2.placeholder="Repite la contraseña nueva";
+  var pb=btn(null,"Cambiar contraseña",async function(){var a=pw1.value;pm.className="nbm er";
+    if(a.length<8){pm.textContent="La contraseña debe tener al menos 8 caracteres.";return}if(a!==pw2.value){pm.textContent="Las contraseñas no coinciden.";return}
+    if(!navigator.onLine||!sb){pm.textContent="Sin señal: intenta con internet.";return}
+    pb.disabled=true;pm.className="nbm";pm.textContent="Cambiando…";
+    try{var r=await sb.auth.updateUser({password:a});if(r.error)throw r.error;pw1.value=pw2.value="";pm.textContent="Contraseña cambiada. Úsala la próxima vez que entres.";pm.className="nbm ok"}
+    catch(e){pm.textContent=/same|different/i.test(String((e&&e.message)||e))?"Escribe una contraseña distinta a la actual.":"No se pudo: "+((e&&e.message)||e);pm.className="nbm er"}pb.disabled=false});
+  b.append(el("div","nbsp"),sv,msg,el("div","nbsp"),el("label",null,"Cambiar contraseña"),pw1,pw2,pb,pm,el("div","nbsp"),rb,el("div","nbsp"),out,el("p","nbn","Reportes guardados en la nube."))}
 
 async function salir(b){if(COLA&&!b.dataset.ok){b.dataset.ok="1";b.textContent="Tienes "+COLA+" sin subir. Toca otra vez para salir de todos modos";return}
   try{await sb.auth.signOut({scope:"local"})}catch(e){}LS.del(AUTHK);USER=null;PERF=null;LS.del("nb_perfil");LS.del("nb_pf_dirty");PFD={};DEL=[];LS.del("nb_del");try{await IDB.clear("mis")}catch(e){}
@@ -2284,7 +2291,7 @@ function showLogin(){if(G("nb_in"))return;var w=el("div","nbin"),c=el("div","nbb
   var l2=el("label",null,"Repite la contraseña"),i2=el("input");i2.type="password";i2.autocomplete="new-password";i2.id="nb_pw2";l2.htmlFor="nb_pw2";
   var shw=el("label","nbchk"),sc=el("input");sc.type="checkbox";sc.onchange=function(){ip.type=i2.type=sc.checked?"text":"password"};shw.append(sc,document.createTextNode("Mostrar contraseña"));
   var go=btn("pri","Entrar"),msg=el("p","nbm");msg.setAttribute("role","alert");
-  var nt=el("p","nbn","Solo pueden entrar los correos @biodist.com o @dicipa.com.mx autorizados. ¿Olvidaste tu contraseña? Pide al administrador que la reinicie.");
+  var nt=el("p","nbn","Solo pueden entrar los correos @biodist.com o @dicipa.com.mx autorizados. ¿Olvidaste tu contraseña? Pide al administrador que la restablezca: te dará una temporal y la cambias en Mi perfil.");
   var set=function(m){mode=m;t1.classList.toggle("on",m==="in");t2.classList.toggle("on",m==="up");l2.style.display=i2.style.display=m==="up"?"":"none";go.textContent=m==="in"?"Entrar":"Crear cuenta";ip.autocomplete=m==="in"?"current-password":"new-password";msg.textContent="";msg.className="nbm"};
   t1.onclick=function(){set("in")};t2.onclick=function(){set("up")};set("in");
   var say=function(t,c){msg.textContent=t;msg.className="nbm"+(c?" "+c:"")};
@@ -2492,6 +2499,7 @@ async function admLoad(){var N={names:{}};
   ADM=N;return N}
 function tbl(h,rows,tot){var t=el("table","nbat2"),tr=el("tr");h.forEach(function(x,i){tr.append(el("th",i?"n":null,x))});t.append(tr);
   rows.concat(tot?[tot]:[]).forEach(function(r,k){var tr=el("tr");if(tot&&k===rows.length)tr.style.fontWeight="700";r.forEach(function(v,j){tr.append(el("td",j?"n":null,String(v)))});t.append(tr)});return t}
+function clave(){var A="ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789",u=new Uint8Array(10);crypto.getRandomValues(u);return [].map.call(u,function(x){return A[x%A.length]}).join("")}
 function openAdm(){if(!isAdm())return;var old=document.querySelector(".nbo");if(old)old.remove();
   var V=ovl("Panel del administrador","Cerrar",function(){admCard()}),tabs=el("div","nbat"),box=el("div"),cur="res",per=7,F={t:"",y:"",q:"",d1:"",d2:""};
   V.b.append(tabs,box);
@@ -2546,7 +2554,14 @@ function openAdm(){if(!isAdm())return;var old=document.querySelector(".nbo");if(
       if(x.rol!=="admin"){var b2=x.baja?btn("sec","Reactivar",async function(){b2.disabled=true;var r=await sb.rpc("alta_tecnico",{p_email:x.email,p_nombre:x.nombre||x.email,p_zona:x.zona||""});if(r.error){b2.disabled=false;return toast("No se pudo: "+r.error.message,"er",4500)}toast("Reactivado.");await tecLoad();draw()})
         :btn("sec","Dar de baja",async function(){if(!confirm("¿Dar de baja a "+(x.nombre||x.email)+"?\n\nYa no podrá entrar ni sincronizar, ni siquiera con la app abierta. Sus reportes se conservan y puedes reactivarlo cuando quieras.\n\nAntes, confirma que ya subió todos sus reportes."))return;
           b2.disabled=true;var r=await sb.rpc("baja_tecnico",{p_email:x.email});if(r.error){b2.disabled=false;return toast("No se pudo: "+r.error.message,"er",4500)}toast("Dado de baja.");await tecLoad();draw()});
-        b2.style.marginTop="8px";d.append(b2)}
+        b2.style.marginTop="8px";d.append(b2);
+        if(x.cuenta&&!x.baja){var rs=btn("sec","Restablecer contraseña",async function(){if(!confirm("¿Restablecer la contraseña de "+(x.nombre||x.email)+"?\n\nSe crea una contraseña temporal que verás una sola vez y se cierran sus sesiones abiertas."))return;
+          var pw=clave();rs.disabled=true;var r=await sb.rpc("restablecer_clave",{p_email:x.email,p_clave:pw});if(r.error){rs.disabled=false;return toast("No se pudo: "+r.error.message,"er",4500)}
+          var bx=el("div");bx.style.cssText="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--acs,#e8f0fb);text-align:center";
+          var big=el("div",null,pw);big.style.cssText="font:700 24px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.06em;user-select:all;margin:4px 0";
+          var cp=btn("pri","Copiar",function(){try{navigator.clipboard.writeText(pw).then(function(){cp.textContent="Copiada"})}catch(e){}});
+          bx.append(el("div","nbn","Contraseña temporal de "+(x.nombre||x.email)+" (solo se muestra ahora):"),big,cp,el("div","nbn","Pásasela al técnico. Al entrar, que la cambie en Mi perfil → Cambiar contraseña."));
+          rs.replaceWith(bx)});rs.style.marginTop="8px";d.append(rs)}}
       box.append(d)})}
   function viewBk(){var tt=LS.get("nb_resp_t"),d=tt?Math.floor((Date.now()-tt)/864e5):-1,st=el("p","nbn"),b=btn("pri","Descargar respaldo (zip)");
     box.append(el("p","nbn","Guarda una copia de toda la base: reportes (con los borrados), perfiles, correos autorizados, catálogo, propuestas de equipos y Por cerrar. El plan gratis de Supabase no hace respaldos automáticos, así que conviene bajarla cada semana."),
