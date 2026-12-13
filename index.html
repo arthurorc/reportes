@@ -228,7 +228,7 @@ $("q").addEventListener("input",()=>{const q=nz($("q").value);cur=null;["inf","d
  if(q.length>=2){const ex=DB.e.filter(r=>nz(r[3])===q);
   if(ex.length===1)pick(ex[0]);
   else if(ex.length>1){$("hp").textContent="";ex.forEach((r,i)=>$("hp").add(new Option(r[0]+" · "+r[2],i)));$("hs").classList.remove("hide");$("hp").onchange=()=>pick(ex[+$("hp").value]);pick(ex[0])}
-  else DB.e.filter(r=>nz(r[3]).includes(q)).slice(0,6).forEach(r=>{const b=document.createElement("button");b.textContent=r[3]+" · "+r[0].slice(0,28);b.onclick=()=>{$("q").value=r[3];$("q").dispatchEvent(new Event("input"))};$("sg").append(b)})}
+  else DB.e.filter(r=>nz(r[3]).includes(q)).slice(0,6).forEach(r=>{const b=document.createElement("button");b.textContent=r[3]+" · "+r[0];b.onclick=()=>{$("q").value=r[3];$("q").dispatchEvent(new Event("input"))};$("sg").append(b)})}
  $("mn").classList.toggle("hide",!(q.length>=2&&!cur));ready()});
 $("mn").onclick=()=>{$("mx").classList.remove("hide");$("mn").classList.add("hide")};const ovr=()=>{if(!base)return;const h=$("oh").value.trim().toUpperCase(),hn=h?(Object.keys(DB.h).find(k=>k.toUpperCase()===h)||h):"";MV.set(base,hn&&hn!==base[0]?hn:"");pick(base);msg(hn&&hn!==base[0]?"Hospital cambiado a "+hn+".":"Se usa su hospital asignado.","ok")};$("ob").onclick=()=>$("ox").classList.toggle("hide");$("ok").onclick=ovr;$("oh").addEventListener("change",ovr);$("or").onclick=()=>{$("oh").value="";ovr()};
 $("mu").onclick=()=>{const s=$("q").value.trim().toUpperCase(),e=$("mq").value.trim().toUpperCase(),h=$("mh").value.trim().toUpperCase(),a=$("ma").value.trim().toUpperCase();if(!s||!e||!h){msg("Falta la serie, el equipo o el hospital.","er");return}msg();$("mx").classList.add("hide");const hn=Object.keys(DB.h).find(k=>k.toUpperCase()===h)||h;pick([hn,a,e,s]);cur.m=base.m=1;ready()};
@@ -301,7 +301,7 @@ $("q").addEventListener("input",()=>{const q=nz($("q").value);cur=null;["inf","h
  if(q.length>=2){const ex=DB.e.filter(r=>nz(r[3])===q);
   if(ex.length===1)pick(ex[0]);
   else if(ex.length>1){$("hp").textContent="";ex.forEach((r,i)=>$("hp").add(new Option(r[0]+" · "+r[2],i)));$("hs").classList.remove("hide");$("hp").onchange=()=>pick(ex[+$("hp").value]);pick(ex[0])}
-  else DB.e.filter(r=>nz(r[3]).includes(q)).slice(0,6).forEach(r=>{const b=document.createElement("button");b.textContent=r[3]+" · "+r[0].slice(0,28);b.onclick=()=>{$("q").value=r[3];$("q").dispatchEvent(new Event("input"))};$("sg").append(b)})}
+  else DB.e.filter(r=>nz(r[3]).includes(q)).slice(0,6).forEach(r=>{const b=document.createElement("button");b.textContent=r[3]+" · "+r[0];b.onclick=()=>{$("q").value=r[3];$("q").dispatchEvent(new Event("input"))};$("sg").append(b)})}
  $("mn").classList.toggle("hide",!(q.length>=2&&!cur));ready()});
 $("mn").onclick=()=>{$("mx").classList.remove("hide");$("mn").classList.add("hide")};const ovr=()=>{if(!base)return;const h=$("oh").value.trim().toUpperCase(),hn=h?(Object.keys(DB.h).find(k=>k.toUpperCase()===h)||h):"";MV.set(base,hn&&hn!==base[0]?hn:"");pick(base);msg(hn&&hn!==base[0]?"Hospital cambiado a "+hn+".":"Se usa su hospital asignado.","ok")};$("ob").onclick=()=>$("ox").classList.toggle("hide");$("ok").onclick=ovr;$("oh").addEventListener("change",ovr);$("or").onclick=()=>{$("oh").value="";ovr()};
 $("mu").onclick=()=>{const s=$("q").value.trim().toUpperCase(),e=$("mq").value.trim().toUpperCase(),h=$("mh").value.trim().toUpperCase(),a=$("ma").value.trim().toUpperCase();if(!s||!e||!h){msg("Falta la serie, el equipo o el hospital.","er");return}msg();$("mx").classList.add("hide");pick([Object.keys(DB.h).find(k=>k.toUpperCase()===h)||h,a,e,s]);cur.m=base.m=1;ready()};
@@ -379,7 +379,7 @@ $("q").addEventListener("input",()=>{const q=nz($("q").value);cur=null;["inf","d
  if(q.length>=2){const ex=DB.e.filter(r=>nz(r[3])===q);
   if(ex.length===1)pick(ex[0]);
   else if(ex.length>1){$("hp").textContent="";ex.forEach((r,i)=>$("hp").add(new Option(r[0]+" · "+r[2],i)));$("hs").classList.remove("hide");$("hp").onchange=()=>pick(ex[+$("hp").value]);pick(ex[0])}
-  else DB.e.filter(r=>nz(r[3]).includes(q)).slice(0,6).forEach(r=>{const b=document.createElement("button");b.type="button";b.textContent=r[3]+" · "+r[0].slice(0,28);b.onclick=()=>{$("q").value=r[3];$("q").dispatchEvent(new Event("input"))};$("sg").append(b)})}
+  else DB.e.filter(r=>nz(r[3]).includes(q)).slice(0,6).forEach(r=>{const b=document.createElement("button");b.type="button";b.textContent=r[3]+" · "+r[0];b.onclick=()=>{$("q").value=r[3];$("q").dispatchEvent(new Event("input"))};$("sg").append(b)})}
  $("mn").classList.toggle("hide",!(q.length>=2&&!cur));ready()});
 $("mn").onclick=()=>{$("mx").classList.remove("hide");$("mn").classList.add("hide")};
 $("mu").onclick=()=>{const s=$("q").value.trim().toUpperCase(),e=$("mq").value.trim().toUpperCase(),h=$("mh").value.trim().toUpperCase(),a=$("ma").value.trim().toUpperCase();if(!s||!e||!h){msg("Falta la serie, el equipo o el hospital.","er");return}msg();$("mx").classList.add("hide");const r=[Object.keys(DB.h).find(k=>k.toUpperCase()===h)||h,a,e,s,a==="BANCO DE SANGRE"?"BANCO DE SANGRE":"LABORATORIO","",""];r.m=1;pick(r)};
@@ -513,7 +513,7 @@ $("e_q").addEventListener("input",()=>{load();const q=cp($("e_q").value);["e_hs"
  if(q.length<2)return;const ex=ROWS.filter(r=>cp(r.s)===q);
  if(ex.length===1)setEq(mk(ex[0]));
  else if(ex.length>1){$("e_hp").textContent="";ex.forEach((r,i)=>$("e_hp").add(new Option(r.h+" · "+r.e,i)));$("e_hs").classList.remove("hide");$("e_hp").onchange=()=>setEq(mk(ex[+$("e_hp").value]));setEq(mk(ex[0]))}
- else{ROWS.filter(r=>cp(r.s).includes(q)).slice(0,6).forEach(r=>{const b=document.createElement("button");b.type="button";b.textContent=r.s+" · "+r.h.slice(0,28);b.onclick=()=>{$("e_q").value=r.s;$("e_q").dispatchEvent(new Event("input"))};$("e_sg").append(b)});$("e_mn").classList.remove("hide")}});
+ else{ROWS.filter(r=>cp(r.s).includes(q)).slice(0,6).forEach(r=>{const b=document.createElement("button");b.type="button";b.textContent=r.s+" · "+r.h;b.onclick=()=>{$("e_q").value=r.s;$("e_q").dispatchEvent(new Event("input"))};$("e_sg").append(b)});$("e_mn").classList.remove("hide")}});
 $("e_mn").onclick=()=>{$("e_mx").classList.remove("hide");$("e_mn").classList.add("hide")};
 $("e_mu").onclick=()=>{const s=$("e_q").value.trim().toUpperCase(),e=$("e_mq").value.trim().toUpperCase(),h=$("e_mh").value.trim().toUpperCase(),a=$("e_ma").value.trim().toUpperCase();if(!s||!e||!h){top_("Falta la serie, el equipo o el hospital.","er");return}top_();$("e_mx").classList.add("hide");setEq({h,h0:"",a,e,s,f:"",m:1})};
 /* ---------- datos de la visita (se escriben una vez) ---------- */
@@ -1576,7 +1576,7 @@ function setupHome(){var home=G("home");if(!home||home.dataset.rd)return;home.da
   var t=el("nav","rdtab");t.id="rd_tab";t.setAttribute("aria-label","Secciones");
   [["home","Inicio",'<path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path>',function(){go("home");window.scrollTo(0,0)}],
    ["C","Equipos",'<rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path>',function(){G("hc").click()}],
-   ["","Refacciones",'<circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path>',function(){var b=G("hrf");if(b)b.click()}],
+   ["","Refacciones",'<circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path>',function(){var b=G("hrf");if(b)b.click();var tb=G("rd_tab");if(!tb||!document.querySelector(".rfo"))return;[].forEach.call(tb.children,function(x){x.classList.toggle("on",x.textContent.trim()==="Refacciones")});var iv=setInterval(function(){if(!document.querySelector(".rfo")){clearInterval(iv);tabs()}},400)}],
    ["E","Evidencias",'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle>',function(){G("he").click()}],
    ["","Respaldo",'<path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path>',function(){go("home");setTimeout(function(){var x=G("bx");if(x)x.closest(".c").scrollIntoView({behavior:"smooth",block:"center"})},60)}]
   ].forEach(function(a){var b=btn(null,null,a[3]);b.dataset.v=a[0];b.innerHTML=svg(a[2]);b.append(document.createTextNode(a[1]));t.append(b)});
@@ -1896,7 +1896,7 @@ function drawPend(){var pn=G("rd_pn");if(!pn)return;var L=pendList().slice();L.s
   if(!L.length){pn.classList.add("rdhide");return}pn.classList.remove("rdhide");
   var mt=el("div","rdmt");mt.append(el("h2",null,"Reportes pendientes · "+L.length));pn.append(mt);
   L.forEach(function(it){var r=it.sel?findRow(it.f,it.sel):null,k=el("div","rdpi"+(it.urg?" urg":"")),a=el("div","rdpi1"),W=r?warns(it,mkc(it,r,0),it.f):[];
-    a.append(el("b",null,"Folio "+(it.folio||"—")));if(it.urg)a.append(el("span","rdpc u",it.estatus||"URGENTE"));else if(it.estatus)a.append(el("span","rdpc",it.estatus));a.append(el("span",null,NM[it.f]+" · "+ago(it.t)));
+    a.append(el("b",null,"Folio "+(it.folio||"—")));if(it.urg)a.append(el("span","rdpc u",it.estatus||"URGENTE"));else if(it.estatus)a.append(el("span","rdpc",it.estatus));a.append(el("span",null,(NM[it.f]||"Reporte")+" · "+ago(it.t)));
     k.append(a,el("div","rdpi2",r?r[2]+" · "+r[3]:"Serie del correo: "+(it.serie||"—")+" (sin resolver)"),el("div","rdpi3",r?r[0]:it.alias));
     if(it.falla)k.append(el("div","rdpi4",it.falla));
     if(W.length||!r)k.append(el("div","rdpi5",r?"⚠ El correo no coincide con la base":"⚠ Sin equipo de la base"));
@@ -2346,7 +2346,7 @@ var CAMBERR="";
 var CAMBALL=LS.get("nb_camb_all")||[];
 function isAdm(){return !!(PERF&&PERF.rol==="admin")}
 async function loadCamb(force,silent){if(!sb||!USER||!navigator.onLine)return;if(!force&&Date.now()-(LS.get("nb_camb_t")||0)<(isAdm()?6e4:6e5))return;
-  try{var r=await sb.from("base_cambios").select("id,tipo,hospital,area,equipo,serie,estado,creado,tecnico,resuelto").order("creado",{ascending:true}).limit(5000);if(r.error)return;
+  try{var r;try{r={data:await pages("base_cambios","id,tipo,hospital,area,equipo,serie,estado,creado,tecnico,resuelto",function(q){return q.order("creado",{ascending:true}).order("id",{ascending:true})})}}catch(e){return}
     LS.set("nb_camb_t",Date.now());var all=r.data||[];CAMBALL=all;LS.set("nb_camb_all",all);try{cambCard()}catch(e){}
     var l=all.filter(function(x){return x.estado==="aprobado"}).map(function(x){return {id:x.id,tipo:x.tipo,hospital:x.hospital,area:x.area,equipo:x.equipo,serie:x.serie,creado:x.creado}});
     if(JSON.stringify(l)===JSON.stringify(LS.get("nb_camb")||[]))return;
@@ -2367,7 +2367,7 @@ function openMis(){var old=document.querySelector(".nbo");if(old)old.remove();
   var V=ovl("Mis reportes","Cerrar",function(){MIS=null}),b=V.b,q=el("input"),st=el("p","nbn"),cola=el("div"),list=el("div"),ex=el("div","nbex");
   q.type="search";q.placeholder="Serie, hospital, folio o fecha";q.setAttribute("aria-label","Buscar en mis reportes");b.append(q,cola,st,list,ex);
   var exb=btn(null,"Exportar mis reportes a Excel",function(){exportar(ex,exb)});var last=LS.get("nb_exp");
-  ex.append(exb,el("p","nbn",last?"Último Excel: "+fmtF(new Date(last).toISOString().slice(0,10)):"Respaldo: exporta tus reportes a Excel cada semana."));
+  ex.append(exb,el("p","nbn",last?"Último Excel: "+fmtF((function(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())})(new Date(last))):"Respaldo: exporta tus reportes a Excel cada semana."));
   var open=null;
   MIS={draw:async function(){var C=[],M=[];try{C=(await IDB.all("cola")).filter(function(x){return USER&&x.uid===USER.id&&!isDel(x.id)})}catch(e){}try{M=(await IDB.all("mis")).filter(function(x){return USER&&x.uid===USER.id&&!isDel(x.id)})}catch(e){}
     cola.textContent="";if(C.length){var h=el("div","nbch");h.append(el("h3",null,"Por subir ("+C.length+")"),btn("lk","Subir ahora",function(){if(!navigator.onLine)return toast("Sin señal.","er");sync()}));cola.append(h);
@@ -2388,8 +2388,9 @@ function openMis(){var old=document.querySelector(".nbo");if(old)old.remove();
     d.addEventListener("click",function(e){if(e.target.closest("button"))return;if(open&&open!==acts)open.style.display="none";acts.style.display=acts.style.display==="none"?"flex":"none";open=acts});return d}
   q.addEventListener("input",function(){MIS.draw()});MIS.draw();
   if(sb&&USER&&navigator.onLine){var cols="id,formato,folio,serie,equipo,hospital,tipo_servicio,fecha,version_formato,creado,actualizado",
-      lee=function(sin){var q=sb.from("reportes").select(cols).eq("tecnico",USER.id);if(!sin)q=q.is("borrado",null);return q.order("fecha",{ascending:false}).limit(2000)};
-    lee(false).then(function(r){if(r.error&&/borrado/i.test(r.error.message||"")){NOCOL=true;return lee(true)}return r})
+      lee=function(sin){var q=sb.from("reportes").select(cols).eq("tecnico",USER.id);if(!sin)q=q.is("borrado",null);return q.order("fecha",{ascending:false}).order("id",{ascending:true})};
+    var leeT=async function(sin){var A=[];for(var f=0;f<20000;f+=1000){var r=await lee(sin).range(f,f+999);if(r.error)return r;A=A.concat(r.data||[]);if(!r.data||r.data.length<1000)break}return {data:A}};
+    leeT(false).then(function(r){if(r.error&&/borrado/i.test(r.error.message||"")){NOCOL=true;return leeT(true)}return r})
     .then(function(r){if(r.error){st.textContent="No se pudo leer tu lista: "+r.error.message;return}if(!NOCOL)NOCOL=false;SRV=r.data||[];if(MIS)MIS.draw()},function(e){st.textContent="Sin conexión con el servidor."})}}
 
 async function abrir(r,asBase,acts){var A=window.rdApi,f=r.formato;if(!A||!PX[f])return;var d=r.datos;
@@ -2457,8 +2458,8 @@ function ymL(m){return m?PM[+m.slice(5)-1]+" "+m.slice(2,4):"sin fecha"}
 function prevEst(x){return x.hecho_fecha?"h":!x.mes?"n":x.mes<ymNow()?"v":x.mes===ymNow()?"m":"p"}
 function prevMios(t){var e=str(USER&&USER.email).toLowerCase();return (PREV||[]).filter(function(x){return str(x.email).toLowerCase()===e&&(x.tipo||"prev")===(t||"prev")})}
 async function loadPrev(){if(!sb||!USER)return;if(Date.now()-PREVT<45e3)return;PREVT=Date.now();
-  var r;try{r=await sb.from("preventivos").select("id,hospital,zona,area,equipo,serie,ing,email,periodo,mes,hecho_fecha,origen,tipo").order("mes",{ascending:true}).limit(5000)}catch(e){return}
-  if(r.error)return;PREV=r.data||[];LS.set("nb_prev",PREV);try{prevCard()}catch(e){}}
+  var r;try{r={data:await pages("preventivos","id,hospital,zona,area,equipo,serie,ing,email,periodo,mes,hecho_fecha,origen,tipo",function(q){return q.order("mes",{ascending:true}).order("id",{ascending:true})})}}catch(e){return}
+  PREV=r.data||[];LS.set("nb_prev",PREV);try{prevCard()}catch(e){}}
 function prevCard(){var home=G("home");if(!home||!USER)return;
   [["prev","nb_prev","Mis preventivos"],["software","nb_sw","Actualizaciones Exias"]].forEach(function(k){
     var kind=k[0],L=prevMios(kind),c=G(k[1]);
@@ -2751,7 +2752,7 @@ window.rdNm=function(f,h,s,eq){try{var fe=G(f==="B"?"b_nf":f.toLowerCase()+"_nr"
   LAST[f]={fn:fn,f:f,h:String(h||"").trim(),s:String(s||"").trim(),eq:String(eq||"").trim(),folio:fo,fecha:fch(f)};return fn}catch(e){return ""}};
 
 /* ---------- 2. almacenamiento: lista en localStorage, fotos en IndexedDB ---------- */
-function list(){var L=LS.get(LK);return Array.isArray(L)?L:[]}
+function list(){var L=LS.get(LK);return Array.isArray(L)?L.filter(function(x){return x&&typeof x==="object"}).map(function(x){if(!Array.isArray(x.fotos))x.fotos=[];if(!Array.isArray(x.reps))x.reps=[];if(!x.n)x.n=Math.max(1,x.reps.length);if(!x.fn)x.fn="";return x}):[]}
 function store0(L){LS.set(LK,L);sig0=""}
 /* si cambian las fotos o extras de un reporte, se marca para subirlo (store0 guarda sin marcar) */
 function fsig(x){return (x.fotos||[]).map(function(p){return p.k}).join()+"|"+(x.extras||[]).map(function(p){return p.k}).join()}
@@ -2878,7 +2879,7 @@ function draw(){var home=G("home");if(!home)return;var L=list(),pc=G("rd_pc");
   L.slice().sort(function(a,b){return a.t-b.t}).forEach(function(it){var d=days(it.t),nf=it.fotos.length,falta=Math.max(0,it.n-nf),k=el("div","rdpi"+(d>=3?" old":"")),a=el("div","rdpi1");
     a.append(el("b",null,it.folio?"Folio "+it.folio:"Sin número de reporte"));
     a.append(el("span","rdpc "+(falta?(d>=3?"a":""):"ok"),!nf?"Falta foto":falta?"Faltan "+falta+(falta===1?" hoja":" hojas"):"Falta enviar"));
-    a.append(el("span",null,NM[it.f]+" · "+(d<=0?"hoy":d===1?"hace 1 día":"hace "+d+" días")));
+    a.append(el("span",null,(NM[it.f]||"Reporte")+" · "+(d<=0?"hoy":d===1?"hace 1 día":"hace "+d+" días")));
     k.append(a,el("div","rdpi2",(it.eq||"Equipo")+(it.reps.length>1?" · "+it.reps.length+" reportes":(it.s?" · "+it.s:""))),el("div","rdpi3",it.h||""));
     if(it.reps.length>1)k.append(el("div","rdcm",it.reps.map(function(r){return String(r.eq||"").replace(/^COBAS PURE /,"")+" "+r.s}).join(" · ")));
     k.append(el("div","rdcm",it.fn));
@@ -3121,6 +3122,9 @@ body:has(#home:not(.hide)) .hdr>div::before{content:attr(data-fecha);display:blo
 .rdtab{background:var(--card)}
 </style>
 <style id="visH">
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.on:not(.rdtab button):not(.evsn button):not(.lk),:root:not([data-theme="light"]) button.pri,:root:not([data-theme="light"]) .nbo .pri{background:#2f6fc4;border-color:#2f6fc4;color:#fff}}[data-theme="dark"] button.on:not(.rdtab button):not(.evsn button):not(.lk),[data-theme="dark"] button.pri,[data-theme="dark"] .nbo .pri{background:#2f6fc4;border-color:#2f6fc4;color:#fff}
+.rdph button{background:var(--card);border:1.5px solid var(--ln);color:var(--tx);font-weight:600}
+[id$="_sg"].s{flex-direction:column;flex-wrap:nowrap}[id$="_sg"].s button{width:100%;height:auto;min-height:44px;text-align:left;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;padding:9px 12px}
 /* 12 dic · Inicio ordenado: lo del técnico arriba, administración agrupada, respaldo local discreto */
 #home>#rd_pn,#home>#nb_cola,#home>#rd_pc{order:4}
 #home>#rd_mh{order:5}
