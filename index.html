@@ -2207,7 +2207,7 @@ async function sync(){if(busy||!sb||!USER)return;busy=true;
     for(var i=0;i<L.length;i++){var it=L[i],r;
       try{r=await sb.from("reportes").upsert(it.row,{onConflict:"id"})}catch(e){r={error:e}}
       if(r.error){it.err=String(r.error.message||r.error.code||r.error);it.n=(it.n||0)+1;await IDB.put("cola",it);if(isNet(r.error))break;continue}
-      await IDB.del("cola",it.id);var m=JSON.parse(JSON.stringify(it.row));m.uid=USER.id;m.creado=m.creado||new Date(it.t).toISOString();await IDB.put("mis",m)}
+      await IDB.del("cola",it.id);var m=JSON.parse(JSON.stringify(it.row));m.uid=USER.id;m.creado=m.creado||new Date(it.t).toISOString();await IDB.put("mis",m);try{swAsk(it.row)}catch(e){}}
     try{await syncDel()}catch(e){}}
   catch(e){}finally{busy=false;badge();if(MIS)MIS.draw()}}
 async function badge(){var n=0;try{if(USER)n=(await IDB.all("cola")).filter(function(x){return x.uid===USER.id}).length}catch(e){}COLA=n;
@@ -2450,42 +2450,56 @@ async function exportar(box,b){var keep=b.textContent;b.disabled=true;b.textCont
   box.insertBefore(x,b.nextSibling)}
 
 /* ---------- Mis preventivos (agendados en la página de preventivos; tabla public.preventivos) ---------- */
-var PREV=LS.get("nb_prev"),PREVT=0,PREVF="mi",PREVV="pen";
+var PREV=LS.get("nb_prev"),PREVT=0,PREVF="mi",PREVV="pen",PREVK="prev";
 var PM=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],PML=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 function ymNow(){var d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)}
 function ymL(m){return m?PM[+m.slice(5)-1]+" "+m.slice(2,4):"sin fecha"}
 function prevEst(x){return x.hecho_fecha?"h":!x.mes?"n":x.mes<ymNow()?"v":x.mes===ymNow()?"m":"p"}
-function prevMios(){var e=str(USER&&USER.email).toLowerCase();return (PREV||[]).filter(function(x){return str(x.email).toLowerCase()===e})}
+function prevMios(t){var e=str(USER&&USER.email).toLowerCase();return (PREV||[]).filter(function(x){return str(x.email).toLowerCase()===e&&(x.tipo||"prev")===(t||"prev")})}
 async function loadPrev(){if(!sb||!USER)return;if(Date.now()-PREVT<45e3)return;PREVT=Date.now();
-  var r;try{r=await sb.from("preventivos").select("id,hospital,zona,area,equipo,serie,ing,email,periodo,mes,hecho_fecha,origen").order("mes",{ascending:true}).limit(5000)}catch(e){return}
+  var r;try{r=await sb.from("preventivos").select("id,hospital,zona,area,equipo,serie,ing,email,periodo,mes,hecho_fecha,origen,tipo").order("mes",{ascending:true}).limit(5000)}catch(e){return}
   if(r.error)return;PREV=r.data||[];LS.set("nb_prev",PREV);try{prevCard()}catch(e){}}
 function prevCard(){var home=G("home");if(!home||!USER)return;var c=G("nb_prev"),L=prevMios();
   if(!c){c=el("div","c");c.id="nb_prev";var mt=el("div","rdmt");mt.append(el("h2",null,"Mis preventivos"),btn("lk","Ver",openPrev));c.append(mt,el("div","nbpv"));
     var ref=G("rd_mh")||G("nb_adm");if(ref)home.insertBefore(c,ref);else home.append(c)}
-  c.classList.toggle("rdhide",!L.length&&!isAdm());
+  c.classList.toggle("rdhide",!L.length&&!prevMios("software").length&&!isAdm());
   var v=L.filter(function(x){return prevEst(x)==="v"}).length,m=L.filter(function(x){return prevEst(x)==="m"}).length,h=L.filter(function(x){return x.hecho_fecha}).length,box=c.querySelector(".nbpv");box.textContent="";
   box.append(el("span",v?"pv v":"pv",v+(v===1?" vencido":" vencidos")),el("span","pv",m+" de "+PML[+ymNow().slice(5)-1]),el("span","pv h",h+" de "+L.length+" hechos"));
-  if(!v&&!m)box.append(el("span","pv ok","Al corriente"))}
+  var sw=prevMios("software").filter(function(x){return !x.hecho_fecha}).length;if(sw)box.append(el("span","pv v",sw+(sw===1?" actualización de software":" actualizaciones de software")));
+  if(!v&&!m&&!sw)box.append(el("span","pv ok","Al corriente"))}
 function openPrev(){var old=document.querySelector(".nbo");if(old)old.remove();PREVT=0;loadPrev();
   var V=ovl("Mis preventivos","Cerrar"),box=el("div");V.b.append(box);
-  function draw(){box.textContent="";var adm=isAdm(),L=prevMios();
-    if(adm){var sel=el("select"),ings=[];(PREV||[]).forEach(function(x){if(x.ing&&ings.indexOf(x.ing)<0)ings.push(x.ing)});ings.sort();
+  function draw(){box.textContent="";var adm=isAdm(),L=prevMios(PREVK),tp=el("div","nbat nbpvs");tp.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";
+    [["prev","Preventivos"],["software","Software Exias"]].forEach(function(o){tp.append(btn(o[0]===PREVK?"on":null,o[1],function(){PREVK=o[0];PREVV="pen";draw()}))});box.append(tp);
+    if(adm){var sel=el("select"),ings=[];(PREV||[]).forEach(function(x){if(x.ing&&ings.indexOf(x.ing)<0)ings.push(x.ing)});ings=ings.filter(function(i){return i.indexOf("sw:")!==0}).sort();
       [["mi","Míos"],["todos","Todo el equipo"]].concat(ings.map(function(i){return["i:"+i,"Ing. "+i]})).forEach(function(o){var op=el("option",null,o[1]);op.value=o[0];if(o[0]===PREVF)op.selected=true;sel.append(op)});
       sel.onchange=function(){PREVF=sel.value;draw()};box.append(sel);
-      L=PREVF==="mi"?prevMios():PREVF==="todos"?(PREV||[]):(PREV||[]).filter(function(x){return "i:"+x.ing===PREVF})}
+      L=(PREVF==="mi"?prevMios(PREVK):PREVF==="todos"?(PREV||[]):(PREV||[]).filter(function(x){return "i:"+x.ing===PREVF||"i:sw:"+String(x.ing||"").replace(/^sw:/,"")===PREVF})).filter(function(x){return (x.tipo||"prev")===PREVK})}
     var seg=el("div","nbat nbpvs");[["pen","Pendientes"],["pro","Próximos"],["hec","Hechos"]].forEach(function(o){var cnt=L.filter(function(x){var e=prevEst(x);return o[0]==="pen"?(e==="v"||e==="m"||e==="n"):o[0]==="pro"?e==="p":e==="h"}).length,b2=btn(o[0]===PREVV?"on":null,o[1]+" · "+cnt,function(){PREVV=o[0];draw()});seg.append(b2)});box.append(seg);
     var F=L.filter(function(x){var e=prevEst(x);return PREVV==="pen"?(e==="v"||e==="m"||e==="n"):PREVV==="pro"?e==="p":e==="h"});
-    if(!F.length){box.append(el("p","nbn",PREVV==="pen"?(L.length?"No tienes preventivos pendientes. ¡Al corriente!":"Todavía no tienes preventivos asignados."):PREVV==="pro"?"No hay preventivos próximos.":"Aún no hay preventivos hechos."));return}
+    if(PREVK==="software")box.append(el("p","nbn","Guarda el reporte como Seguimiento o Cortesía con la serie del equipo; al terminar, la app te preguntará si fue la actualización de software."));
+    if(!F.length){box.append(el("p","nbn",PREVV==="pen"?(L.length?"No tienes pendientes. ¡Al corriente!":"Todavía no tienes asignado nada aquí."):PREVV==="pro"?"No hay preventivos próximos.":"Aún no hay preventivos hechos."));return}
     var G2={};F.forEach(function(x){var k=x.hospital||"Sin hospital";(G2[k]=G2[k]||[]).push(x)});
     Object.keys(G2).sort(function(a,b){var n=function(k){return G2[k].filter(function(x){return prevEst(x)==="v"}).length};return n(b)-n(a)||a.localeCompare(b)}).forEach(function(k){
       var g=el("div","nbpg");g.append(el("b",null,k));
       G2[k].sort(function(a,b){return str(a.mes).localeCompare(str(b.mes))||str(a.equipo).localeCompare(str(b.equipo))}).forEach(function(x){var e=prevEst(x),r=el("div","nbpr");
-        var t=el("div");t.append(el("span","nbpe",x.equipo||"Equipo"),el("small",null,"Serie "+(x.serie||"sin serie")+(x.area?" · "+x.area:"")+(adm&&PREVF!=="mi"?" · Ing. "+(x.ing||"?"):"")));
+        var t=el("div");t.append(el("span","nbpe",x.equipo||"Equipo"),el("small",null,"Serie "+(x.serie||"sin serie")+(x.area?" · "+x.area:"")+(adm&&PREVF!=="mi"?" · "+(x.tipo==="software"?"Asignado: ":"Ing. ")+String(x.ing||"?").replace(/^sw:/,""):"")));
         var tag=el("span","pv "+(e==="v"?"v":e==="h"?"h":""),e==="h"?"Hecho "+fmtF(x.hecho_fecha).slice(0,5):e==="v"?"Vencido · "+ymL(x.mes):e==="m"?"Este mes":ymL(x.mes));
         r.append(t,tag);if(e!=="h"){r.append(btn("lk","Hacer reporte",function(){usarPrev(x,V)}))}g.append(r)});box.append(g)})}
   draw();var t0=setInterval(function(){if(!document.body.contains(V.o)){clearInterval(t0);return}draw()},15e3)}
 function usarPrev(x,V){if(V)V.close();var hc=G("hc");if(!hc)return;hc.click();setTimeout(function(){var q=G("c_q"),s=G("c_h");if(!q)return;if(s)s.value="";q.value=str(x.serie).split(/[,;]/)[0].trim();q.dispatchEvent(new Event("input",{bubbles:true}));window.scrollTo(0,0)},60)}
 
+/* ¿Este reporte (Seguimiento o Cortesía) es la actualización de software del Exias de esa serie? Solo si el técnico lo confirma se marca */
+var SWASK=LS.get("nb_sw_asked")||[];
+async function swAsk(row){if(!row||!sb||!USER||!/SEGUIMIENTO|CORTES/i.test(str(row.tipo_servicio))||SWASK.indexOf(row.id)>=0)return;
+  var k=String(row.serie||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(!k)return;
+  var r=await sb.from("preventivos").select("id,hospital,equipo,serie,claves,hecho_fecha,tipo").eq("tipo","software").is("hecho_fecha",null);if(r.error)return;
+  var x=(r.data||[]).filter(function(y){return (y.claves||[]).indexOf(k)>=0})[0];if(!x)return;
+  SWASK.push(row.id);LS.set("nb_sw_asked",SWASK.slice(-200));
+  var V=ovl("Actualización de software","Ahora no"),b=V.b;b.append(el("p",null,"El reporte que acabas de guardar es de la serie "+x.serie+" ("+(x.hospital||"")+"), que tiene pendiente la actualización de software del Exias."),el("p",null,"¿Este reporte es esa actualización?"));
+  b.append(btn("pri","Sí, es la actualización",async function(){var q=await sb.rpc("marcar_software",{p_id:x.id,p_reporte:row.id});V.close();if(q.error)return toast("No se pudo marcar: "+q.error.message,"er",4500);toast("Actualización de software marcada como hecha.");PREVT=0;loadPrev()}),btn(null,"No, es otro servicio",V.close))}
+
+window.NBswAsk=function(r){return swAsk(r)};
 /* ---------- autorizar propuestas de equipos (administrador) / mis propuestas (técnicos) ---------- */
 function cambCard(){var home=G("home");if(!home||!USER)return;var adm=isAdm(),pend=CAMBALL.filter(function(x){return x.estado==="pendiente"&&(adm||x.tecnico===USER.id)}).length,show=adm||pend>0,c=G("nb_camb");
   if(!c){c=el("div","c nbq");c.id="nb_camb";var t=el("div");t.append(el("b"),el("small"));c.append(t,btn("lk","Ver",openCamb));var ref=G("nb_cola")||G("rd_pn")||G("rd_mh");if(ref)home.insertBefore(c,ref);else home.append(c)}
