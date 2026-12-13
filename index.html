@@ -2470,7 +2470,10 @@ function prevCard(){var home=G("home");if(!home||!USER)return;
     function tile(n,l,cl){var b=btn("pvt"+(cl?" "+cl:""),null,function(){openPrev(kind)});b.append(el("b",null,String(n)),el("span",null,l));return b}
     var h=L.filter(function(x){return x.hecho_fecha}).length;
     if(kind==="prev"){var v=L.filter(function(x){return prevEst(x)==="v"}).length,m=L.filter(function(x){return prevEst(x)==="m"}).length;
-      box.append(tile(v,v===1?"Vencido":"Vencidos",v?"v":""),tile(m,"De "+PML[+ymNow().slice(5)-1],""),tile(h+"/"+L.length,"Hechos","h"))}
+      box.append(tile(v,v===1?"Vencido":"Vencidos",v?"v":""),tile(m,"De "+PML[+ymNow().slice(5)-1],""),tile(h+"/"+L.length,"Hechos","h"));
+      var av=c.querySelector(".nbpva");if(av)av.remove();
+      if(v){av=el("p","nbpva",v===1?"Tienes 1 preventivo vencido de meses anteriores. Ciérralo con un reporte o con «Ya lo hice».":"Tienes "+v+" preventivos vencidos de meses anteriores. Ciérralos con un reporte o con «Ya lo hice».");c.append(av);
+        var hoyK=new Date().toDateString();if(LS.get("nb_prev_av")!==hoyK&&!window.NB_AVP){window.NB_AVP=1;var tries=0,fire=function(){if(document.querySelector(".nbt,.nbo,.rfo")&&tries++<15)return setTimeout(fire,2000);LS.set("nb_prev_av",hoyK);toast(v===1?"Tienes 1 preventivo vencido.":"Tienes "+v+" preventivos vencidos.","er",6000)};setTimeout(fire,2500)}}}
     else{var pend=L.length-h;box.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";box.append(tile(pend,pend===1?"Pendiente":"Pendientes",pend?"v":""),tile(h+"/"+L.length,"Hechas","h"))}})}
 function openPrev(kind){kind=kind==="software"?"software":"prev";PREVK=kind;PREVV="pen";var old=document.querySelector(".nbo");if(old)old.remove();PREVT=0;loadPrev();
   var V=ovl(kind==="software"?"Actualizaciones Exias":"Mis preventivos","Cerrar"),box=el("div");V.b.append(box);
@@ -2582,7 +2585,12 @@ function openAdm(){if(!isAdm())return;var old=document.querySelector(".nbo");if(
     var A=Object.keys(T).map(function(k){return T[k]}).sort(function(a,b){return b.t-a.t||a.n.localeCompare(b.n)}),act=A.filter(function(x){return x.t}).length,tot=[ "Total",L.length,0,0,0,0];
     var rows=A.map(function(x){tot[2]+=x.P;tot[3]+=x.C;tot[4]+=x.S;tot[5]+=x.O;return [x.n,x.t,x.P,x.C,x.S,x.O]});
     box.append(el("p","nbn",L.length+" reportes · "+act+" técnicos con reportes · "+(A.length-act)+" sin reportes en este periodo."));
-    box.append(tbl(["Técnico","Total","Prev.","Corr.","Seg.","Otros"],rows,tot))}
+    box.append(tbl(["Técnico","Total","Prev.","Corr.","Seg.","Otros"],rows,tot));
+    var PV=(PREV||[]).filter(function(x){return (x.tipo||"prev")==="prev"});
+    if(PV.length){var G3={},tp=["Total",0,0,0,""];PV.forEach(function(x){var k=x.ing||"Sin asignar",g=G3[k]||(G3[k]={n:k,v:0,m:0,h:0,t:0}),e=prevEst(x);g.t++;if(e==="v")g.v++;else if(e==="m")g.m++;else if(e==="h")g.h++});
+      var pr=Object.keys(G3).map(function(k){return G3[k]}).sort(function(a,b){return b.v-a.v||a.n.localeCompare(b.n)}).map(function(g){tp[1]+=g.v;tp[2]+=g.m;tp[3]+=g.h;return [g.n,g.v,g.m,g.h,Math.round(100*g.h/g.t)+"%"]});
+      tp[4]=Math.round(100*tp[3]/PV.length)+"%";
+      box.append(el("h3","nbph","Preventivos por ingeniero"),el("p","nbn","Vencidos: de meses anteriores sin hacer · Mes: programados este mes · Hechos: de todo el ciclo ("+PV.length+")."),tbl(["Ingeniero","Venc.","Mes","Hechos","Avance"],pr,tp))}}
   function viewRep(){var sT=el("select"),sY=el("select"),q=el("input"),d1=el("input"),d2=el("input"),cnt=el("p","nbn"),lst=el("div"),ex=el("div");
     sT.append(new Option("Todos los técnicos",""));Object.keys(ADM.names).sort(function(a,b){return nm(a).localeCompare(nm(b))}).forEach(function(id){sT.append(new Option(nm(id),id))});
     [["","Todos los tipos"],["P","Preventivo"],["C","Correctivo"],["S","Seguimiento"],["O","Otros (cortesía, instalación…)"]].forEach(function(x){sY.append(new Option(x[1],x[0]))});
@@ -3122,6 +3130,7 @@ body:has(#home:not(.hide)) .hdr>div::before{content:attr(data-fecha);display:blo
 .rdtab{background:var(--card)}
 </style>
 <style id="visH">
+.nbpva{margin:10px 2px 0;font-size:13.5px;line-height:1.35;color:var(--er);font-weight:600}.nbph{font-size:15px;margin:18px 0 4px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.on:not(.rdtab button):not(.evsn button):not(.lk),:root:not([data-theme="light"]) button.pri,:root:not([data-theme="light"]) .nbo .pri{background:#2f6fc4;border-color:#2f6fc4;color:#fff}}[data-theme="dark"] button.on:not(.rdtab button):not(.evsn button):not(.lk),[data-theme="dark"] button.pri,[data-theme="dark"] .nbo .pri{background:#2f6fc4;border-color:#2f6fc4;color:#fff}
 .rdph button{background:var(--card);border:1.5px solid var(--ln);color:var(--tx);font-weight:600}
 [id$="_sg"].s{flex-direction:column;flex-wrap:nowrap}[id$="_sg"].s button{width:100%;height:auto;min-height:44px;text-align:left;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;padding:9px 12px}
@@ -3181,4 +3190,13 @@ var hm=document.getElementById("home");if(hm)new MutationObserver(function(){ini
 document.addEventListener("visibilitychange",function(){if(!document.hidden)fecha()});
 })();
 </script>
+<script id="eqHint">/* Equipos: ayuda cuando no hay búsqueda */
+(function(){function G(i){return document.getElementById(i)}
+function up(){var r=G("c_r"),q=G("c_q"),h=G("c_h"),e=G("c_e");if(!r||!q)return;var x=G("c_hint");
+  var vacio=!q.value.trim()&&!(h&&h.value)&&!(e&&e.value)&&!r.children.length;
+  if(!x){x=document.createElement("div");x.id="c_hint";x.className="c";x.innerHTML='<b style="display:block;margin-bottom:4px">Busca un equipo</b><span style="color:var(--mu);font-size:14px;line-height:1.4">Escribe la serie, el modelo, el hospital o el área (por ejemplo «XN-550 PANUCO»), o elige un hospital o equipo en las listas. Desde el resultado haces el reporte en un toque.</span>';x.style.marginTop="14px";r.parentNode.insertBefore(x,r.nextSibling)}
+  x.style.display=vacio?"":"none"}
+document.addEventListener("input",function(ev){if(ev.target&&/^c_[qhe]$/.test(ev.target.id))setTimeout(up,50)},true);
+document.addEventListener("change",function(ev){if(ev.target&&/^c_[he]$/.test(ev.target.id))setTimeout(up,50)},true);
+setInterval(function(){if(document.body.dataset.v==="C")up()},1000);})();</script>
 </body></html>
