@@ -2489,8 +2489,22 @@ function openPrev(kind){kind=kind==="software"?"software":"prev";PREVK=kind;PREV
       G2[k].sort(function(a,b){return str(a.mes).localeCompare(str(b.mes))||str(a.equipo).localeCompare(str(b.equipo))}).forEach(function(x){var e=prevEst(x),r=el("div","nbpr");
         var t=el("div");t.append(el("span","nbpe",x.equipo||"Equipo"),el("small",null,"Serie "+(x.serie||"sin serie")+(x.area?" · "+x.area:"")+(adm&&PREVF!=="mi"?" · "+(x.tipo==="software"?"Asignado: ":"Ing. ")+String(x.ing||"?").replace(/^sw:/,""):"")));
         var tag=el("span","pv "+(e==="v"?"v":e==="h"?"h":""),e==="h"?"Hecho "+fmtF(x.hecho_fecha).slice(0,5):e==="v"?"Vencido · "+ymL(x.mes):e==="m"?"Este mes":ymL(x.mes));
-        r.append(t,tag);if(e!=="h"){r.append(btn("lk","Hacer reporte",function(){usarPrev(x,V)}))}g.append(r)});box.append(g)})}
+        r.append(t,tag);var mine=adm||String(x.email||"").toLowerCase()===String(USER&&USER.email||"").toLowerCase();
+        var ac=el("div","nbpx");if(e!=="h"){ac.append(btn("lk","Hacer reporte",function(){usarPrev(x,V)}));if(mine)ac.append(btn("lk",x.tipo==="software"?"Ya la hice":"Ya lo hice",function(){prevYa(x,draw)}))}
+        else if(mine&&(x.origen==="manual"||x.origen==="reporte"))ac.append(btn("lk","Deshacer",function(){prevUndo(x,draw)}));
+        if(ac.childNodes.length)r.append(ac);
+        g.append(r)});box.append(g)})}
   draw();var t0=setInterval(function(){if(!document.body.contains(V.o)){clearInterval(t0);return}draw()},15e3)}
+function prevYa(x,redraw){var sw=x.tipo==="software",V=ovl("Confirmar","Cancelar"),d=el("input");d.type="date";var hoy=new Date(),iso=function(a){return a.getFullYear()+"-"+p2(a.getMonth()+1)+"-"+p2(a.getDate())};d.value=iso(hoy);d.max=d.value;d.min="2026-07-01";
+  V.b.append(el("p",null,sw?"¿Confirmas que ya realizaste esta actualización de software?":"¿Confirmas que ya realizaste este preventivo?"),el("p","nbn",(x.equipo||"Equipo")+" · Serie "+(x.serie||"sin serie")+(x.hospital?" · "+x.hospital:"")),el("p","nbn","Se marcará en la página de preventivos (se actualiza cada hora). Fecha en que se hizo:"),d);
+  var ok=btn("on","Confirmar",async function(){if(!d.value||d.value>d.max||d.value<d.min){toast("Elige una fecha válida.","er");return}ok.disabled=true;
+    var r=await sb.rpc("confirmar_preventivo",{p_id:x.id,p_fecha:d.value});
+    if(r.error){ok.disabled=false;var m=r.error.message||"";toast(/YA_HECHO/.test(m)?"Ya estaba marcado como hecho.":/FECHA/.test(m)?"Fecha no válida.":navigator.onLine?"No se pudo guardar: "+m:"Sin conexión. Inténtalo de nuevo.","er");return}
+    x.hecho_fecha=d.value;x.origen="manual";LS.set("nb_prev",PREV);PREVT=0;loadPrev();V.close();toast("Marcado como hecho.","ok");redraw()});
+  V.b.append(ok)}
+function prevUndo(x,redraw){if(!confirm("¿Deshacer? Volverá a aparecer como pendiente."))return;
+  sb.rpc("deshacer_preventivo",{p_id:x.id}).then(function(r){if(r.error){toast(/PAGINA/.test(r.error.message||"")?"Se marcó en la página; no se puede deshacer aquí.":"No se pudo deshacer.","er");return}
+    x.hecho_fecha=null;x.origen=null;LS.set("nb_prev",PREV);PREVT=0;loadPrev();toast("Vuelve a pendientes.","ok");redraw()})}
 function usarPrev(x,V){if(V)V.close();var hc=G("hc");if(!hc)return;hc.click();setTimeout(function(){var q=G("c_q"),s=G("c_h");if(!q)return;if(s)s.value="";q.value=str(x.serie).split(/[,;]/)[0].trim();q.dispatchEvent(new Event("input",{bubbles:true}));window.scrollTo(0,0)},60)}
 
 /* ¿Este reporte (Seguimiento o Cortesía) es la actualización de software del Exias de esa serie? Solo si el técnico lo confirma se marca */
@@ -3136,8 +3150,8 @@ body:has(#home:not(.hide)) .hdr>div::before{content:attr(data-fecha);display:blo
 .nbpg{margin:0 0 14px}.nbpg>b{display:block;font-size:13px;letter-spacing:.04em;color:var(--mu);margin:0 0 6px;text-transform:uppercase}
 .nbpr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--card)}
 .nbpe{display:block;font-weight:700;font-size:15px}.nbpr small{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
-.nbpr .lk{grid-column:2;grid-row:2;justify-self:end;width:auto}
-.nbpr>div:first-child{grid-row:1/3}.nbpr .pv{grid-column:2;grid-row:1;justify-self:end}
+.nbpr .lk{width:auto;min-height:0;padding:6px 0;background:none;border:0;box-shadow:none;border-radius:0}
+.nbpr>div:first-child{grid-column:1;grid-row:1}.nbpr>.nbpx{grid-column:1/-1;grid-row:auto;display:flex;gap:18px;justify-content:flex-start;align-items:center;margin-top:4px}.nbpx button{white-space:nowrap}.nbpr .pv{grid-column:2;grid-row:1;justify-self:end}
 .nbat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible}
 .nbat button{padding:0 2px;font-size:12.5px;min-height:38px;border-radius:18px}
 #A .g,#B .g,#D .g{align-items:end}
