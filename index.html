@@ -2235,8 +2235,8 @@ async function syncPerfil(){if(!sb||!USER||!(PFD.datos||PFD.firma||PFD.fav))retu
   var r=await sb.from("perfiles").update(u).eq("id",USER.id);if(r.error)throw r.error;PFD={};LS.del("nb_pf_dirty")}
 window.NBfav=function(){dirty("fav");setTimeout(sync,50)};
 /* al volver a la app: trae lo cambiado en otro aparato (cada 30 s como máximo) */
-var lastVis=Date.now();document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible"||!USER||Date.now()-lastVis<3e4)return;lastVis=Date.now();loadPerfil()});
-function applyPerfil(){try{cambCard()}catch(e){}var P=PERF||{};window.NB_SUC=str(P.sucursal);
+var lastVis=Date.now();document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible"||!USER||Date.now()-lastVis<3e4)return;lastVis=Date.now();loadPerfil();try{loadPrev()}catch(e){}});
+function applyPerfil(){try{cambCard()}catch(e){}try{prevCard();loadPrev()}catch(e){}var P=PERF||{};window.NB_SUC=str(P.sucursal);
   /* check lists (desinstalación y descontaminación): si ya hay firma en el perfil y aún no sale la casilla, se rearman */
   try{if(window.evYo&&window.FIRMA&&FIRMA.get()&&G("k1_yo")&&!G("k1_yo_s"))evYo()}catch(e){}
   var set=function(id,v,ro){var e=G(id);if(!e)return;if(v&&e.value!==v){e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))}if(ro){e.readOnly=!!v;e.classList.toggle("nbro",!!v)}};
@@ -2279,7 +2279,7 @@ function openPerfil(first){var old=document.querySelector(".nbo");if(old)old.rem
   b.append(el("div","nbsp"),sv,msg,el("div","nbsp"),el("label",null,"Cambiar contraseña"),pw1,pw2,pb,pm,el("div","nbsp"),rb,el("div","nbsp"),out,el("p","nbn","Reportes guardados en la nube."))}
 
 async function salir(b){if(COLA&&!b.dataset.ok){b.dataset.ok="1";b.textContent="Tienes "+COLA+" sin subir. Toca otra vez para salir de todos modos";return}
-  try{await sb.auth.signOut({scope:"local"})}catch(e){}LS.del(AUTHK);USER=null;PERF=null;LS.del("nb_perfil");LS.del("nb_pf_dirty");PFD={};DEL=[];LS.del("nb_del");try{await IDB.clear("mis")}catch(e){}
+  try{await sb.auth.signOut({scope:"local"})}catch(e){}LS.del(AUTHK);USER=null;PERF=null;LS.del("nb_prev");PREV=null;LS.del("nb_perfil");LS.del("nb_pf_dirty");PFD={};DEL=[];LS.del("nb_del");try{await IDB.clear("mis")}catch(e){}
   var o=document.querySelector(".nbo");if(o){o.remove();document.body.style.overflow=""}showLogin()}
 
 /* ---------- entrada ---------- */
@@ -2323,10 +2323,10 @@ function errTxt(e,mode){var m=String((e&&(e.message||e.msg))||e||""),code=String
 var LOGINMSG="";
 async function checkActivo(){if(!sb||!USER||!navigator.onLine)return;try{var r=await sb.rpc("es_activo");if(!r.error&&r.data===false)bloquear()}catch(e){}}
 async function bloquear(){LOGINMSG="Tu cuenta fue dada de baja. Si crees que es un error, avisa al administrador.";
-  try{await sb.auth.signOut({scope:"local"})}catch(e){}LS.del(AUTHK);USER=null;PERF=null;LS.del("nb_perfil");LS.del("nb_pf_dirty");PFD={};try{await IDB.clear("mis")}catch(e){}
+  try{await sb.auth.signOut({scope:"local"})}catch(e){}LS.del(AUTHK);USER=null;PERF=null;LS.del("nb_prev");PREV=null;LS.del("nb_perfil");LS.del("nb_pf_dirty");PFD={};try{await IDB.clear("mis")}catch(e){}
   var o=document.querySelector(".nbo");if(o){o.remove();document.body.style.overflow=""}showLogin()}
 function entrar(u,fresh){USER=u;checkActivo();var w=G("nb_in");if(w)w.remove();document.body.classList.remove("nbin-on");
-  if(PERF&&PERF.email&&u.email&&PERF.email!==u.email){PERF=null;LS.del("nb_perfil");LS.del("nb_pf_dirty");PFD={}}
+  if(PERF&&PERF.email&&u.email&&PERF.email!==u.email){PERF=null;LS.del("nb_prev");PREV=null;LS.del("nb_perfil");LS.del("nb_pf_dirty");PFD={}}
   applyPerfil();badge();loadPerfil();loadBase(fresh);loadCamb(true);sendCamb();sync()}
 
 /* ---------- base desde base_datos ---------- */
@@ -2448,6 +2448,43 @@ async function exportar(box,b){var keep=b.textContent;b.disabled=true;b.textCont
   var share=!!(fl&&navigator.canShare&&navigator.canShare({files:[fl]}));
   x.append(btn("pri",share?"Guardar o compartir Excel":"Descargar Excel",async function(){try{if(share)await navigator.share({files:[fl]});else{var u=URL.createObjectURL(bl),a=el("a");a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}LS.set("nb_exp",Date.now())}catch(e){if(!(e&&e.name==="AbortError"))toast("No se pudo guardar: "+((e&&e.message)||e),"er")}}));
   box.insertBefore(x,b.nextSibling)}
+
+/* ---------- Mis preventivos (agendados en la página de preventivos; tabla public.preventivos) ---------- */
+var PREV=LS.get("nb_prev"),PREVT=0,PREVF="mi",PREVV="pen";
+var PM=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],PML=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+function ymNow(){var d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)}
+function ymL(m){return m?PM[+m.slice(5)-1]+" "+m.slice(2,4):"sin fecha"}
+function prevEst(x){return x.hecho_fecha?"h":!x.mes?"n":x.mes<ymNow()?"v":x.mes===ymNow()?"m":"p"}
+function prevMios(){var e=str(USER&&USER.email).toLowerCase();return (PREV||[]).filter(function(x){return str(x.email).toLowerCase()===e})}
+async function loadPrev(){if(!sb||!USER)return;if(Date.now()-PREVT<45e3)return;PREVT=Date.now();
+  var r;try{r=await sb.from("preventivos").select("id,hospital,zona,area,equipo,serie,ing,email,periodo,mes,hecho_fecha,origen").order("mes",{ascending:true}).limit(5000)}catch(e){return}
+  if(r.error)return;PREV=r.data||[];LS.set("nb_prev",PREV);try{prevCard()}catch(e){}}
+function prevCard(){var home=G("home");if(!home||!USER)return;var c=G("nb_prev"),L=prevMios();
+  if(!c){c=el("div","c");c.id="nb_prev";var mt=el("div","rdmt");mt.append(el("h2",null,"Mis preventivos"),btn("lk","Ver",openPrev));c.append(mt,el("div","nbpv"));
+    var ref=G("rd_mh")||G("nb_adm");if(ref)home.insertBefore(c,ref);else home.append(c)}
+  c.classList.toggle("rdhide",!L.length&&!isAdm());
+  var v=L.filter(function(x){return prevEst(x)==="v"}).length,m=L.filter(function(x){return prevEst(x)==="m"}).length,h=L.filter(function(x){return x.hecho_fecha}).length,box=c.querySelector(".nbpv");box.textContent="";
+  box.append(el("span",v?"pv v":"pv",v+(v===1?" vencido":" vencidos")),el("span","pv",m+" de "+PML[+ymNow().slice(5)-1]),el("span","pv h",h+" de "+L.length+" hechos"));
+  if(!v&&!m)box.append(el("span","pv ok","Al corriente"))}
+function openPrev(){var old=document.querySelector(".nbo");if(old)old.remove();PREVT=0;loadPrev();
+  var V=ovl("Mis preventivos","Cerrar"),box=el("div");V.b.append(box);
+  function draw(){box.textContent="";var adm=isAdm(),L=prevMios();
+    if(adm){var sel=el("select"),ings=[];(PREV||[]).forEach(function(x){if(x.ing&&ings.indexOf(x.ing)<0)ings.push(x.ing)});ings.sort();
+      [["mi","Míos"],["todos","Todo el equipo"]].concat(ings.map(function(i){return["i:"+i,"Ing. "+i]})).forEach(function(o){var op=el("option",null,o[1]);op.value=o[0];if(o[0]===PREVF)op.selected=true;sel.append(op)});
+      sel.onchange=function(){PREVF=sel.value;draw()};box.append(sel);
+      L=PREVF==="mi"?prevMios():PREVF==="todos"?(PREV||[]):(PREV||[]).filter(function(x){return "i:"+x.ing===PREVF})}
+    var seg=el("div","nbat nbpvs");[["pen","Pendientes"],["pro","Próximos"],["hec","Hechos"]].forEach(function(o){var cnt=L.filter(function(x){var e=prevEst(x);return o[0]==="pen"?(e==="v"||e==="m"||e==="n"):o[0]==="pro"?e==="p":e==="h"}).length,b2=btn(o[0]===PREVV?"on":null,o[1]+" · "+cnt,function(){PREVV=o[0];draw()});seg.append(b2)});box.append(seg);
+    var F=L.filter(function(x){var e=prevEst(x);return PREVV==="pen"?(e==="v"||e==="m"||e==="n"):PREVV==="pro"?e==="p":e==="h"});
+    if(!F.length){box.append(el("p","nbn",PREVV==="pen"?(L.length?"No tienes preventivos pendientes. ¡Al corriente!":"Todavía no tienes preventivos asignados."):PREVV==="pro"?"No hay preventivos próximos.":"Aún no hay preventivos hechos."));return}
+    var G2={};F.forEach(function(x){var k=x.hospital||"Sin hospital";(G2[k]=G2[k]||[]).push(x)});
+    Object.keys(G2).sort(function(a,b){var n=function(k){return G2[k].filter(function(x){return prevEst(x)==="v"}).length};return n(b)-n(a)||a.localeCompare(b)}).forEach(function(k){
+      var g=el("div","nbpg");g.append(el("b",null,k));
+      G2[k].sort(function(a,b){return str(a.mes).localeCompare(str(b.mes))||str(a.equipo).localeCompare(str(b.equipo))}).forEach(function(x){var e=prevEst(x),r=el("div","nbpr");
+        var t=el("div");t.append(el("span","nbpe",x.equipo||"Equipo"),el("small",null,"Serie "+(x.serie||"sin serie")+(x.area?" · "+x.area:"")+(adm&&PREVF!=="mi"?" · Ing. "+(x.ing||"?"):"")));
+        var tag=el("span","pv "+(e==="v"?"v":e==="h"?"h":""),e==="h"?"Hecho "+fmtF(x.hecho_fecha).slice(0,5):e==="v"?"Vencido · "+ymL(x.mes):e==="m"?"Este mes":ymL(x.mes));
+        r.append(t,tag);if(e!=="h"){r.append(btn("lk","Hacer reporte",function(){usarPrev(x,V)}))}g.append(r)});box.append(g)})}
+  draw();var t0=setInterval(function(){if(!document.body.contains(V.o)){clearInterval(t0);return}draw()},15e3)}
+function usarPrev(x,V){if(V)V.close();var hc=G("hc");if(!hc)return;hc.click();setTimeout(function(){var q=G("c_q"),s=G("c_h");if(!q)return;if(s)s.value="";q.value=str(x.serie).split(/[,;]/)[0].trim();q.dispatchEvent(new Event("input",{bubbles:true}));window.scrollTo(0,0)},60)}
 
 /* ---------- autorizar propuestas de equipos (administrador) / mis propuestas (técnicos) ---------- */
 function cambCard(){var home=G("home");if(!home||!USER)return;var adm=isAdm(),pend=CAMBALL.filter(function(x){return x.estado==="pendiente"&&(adm||x.tecnico===USER.id)}).length,show=adm||pend>0,c=G("nb_camb");
@@ -3068,6 +3105,15 @@ body:has(#home:not(.hide)) .hdr>div::before{content:attr(data-fecha);display:blo
 #home>.c:has(#bx)>h2{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
 #home #bx,#home #bi{min-height:40px;font-size:13.5px;font-weight:500;background:none;border:1px solid var(--ln);color:var(--mu)}
 #home #bx svg,#home #bi svg{width:16px;height:16px}
+#home>#nb_prev{order:4}
+#nb_prev .nbpv{display:flex;flex-wrap:wrap;gap:6px}
+.pv{display:inline-block;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--card);border:1px solid var(--ln);color:var(--mu)}
+.pv.v{background:#fdecea;border-color:#f3b8b1;color:#b3261e}.pv.h,.pv.ok{background:#e8f5ec;border-color:#b7dcc3;color:#1e7a3a}
+.nbpvs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}.nbpvs button{white-space:nowrap;font-size:12px!important;padding:0 2px!important}
+.nbpg{margin:0 0 14px}.nbpg>b{display:block;font-size:13px;letter-spacing:.04em;color:var(--mu);margin:0 0 6px;text-transform:uppercase}
+.nbpr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--card)}
+.nbpe{display:block;font-weight:700;font-size:15px}.nbpr small{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
+.nbpr .lk{grid-column:2;grid-row:2;justify-self:end;width:auto}
 .nbat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible}
 .nbat button{padding:0 2px;font-size:12.5px;min-height:38px;border-radius:18px}
 #A .g,#B .g,#D .g{align-items:end}
