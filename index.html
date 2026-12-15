@@ -2462,7 +2462,7 @@ function ymL(m){return m?PM[+m.slice(5)-1]+" "+m.slice(2,4):"sin fecha"}
 function prevEst(x){return x.hecho_fecha?"h":!x.mes?"n":x.mes<ymNow()?"v":x.mes===ymNow()?"m":"p"}
 function prevMios(t){var e=str(USER&&USER.email).toLowerCase();return (PREV||[]).filter(function(x){return str(x.email).toLowerCase()===e&&(x.tipo||"prev")===(t||"prev")})}
 async function loadPrev(){if(!sb||!USER)return;if(Date.now()-PREVT<45e3)return;PREVT=Date.now();
-  var r;try{r={data:await pages("preventivos","id,hospital,zona,area,equipo,serie,ing,email,periodo,mes,hecho_fecha,origen,tipo",function(q){return q.order("mes",{ascending:true}).order("id",{ascending:true})})}}catch(e){return}
+  var r;try{r={data:await pages("preventivos","id,hospital,zona,area,equipo,serie,ing,email,periodo,mes,hecho_fecha,hecho_por,origen,tipo",function(q){return q.order("mes",{ascending:true}).order("id",{ascending:true})})}}catch(e){return}
   PREV=r.data||[];LS.set("nb_prev",PREV);try{prevCard()}catch(e){}}
 function prevCard(){var home=G("home");if(!home||!USER)return;
   [["prev","nb_prev","Mis preventivos"],["software","nb_sw","Actualizaciones Exias"]].forEach(function(k){
@@ -2481,7 +2481,7 @@ function prevCard(){var home=G("home");if(!home||!USER)return;
     else{var pend=L.length-h;box.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";box.append(tile(pend,pend===1?"Pendiente":"Pendientes",pend?"v":""),tile(h+"/"+L.length,"Hechas","h"))}})}
 function openPrev(kind){kind=kind==="software"?"software":"prev";PREVK=kind;PREVV="pen";var old=document.querySelector(".nbo");if(old)old.remove();PREVT=0;loadPrev();
   var V=ovl(kind==="software"?"Actualizaciones Exias":"Mis preventivos","Cerrar"),box=el("div");V.b.append(box);
-  function draw(){box.textContent="";var adm=isSup(),L=prevMios(PREVK);
+  function draw(){box.textContent="";var adm=true,L=prevMios(PREVK);
     if(adm){var sel=el("select"),ings=[];(PREV||[]).forEach(function(x){if((x.tipo||"prev")===PREVK&&x.ing&&ings.indexOf(x.ing)<0)ings.push(x.ing)});ings.sort();
       [["mi","Míos"],["todos","Todo el equipo"]].concat(ings.map(function(i){return["i:"+i,(PREVK==="software"?"":"Ing. ")+i.replace(/^sw:/,"")]})).forEach(function(o){var op=el("option",null,o[1]);op.value=o[0];if(o[0]===PREVF)op.selected=true;sel.append(op)});
       sel.onchange=function(){PREVF=sel.value;draw()};box.append(sel);
@@ -2497,22 +2497,22 @@ function openPrev(kind){kind=kind==="software"?"software":"prev";PREVK=kind;PREV
       G2[k].sort(function(a,b){return str(a.mes).localeCompare(str(b.mes))||str(a.equipo).localeCompare(str(b.equipo))}).forEach(function(x){var e=prevEst(x),r=el("div","nbpr");
         var t=el("div");t.append(el("span","nbpe",x.equipo||"Equipo"),el("small",null,"Serie "+(x.serie||"sin serie")+(x.area?" · "+x.area:"")+(adm&&PREVF!=="mi"?" · "+(x.tipo==="software"?"Asignado: ":"Ing. ")+String(x.ing||"?").replace(/^sw:/,""):"")));
         var tag=el("span","pv "+(e==="v"?"v":e==="h"?"h":""),e==="h"?"Hecho "+fmtF(x.hecho_fecha).slice(0,5):e==="v"?"Vencido · "+ymL(x.mes):e==="m"?"Este mes":ymL(x.mes));
-        r.append(t,tag);var mine=isAdm()||String(x.email||"").toLowerCase()===String(USER&&USER.email||"").toLowerCase();
+        r.append(t,tag);var mine=true;
         var ac=el("div","nbpx");if(e!=="h"){ac.append(btn("lk","Hacer reporte",function(){usarPrev(x,V)}));if(mine)ac.append(btn("lk",x.tipo==="software"?"Ya la hice":"Ya lo hice",function(){prevYa(x,draw)}))}
-        else if(mine&&(x.origen==="manual"||x.origen==="reporte"))ac.append(btn("lk","Deshacer",function(){prevUndo(x,draw)}));
+        else if((USER&&x.hecho_por===USER.id)||isAdm())ac.append(btn("lk","Deshacer",function(){prevUndo(x,draw)}));
         if(ac.childNodes.length)r.append(ac);
         g.append(r)});box.append(g)})}
   draw();var t0=setInterval(function(){if(!document.body.contains(V.o)){clearInterval(t0);return}draw()},15e3)}
 function prevYa(x,redraw){var sw=x.tipo==="software",V=ovl("Confirmar","Cancelar"),d=el("input");d.type="date";var hoy=new Date(),iso=function(a){return a.getFullYear()+"-"+p2(a.getMonth()+1)+"-"+p2(a.getDate())};d.value=iso(hoy);d.max=d.value;d.min="2026-07-01";
-  V.b.append(el("p",null,sw?"¿Confirmas que ya realizaste esta actualización de software?":"¿Confirmas que ya realizaste este preventivo?"),el("p","nbn",(x.equipo||"Equipo")+" · Serie "+(x.serie||"sin serie")+(x.hospital?" · "+x.hospital:"")),el("p","nbn","Se marcará en la página de preventivos (se actualiza cada hora). Fecha en que se hizo:"),d);
+  V.b.append(el("p",null,sw?"¿Confirmas que ya realizaste esta actualización de software?":"¿Confirmas que ya realizaste este preventivo?"),el("p","nbn",(x.equipo||"Equipo")+" · Serie "+(x.serie||"sin serie")+(x.hospital?" · "+x.hospital:"")),el("p","nbn","Se verá al instante en la página de preventivos. Fecha en que se hizo:"),d);
   var ok=btn("on","Confirmar",async function(){if(!d.value||d.value>d.max||d.value<d.min){toast("Elige una fecha válida.","er");return}ok.disabled=true;
     var r=await sb.rpc("confirmar_preventivo",{p_id:x.id,p_fecha:d.value});
     if(r.error){ok.disabled=false;var m=r.error.message||"";toast(/YA_HECHO/.test(m)?"Ya estaba marcado como hecho.":/FECHA/.test(m)?"Fecha no válida.":navigator.onLine?"No se pudo guardar: "+m:"Sin conexión. Inténtalo de nuevo.","er");return}
-    x.hecho_fecha=d.value;x.origen="manual";LS.set("nb_prev",PREV);PREVT=0;loadPrev();V.close();toast("Marcado como hecho.","ok");redraw()});
+    x.hecho_fecha=d.value;x.hecho_por=USER&&USER.id;x.origen="manual";LS.set("nb_prev",PREV);PREVT=0;loadPrev();V.close();toast("Marcado como hecho.","ok");redraw()});
   V.b.append(ok)}
 function prevUndo(x,redraw){if(!confirm("¿Deshacer? Volverá a aparecer como pendiente."))return;
-  sb.rpc("deshacer_preventivo",{p_id:x.id}).then(function(r){if(r.error){toast(/PAGINA/.test(r.error.message||"")?"Se marcó en la página; no se puede deshacer aquí.":"No se pudo deshacer.","er");return}
-    x.hecho_fecha=null;x.origen=null;LS.set("nb_prev",PREV);PREVT=0;loadPrev();toast("Vuelve a pendientes.","ok");redraw()})}
+  sb.rpc("deshacer_preventivo",{p_id:x.id}).then(function(r){if(r.error){var m=r.error.message||"";toast(/NO_ES_TUYO/.test(m)?"Lo marcó otro compañero; pídele a Arturo que lo quite":/SE_MARCO_EN_LA_PAGINA/.test(m)?"Se marcó desde la página; solo Arturo o Álvaro lo pueden quitar":"No se pudo deshacer.","er",5000);return}
+    x.hecho_fecha=null;x.hecho_por=null;x.origen=null;LS.set("nb_prev",PREV);PREVT=0;loadPrev();toast("Vuelve a pendientes.","ok");redraw()})}
 function usarPrev(x,V){if(V)V.close();var hc=G("hc");if(!hc)return;hc.click();setTimeout(function(){var q=G("c_q"),s=G("c_h");if(!q)return;if(s)s.value="";q.value=str(x.serie).split(/[,;]/)[0].trim();q.dispatchEvent(new Event("input",{bubbles:true}));window.scrollTo(0,0)},60)}
 
 /* ¿Este reporte (Seguimiento o Cortesía) es la actualización de software del Exias de esa serie? Solo si el técnico lo confirma se marca */
