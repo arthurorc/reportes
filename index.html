@@ -2403,7 +2403,7 @@ window.NBcambio=async function(tipo,eq){var c={id:uuid(),tipo:tipo,hospital:Stri
 var MIS=null,SRV=null;
 function openMis(){var old=document.querySelector(".nbo");if(old)old.remove();
   var V=ovl("Mis reportes","Cerrar",function(){MIS=null}),b=V.b,q=el("input"),st=el("p","nbn"),cola=el("div"),list=el("div"),ex=el("div","nbex");
-  q.type="search";q.placeholder="Serie, hospital, folio o fecha";q.setAttribute("aria-label","Buscar en mis reportes");var MF="",chips=el("div","nbar");b.append(q,chips,cola,st,list,ex);
+  q.type="search";q.placeholder="Serie, hospital, folio o fecha";q.setAttribute("aria-label","Buscar en mis reportes");var MF="",chips=el("div","nbar nbmis");b.append(q,chips,cola,st,list,ex);
   function pintaChips(){chips.textContent="";[["","Todos"],["P","Preventivos"],["C","Correctivos"],["O","Otros"]].forEach(function(o){chips.append(btn(MF===o[0]?"on":null,o[1],function(){MF=o[0];pintaChips();MIS.draw()}))})}pintaChips();
   var exb=btn(null,"Exportar mis reportes a Excel",function(){exportar(ex,exb)});var last=LS.get("nb_exp");
   ex.append(exb,el("p","nbn",last?"Último Excel: "+fmtF((function(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())})(new Date(last))):"Respaldo: exporta tus reportes a Excel cada semana."));
@@ -3335,6 +3335,7 @@ body.rdm[data-v=home] .w,body.rdm[data-v=C] .w{padding-bottom:calc(28px + env(sa
 #home>.rdsr,#home>#nb_prev,#home>#nb_sw,#home>#rd_mh,#home>#nb_adm,#home>#nb_camb.nicamb{display:none!important}
 #home>#ni_box{order:4}#home:not(.ni_pc)>#rd_pc{display:none!important}#home.ni_pc>#rd_pc{order:5}
 .rdmas.hide{display:none}.rdpb5 .mbtn{flex:0 0 88px;width:88px}.rdmas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rdmas>button{flex:1 1 auto;width:auto}.rdmas .rdcx{flex:1 1 100%}.rdmas>.rdcx+button{flex:1 1 100%}
+.nbit .rdpb5{gap:8px;justify-content:flex-end}.nbit .rdpb5 button{width:auto!important;flex:0 0 auto;min-height:34px;padding:0 14px;font-size:13px;border-radius:10px;white-space:nowrap}.nbit .rdpb5 .pri{flex:0 0 auto!important}.nbit .rdpb5 .nbdel{margin-right:auto}.nbex button{min-height:38px;font-size:14px;padding:0 14px}.nbmis button{min-height:32px!important;font-size:13px!important;padding:0 12px!important}
 .nil{font-size:13px;font-weight:700;color:var(--mu);letter-spacing:.04em;text-transform:uppercase;margin:18px 0 8px}
 .nibk{display:flex;flex-direction:column;gap:10px}
 .nirow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px 16px}
