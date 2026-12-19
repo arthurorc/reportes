@@ -3399,13 +3399,11 @@ function inicio(force){var hm=G("home"),A=API();if(!hm||!A.prevMios||!A.user||!A
   if(!nv&&!nm&&!pc)fila("ni_ok","✓","ok","Estás al corriente",nx?"Próximo: "+nx+(nx===1?" preventivo en ":" preventivos en ")+MS[+ym(1).slice(5)-1]:L.length?"No tienes preventivos el próximo mes":"No tienes preventivos asignados",function(){A.prev()},pd);
   else if(nx&&!nv&&!nm)fila("ni_nx",nx,"","En "+MS[+ym(1).slice(5)-1],"Preventivos del próximo mes",function(){A.prev()},pd);
   bx.append(el("div","nil","Tus pendientes"),pd);
-  var mm=el("div","nibk"),u=me&&me.ult,fm=function(f){var m=/^(\d{4})-(\d\d)-(\d\d)/.exec(f||"");return m?(+m[3])+" "+MS[+m[2]-1].slice(0,3):""};
-  fila("ni_mes",me?String(me.mes):"–","",(me&&me.mes===1?"Reporte en ":"Reportes en ")+mes,u?"Último: "+(u.equipo||u.serie||"equipo")+" · "+fm(u.fecha):me?"Aún no tienes reportes en la nube":"Se carga con señal",function(){A.mis()},mm);
-  bx.append(el("div","nil","Tu mes"),mm)}
+  }
 function cabecera(){var hd=document.querySelector(".hdr"),ac=G("nb_acct");if(!hd||!ac||G("ni_sr"))return;var b=btn("nisr",null,function(){var h=G("hc");if(h)h.click();var q=G("c_q");if(q){q.value="";ev(q,"input");try{q.focus()}catch(e){}}});b.id="ni_sr";b.setAttribute("aria-label","Buscar equipos");
   b.innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>';hd.insertBefore(b,ac)}
 function camb(){var c=G("nb_camb");if(!c)return;var s=c.querySelector("small"),pend=s&&/^\d/.test(s.textContent);c.classList.toggle("nicamb",!pend)}
-setInterval(function(){if(document.body.dataset.v==="home"&&!document.hidden){try{cabecera();camb();inicio();resumen()}catch(e){}}},1500);
+setInterval(function(){if(document.body.dataset.v==="home"&&!document.hidden){try{cabecera();camb();inicio()}catch(e){}}},1500);
 function todo(){try{portada()}catch(e){}}
 todo();window.addEventListener("load",todo);setTimeout(todo,800);setTimeout(todo,2500);
 var hm=G("home");if(hm)new MutationObserver(function(){if(hm.firstChild!==G("nr_box"))todo()}).observe(hm,{childList:true});
