@@ -3378,14 +3378,17 @@ function NRopen(serie,tipo,hosp){var A=API();if(!A.ovl)return;var old=document.q
   var q=el("input","nrq");q.autocapitalize="characters";q.autocomplete="off";q.placeholder="Ej. 24U1-07";q.setAttribute("aria-label","Número de serie");q.value=serie||"";
   var res=el("div"),tip=el("div","nrch"),fq=el("div"),go=btn("pri nrgo2","Continuar →"),ft=el("div","nrft"),msg=el("p","nbm er");
   b.append(el("div","nrl","1. Número de serie"),q,res,el("div","nrl","2. ¿Qué vas a hacer?"),tip,fq,msg,go,ft);
-  var evb=btn("nrev",null,function(){V.close();evid(S.x?S.x.r[3]:q.value.trim(),"")});evb.append(document.createTextNode("📷 Evidencias con fotos de instalación o desinstalación (check lists y expediente)"));b.insertBefore(evb,fq);
+  var mo=el("div");b.insertBefore(mo,fq);S.modo="full";
+  function pintaM(){vacio(mo);if(S.man||(S.t!=="INSTALACION"&&S.t!=="DESINSTALACION"))return;var c=el("div","nrfq"),ch=el("div","nrch"),ins=S.t==="INSTALACION";c.append(el("p",null,"¿Qué quieres hacer?"));
+    [["full","Proceso completo","Check lists, fotos y expediente PDF del"+(ins?" alta":" retiro")+" del equipo"],["rep","Solo el reporte","El reporte de servicio normal, sin check lists ni fotos"]].forEach(function(o){var x=btn(S.modo===o[0]?"on":null,null,function(){S.modo=o[0];pintaM()});x.append(el("b",null,o[1]),el("small",null,o[2]));x.querySelector("small").style.cssText="display:block;font-weight:400;color:var(--mu);margin-top:2px";ch.append(x)});c.append(ch);mo.append(c)}
   function formato(){if(S.man)return S.f;if(!S.x||!S.t)return null;var g=grupo(S.x);if(g!=="AB")return g;if(S.t!=="MANTENIMIENTO CORRECTIVO")return "A";return S.f==="A"||S.f==="B"?S.f:null}
   function pintaF(){vacio(fq);var need=(S.man&&!S.f)||(!S.man&&S.x&&S.t==="MANTENIMIENTO CORRECTIVO"&&grupo(S.x)==="AB");if(!need)return;
     var c=el("div","nrfq"),ch=el("div","nrch");c.append(el("p",null,S.man?"¿En qué formato?":"Este equipo es de IMSS Bienestar. ¿En qué formato va el correctivo?"));
     (S.man?[["A","Biodist"],["B","Correctivo IMSS Bienestar (folio del correo)"],["D","Dicipa (ISSSTE)"]]:[["B","Correctivo IMSS Bienestar (folio del correo)"],["A","Biodist"]]).forEach(function(o){ch.append(btn(S.f===o[0]?"on":null,o[1],function(){S.f=o[0];pintaF();estado()}))});c.append(ch);fq.append(c)}
-  function estado(){var f=formato();go.disabled=!(f&&S.t);msg.textContent=""}
+  function esFull(){return !S.man&&S.modo==="full"&&(S.t==="INSTALACION"||S.t==="DESINSTALACION")}
+  function estado(){var f=esFull()?"E":formato();go.disabled=!((f&&S.t)||(esFull()&&(S.x||q.value.trim())));msg.textContent=""}
   function pintaT(){vacio(tip);var L=S.man&&S.f==="B"?TI.filter(function(t){return t[0]==="MANTENIMIENTO CORRECTIVO"}):TI;
-    L.forEach(function(t){tip.append(btn(S.t===t[0]?"on":null,t[1],function(){S.t=t[0];if(!S.man)S.f=null;pintaT();pintaF();estado()}))})}
+    L.forEach(function(t){tip.append(btn(S.t===t[0]?"on":null,t[1],function(){S.t=t[0];if(!S.man)S.f=null;pintaT();pintaF();pintaM();estado()}))})}
   function buscar(){vacio(res);S.x=null;S.man=false;var k=cp(q.value);
     if(k.length<2){pintaF();estado();return}
     var ex=R.filter(function(x){return cp(x.r[3])===k}).sort(function(a,b){return mia(a.r[0])-mia(b.r[0])});
@@ -3398,7 +3401,7 @@ function NRopen(serie,tipo,hosp){var A=API();if(!A.ovl)return;var old=document.q
       else res.append(el("p","nbn","No está en la base. Revísala o captura el equipo a mano (abajo)."))}
     pintaF();estado()}
   ft.append(btn("lk","¿No está la serie? Capturar equipo a mano",function(){S.man=true;S.x=null;S.f=null;vacio(res);res.append(el("p","nbn","Captura a mano: elige el formato y lo que vas a hacer; los datos del equipo los escribes en el formato."));pintaF();pintaT();estado()}));
-  go.onclick=function(){var f=formato();if(!f||!S.t){msg.textContent=!S.t?"Elige qué vas a hacer.":!S.x&&!S.man?"Escribe una serie de la base o captura a mano.":"Elige el formato.";return}
+  go.onclick=function(){if(esFull()){var sr=S.x?S.x.r[3]:q.value.trim();if(!sr){msg.textContent="Escribe una serie de la base.";return}V.close();evid(sr,S.t==="INSTALACION"?"I":"D");return}var f=formato();if(!f||!S.t){msg.textContent=!S.t?"Elige qué vas a hacer.":!S.x&&!S.man?"Escribe una serie de la base o captura a mano.":"Elige el formato.";return}
     V.close();if(S.man)aMano(f,S.t,q.value.trim());else abrir(f,S.x,f==="B"?"":S.t)};
   q.addEventListener("input",buscar);pintaT();buscar();if(!serie)setTimeout(function(){try{q.focus()}catch(e){}},120)}
 window.NRopen=NRopen;
