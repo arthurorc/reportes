@@ -2948,11 +2948,10 @@ var sig0="";
 function draw(){var home=G("home");if(!home)return;var L=list(),pc=G("rd_pc");
   var sg=JSON.stringify(L.map(function(x){return [x.id,x.n,x.fotos.length,(x.extras||[]).length]}))+days(0)+(pc?1:0);
   if(!pc){pc=el("div","c rdhide");pc.id="rd_pc";var ref=G("rd_mh")||(G("rd_co")?G("rd_co").nextSibling:home.firstChild);home.insertBefore(pc,ref)}
-  else{var r2=G("rd_mh");if(r2&&pc.nextSibling!==r2)home.insertBefore(pc,r2)}
+  else if(pc.parentNode===home){var r2=G("rd_mh");if(r2&&pc.nextSibling!==r2)home.insertBefore(pc,r2)}
   if(sg===sig0&&pc.dataset.ok)return;sig0=sg;pc.dataset.ok="1";pc.textContent="";
   if(!L.length){pc.classList.add("rdhide");return}pc.classList.remove("rdhide");
-  var mt=el("div","rdmt");mt.append(el("h2",null,"Por cerrar · "+L.length));pc.append(mt);
-  L.slice().sort(function(a,b){return a.t-b.t}).forEach(function(it){var d=days(it.t),nf=it.fotos.length,falta=Math.max(0,it.n-nf),k=el("div","rdpi"+(d>=3?" old":"")),a=el("div","rdpi1");
+    L.slice().sort(function(a,b){return a.t-b.t}).forEach(function(it){var d=days(it.t),nf=it.fotos.length,falta=Math.max(0,it.n-nf),k=el("div","rdpi"+(d>=3?" old":"")),a=el("div","rdpi1");
     a.append(el("b",null,it.folio?"Folio "+it.folio:"Sin número de reporte"));
     a.append(el("span","rdpc "+(falta?(d>=3?"a":""):"ok"),!nf?"Falta foto":falta?"Faltan "+falta+(falta===1?" hoja":" hojas"):"Falta enviar"));
     a.append(el("span",null,(NM[it.f]||"Reporte")+" · "+(d<=0?"hoy":d===1?"hace 1 día":"hace "+d+" días")));
@@ -2961,16 +2960,18 @@ function draw(){var home=G("home");if(!home)return;var L=list(),pc=G("rd_pc");
     k.append(el("div","rdcm",it.fn));
     if(nf){var fs=el("div","rdcf");it.fotos.forEach(function(ph,i){var s=el("span");s.style.backgroundImage="url("+ph.th+")";s.append(el("b",null,String(i+1)));var x=btn(null,"×");x.setAttribute("aria-label","Quitar hoja "+(i+1));
       x.onclick=function(){arm(x,function(){var L2=list(),t=L2.filter(function(y){return y.id===it.id})[0];if(!t)return;var g=t.fotos.splice(i,1)[0];store(L2);if(g)del(g.k).catch(function(){});draw()},"?")};s.append(x);fs.append(s)});k.append(fs)}
-    var bt=el("div","rdpb5"),q=btn("sec","Quitar");
+    var bt=el("div","rdpb5"),q=btn("sec","Quitar"),mas=el("div","rdmas hide");
     q.onclick=function(){arm(q,function(){drop(it.id);draw()},"¿Quitar? Toca otra vez")};
-    if(falta)bt.append(btn("pri",nf?"Foto · "+lbl(it,nf):"Tomar foto"+(it.n>1?" · "+lbl(it,0):""),function(){shoot(it.id)}),btn("sec","Galería",function(){shoot(it.id,1)}));
-    else{var se=btn("pri","Guardar o compartir");se.onclick=function(){send(it.id,se)};bt.append(se,btn("sec","+ Hoja",function(){shoot(it.id)}),btn("sec","Galería",function(){shoot(it.id,1)}))}
+    if(falta)bt.append(btn("pri",nf?"Foto · "+lbl(it,nf):"Tomar foto"+(it.n>1?" · "+lbl(it,0):""),function(){shoot(it.id)}));
+    else{var se=btn("pri","Guardar o compartir");se.onclick=function(){send(it.id,se)};bt.append(se)}
+    var mb=btn("sec mbtn","Más",function(){var h=mas.classList.toggle("hide");mb.textContent=h?"Más":"Menos"});bt.append(mb);
     faltas(it).forEach(function(t){k.append(el("p","rdcm","⚠ "+t+"."))});
+    mas.append(btn("sec","Galería",function(){shoot(it.id,1)}));if(!falta)mas.append(btn("sec","+ Hoja",function(){shoot(it.id)}));
     var ex=it.extras||[],xr=el("div","rdcx");xr.append(el("span",null,"Extras"+(ex.length?" · "+ex.length:"")+" (opcional): placa, panorámica, controles…"));
     if(ex.length){var xs=el("div","rdcf");ex.forEach(function(e,i){var s=el("span");if(e.th)s.style.backgroundImage="url("+e.th+")";else s.append(el("i",null,"PDF"));var x=btn(null,"×");x.setAttribute("aria-label","Quitar extra "+(i+1));
       x.onclick=function(){arm(x,function(){var L2=list(),t=L2.filter(function(y){return y.id===it.id})[0];if(!t||!t.extras)return;var g=t.extras.splice(i,1)[0];store(L2);if(g)del(g.k).catch(function(){});draw()},"?")};s.append(x);xs.append(s)});xr.append(xs)}
-    xr.append(btn("sec","+ Agregar extra",function(){extra(it.id)}));k.append(xr);
-    bt.append(q);k.append(bt);if(!falta&&!window.claude)k.append(el("p","rdcm","Se comparte el PDF (hojas firmadas y extras) y un .txt. El asunto estándar se copia: si el correo no lo trae, pégalo en Asunto."));pc.append(k)})}
+    xr.append(btn("sec","+ Agregar extra",function(){extra(it.id)}));mas.append(xr,q);
+    k.append(bt,mas);pc.append(k)})}
 function drop(id,mot){var L=list(),t=L.filter(function(y){return y.id===id})[0];store(L.filter(function(y){return y.id!==id}));if(t)markC(id,mot);if(t)t.fotos.concat(t.extras||[]).forEach(function(p){delL(p.k)})}
 setInterval(function(){try{if(G("home")&&!G("home").classList.contains("hide"))draw()}catch(e){}},800);setTimeout(draw,600);
 
@@ -3306,6 +3307,7 @@ body.rdm[data-v=home] .w,body.rdm[data-v=C] .w{padding-bottom:calc(28px + env(sa
 .pfgo{margin-top:14px;font-size:18px}.pfsk{display:block;margin:8px auto 0}.pfbk{display:block;margin:6px auto 0}
 #home>.rdsr,#home>#nb_prev,#home>#nb_sw,#home>#rd_mh,#home>#nb_adm,#home>#nb_camb.nicamb{display:none!important}
 #home>#ni_box{order:4}#home:not(.ni_pc)>#rd_pc{display:none!important}#home.ni_pc>#rd_pc{order:5}
+.rdmas.hide{display:none}.rdpb5 .mbtn{flex:0 0 88px;width:88px}.rdmas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rdmas>button{flex:1 1 auto;width:auto}.rdmas .rdcx{flex:1 1 100%}.rdmas>.rdcx+button{flex:1 1 100%}
 .nil{font-size:13px;font-weight:700;color:var(--mu);letter-spacing:.04em;text-transform:uppercase;margin:18px 0 8px}
 .nibk{display:flex;flex-direction:column;gap:10px}
 .nirow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px 16px}
@@ -3408,7 +3410,7 @@ function inicio(force){var hm=G("home"),A=API();if(!hm||!A.prevMios||!A.user||!A
   var sg=[nv,nm,nx,sp,pc,me&&me.mes,me&&me.ult&&me.ult.fecha,hm.classList.contains("ni_pc")].join("|");if(sg===SIG&&!force&&bx.childNodes.length)return;SIG=sg;
   bx.textContent="";var pd=el("div","nibk");
   if(nv||nm)fila("ni_pv",nv+nm,nv?"v":"m","Preventivos",[nv?nv+(nv===1?" vencido":" vencidos"):"",nm?nm+" de "+mes:""].filter(Boolean).join(" · "),function(){A.prev()},pd);
-  if(pc){var r=fila("ni_pc",pc,"a",pc===1?"Reporte por cerrar":"Reportes por cerrar","Falta tomar la foto o enviarlo",function(){var o=hm.classList.toggle("ni_pc");if(o){var c=G("rd_pc");if(c)setTimeout(function(){c.scrollIntoView({behavior:"smooth",block:"start"})},50)}inicio(true)},pd);r.classList.toggle("open",hm.classList.contains("ni_pc"))}
+  if(pc){var r=fila("ni_pc",pc,"a",pc===1?"Reporte por cerrar":"Reportes por cerrar","Falta tomar la foto o enviarlo",function(){abrirPC()},pd);}
   if(sp)fila("ni_sw",sp,"m","Actualizaciones de software",sp===1?"Exias pendiente":"Exias pendientes",function(){A.prev("software")},pd);
   if(!nv&&!nm&&!pc&&!sp)fila("ni_ok","✓","ok","Estás al corriente",nx?"Próximo: "+nx+(nx===1?" preventivo en ":" preventivos en ")+MS[+ym(1).slice(5)-1]:L.length?"No tienes preventivos el próximo mes":"No tienes preventivos asignados",function(){A.prev()},pd);
   else if(nx&&!nv&&!nm)fila("ni_nx",nx,"","En "+MS[+ym(1).slice(5)-1],"Preventivos del próximo mes",function(){A.prev()},pd);
@@ -3421,6 +3423,8 @@ setInterval(function(){if(document.body.dataset.v==="home"&&!document.hidden){tr
 function bkTg(){var C=G("C"),h=C&&C.querySelector("h1");if(!h||G("nr_tg"))return;var d=el("div","nbat");d.id="nr_tg";d.style.gridTemplateColumns="1fr 1fr";d.style.margin="0 0 12px";
   d.append(btn("on","Equipos"),btn(null,"Refacciones",function(){var r=G("hrf");if(r)r.click()}));h.after(d)}
 setInterval(function(){try{bkTg()}catch(e){}},1500);
+function abrirPC(){var A=API(),pc=G("rd_pc");if(!A.ovl||!pc)return;var old=document.querySelector(".nbo");if(old)old.remove();
+  var V=A.ovl("Por cerrar","Cerrar",function(){var h=G("home");if(h&&pc.parentNode!==h)h.append(pc);inicio(true)});V.b.append(pc)}
 function todo(){try{portada()}catch(e){}}
 todo();window.addEventListener("load",todo);setTimeout(todo,800);setTimeout(todo,2500);
 var hm=G("home");if(hm)new MutationObserver(function(){if(hm.firstChild!==G("nr_box"))todo()}).observe(hm,{childList:true});
