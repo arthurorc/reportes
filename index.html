@@ -2403,7 +2403,8 @@ window.NBcambio=async function(tipo,eq){var c={id:uuid(),tipo:tipo,hospital:Stri
 var MIS=null,SRV=null;
 function openMis(){var old=document.querySelector(".nbo");if(old)old.remove();
   var V=ovl("Mis reportes","Cerrar",function(){MIS=null}),b=V.b,q=el("input"),st=el("p","nbn"),cola=el("div"),list=el("div"),ex=el("div","nbex");
-  q.type="search";q.placeholder="Serie, hospital, folio o fecha";q.setAttribute("aria-label","Buscar en mis reportes");b.append(q,cola,st,list,ex);
+  q.type="search";q.placeholder="Serie, hospital, folio o fecha";q.setAttribute("aria-label","Buscar en mis reportes");var MF="",chips=el("div","nbar");b.append(q,chips,cola,st,list,ex);
+  function pintaChips(){chips.textContent="";[["","Todos"],["P","Preventivos"],["C","Correctivos"],["O","Otros"]].forEach(function(o){chips.append(btn(MF===o[0]?"on":null,o[1],function(){MF=o[0];pintaChips();MIS.draw()}))})}pintaChips();
   var exb=btn(null,"Exportar mis reportes a Excel",function(){exportar(ex,exb)});var last=LS.get("nb_exp");
   ex.append(exb,el("p","nbn",last?"Último Excel: "+fmtF((function(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())})(new Date(last))):"Respaldo: exporta tus reportes a Excel cada semana."));
   var open=null;
@@ -2412,14 +2413,14 @@ function openMis(){var old=document.querySelector(".nbo");if(old)old.remove();
       C.sort(function(a,b){return b.t-a.t}).forEach(function(it){var x=item(it.row,true);if(it.err)x.append(el("div","nberr",isNet({message:it.err})?"Sin señal: se reintenta solo.":"No se pudo subir: "+it.err));cola.append(x)})}
     var byId={};M.forEach(function(r){byId[r.id]=r});(SRV||[]).forEach(function(r){if(!isDel(r.id))byId[r.id]=Object.assign({},byId[r.id]||{},r)});C.forEach(function(it){delete byId[it.id]});
     var all=Object.keys(byId).map(function(k){return byId[k]}).sort(function(a,b){return (b.fecha||"").localeCompare(a.fecha||"")||String(b.creado||"").localeCompare(String(a.creado||""))});
-    var t=N(q.value).split(/\s+/).filter(Boolean),F=all.filter(function(r){var s=N([r.serie,r.hospital,r.folio,r.equipo,r.tipo_servicio,r.fecha,fmtF(r.fecha),FN[r.formato]].join(" "));return t.every(function(w){return s.indexOf(w)>=0})});
+    var t=N(q.value).split(/\s+/).filter(Boolean),F=all.filter(function(r){if(MF==="P"&&tipoK(r.tipo_servicio)!=="P")return false;if(MF==="C"&&tipoK(r.tipo_servicio)!=="C")return false;if(MF==="O"&&(tipoK(r.tipo_servicio)==="P"||tipoK(r.tipo_servicio)==="C"))return false;var s=N([r.serie,r.hospital,r.folio,r.equipo,r.tipo_servicio,r.fecha,fmtF(r.fecha),FN[r.formato]].join(" "));return t.every(function(w){return s.indexOf(w)>=0})});
     st.textContent=SRV?(all.length?(t.length?F.length+" de "+all.length+" reportes":(all.length===1?"1 reporte en tu cuenta":all.length+" reportes en tu cuenta")):"Todavía no tienes reportes guardados en la nube."):(navigator.onLine?"Cargando…":"Sin señal: se muestran los guardados en este teléfono.");
     if(NOCOL)st.textContent+=" · Falta correr en Supabase el SQL de borrar (columna borrado): los borrados todavía no se ocultan en la nube.";else if(DELERR&&DEL.length)st.textContent+=" · "+DEL.length+" por borrar en la nube.";
-    list.textContent="";F.slice(0,100).forEach(function(r){list.append(item(r,false))});if(F.length>100)list.append(el("p","nbn","Mostrando 100 de "+F.length+". Escribe más para filtrar."))}};
+    list.textContent="";var mAnt="",MC={};F.forEach(function(r){var m=str(r.fecha).slice(0,7);MC[m]=(MC[m]||0)+1});F.slice(0,100).forEach(function(r){var m=str(r.fecha).slice(0,7);if(m!==mAnt){mAnt=m;list.append(el("div","nph",(m?PML[+m.slice(5)-1].replace(/^./,function(c){return c.toUpperCase()})+" "+m.slice(0,4):"Sin fecha")+" · "+MC[m]))}list.append(item(r,false))});if(!F.length&&all.length)list.append(el("p","nbn","Nada coincide con ese filtro."));if(F.length>100)list.append(el("p","nbn","Mostrando 100 de "+F.length+". Escribe más para filtrar."))}};
   function item(r,enCola){var d=el("div","rdpi nbit"),a=el("div","rdpi1");a.append(el("b",null,fmtF(r.fecha)),el("span","rdpc"+(enCola?" u":""),enCola?"Por subir":FN[r.formato]||r.formato));if(r.folio)a.append(el("span",null,"Folio "+r.folio));
-    d.append(a,el("div","rdpi2",[r.equipo,r.serie].filter(Boolean).join(" · ")||"Equipo sin capturar"),el("div","rdpi3",r.hospital||""),el("div","rdpi3",(r.tipo_servicio||"").toLowerCase()));
+    d.append(a,el("div","rdpi2",[r.equipo,r.serie].filter(Boolean).join(" · ")||"Equipo sin capturar"),el("div","rdpi3",r.hospital||""),el("div","rdpi3",tipoN(r.tipo_servicio)));
     var acts=el("div","rdpb5");acts.style.display="none";
-    var ab=btn("pri","Abrir",function(){abrir(r,false,acts)}),ub=btn(null,"Usar de base",function(){abrir(r,true,acts)}),db=btn("nbdel","Borrar",function(){
+    var ab=btn("pri","Abrir",function(){abrir(r,false,acts)}),ub=btn(null,"Copiar como nuevo",function(){abrir(r,true,acts)}),db=btn("nbdel","Borrar",function(){
       if(!db.dataset.ok){db.dataset.ok="1";db.textContent="Sí, borrar";db.classList.add("on");setTimeout(function(){db.dataset.ok="";db.textContent="Borrar";db.classList.remove("on")},4000);return}
       borrar(r)});
     acts.append(db,ub,ab);if(enCola)acts.append(el("p","nbn nbfull","Borrar un reporte \"Por subir\" lo quita del teléfono: no se sube."));else acts.append(el("p","nbn nbfull","Borrar lo quita de tu lista y del Excel; el administrador lo puede recuperar."));d.append(acts);
@@ -3410,7 +3411,7 @@ window.NRopen=NRopen;
 function menu(){var A=API();if(!A.ovl)return;var old=document.querySelector(".nbo");if(old)old.remove();var V=A.ovl("Menú","Cerrar"),b=V.b;
   function it(ic,t,s,fn,c){var x=btn("mmi"+(c?" "+c:""),null,function(){if(c==="out"){fn(x);return}V.close();setTimeout(fn,30)}),i=el("i",null,ic),d=el("div",null,t);if(s)d.append(el("small",null,s));x.append(i,d);b.append(x);return x}
   it("👤","Mi perfil","Nombre, sucursal, firma y contraseña",function(){A.perfil()});
-  it("📋","Todos mis reportes","Buscar y exportar a Excel",function(){A.mis()});
+  it("📋","Mis reportes","Buscar, abrir y exportar a Excel",function(){A.mis()});
   if(A.isSup&&A.isSup())it("📊",A.isAdm()?"Panel del administrador":"Panel del supervisor","Reportes, Por cerrar y preventivos del equipo",function(){A.adm()});
   it("💾","Respaldo de este teléfono","Pasar tus datos a otro iPhone",function(){var W=A.ovl("Respaldo de este teléfono","Cerrar"),bm=G("bm");
     W.b.append(el("p","nbn","Sirve para cambiar de iPhone o si vas a borrar la app."));
