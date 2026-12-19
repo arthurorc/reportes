@@ -2722,7 +2722,10 @@ function setupUI(){var hd=document.querySelector(".hdr");if(hd&&!G("nb_acct")){v
   badge();try{cambCard()}catch(e){}}
 
 /* 19 dic · funciones para el menú «Más» y «Nuevo reporte» */
-window.NBapi={perfil:function(){openPerfil(false)},salir:function(b){salir(b)},mis:function(){openMis()},adm:function(){openAdm()},camb:function(){openCamb()},isAdm:function(){return isAdm()},isSup:function(){return isSup()},prev:function(k){openPrev(k)},ovl:ovl,toast:toast,user:function(){return USER},prevMios:function(t){return prevMios(t)},prevEst:prevEst};
+window.NBapi={perfil:function(){openPerfil(false)},salir:function(b){salir(b)},mis:function(){openMis()},adm:function(){openAdm()},camb:function(){openCamb()},isAdm:function(){return isAdm()},isSup:function(){return isSup()},prev:function(k){openPrev(k)},ovl:ovl,toast:toast,user:function(){return USER},prevMios:function(t){return prevMios(t)},prevEst:prevEst,
+  /* «Tu mes» en el inicio: reportes de este mes y el último (de la nube; sin señal, lo último que se trajo) */
+  resumen:async function(){if(!sb||!USER)return LS.get("ni_mes");var r=await sb.from("reportes").select("equipo,serie,hospital,fecha,tipo_servicio").eq("tecnico",USER.id).order("fecha",{ascending:false}).limit(80);if(r.error)return LS.get("ni_mes");
+    var m=ymNow(),L=r.data||[],o={uid:USER.id,mes:L.filter(function(x){return str(x.fecha).slice(0,7)===m}).length,ult:L[0]||null,t:Date.now()};LS.set("ni_mes",o);return o}};
 /* ---------- arranque ---------- */
 var tries=0;function init(){if((!window.rdApi||!G("rd_tab"))&&++tries<60)return setTimeout(init,50);
   setupUI();
@@ -3284,6 +3287,17 @@ body.rdm[data-v=home] .w,body.rdm[data-v=C] .w{padding-bottom:calc(28px + env(sa
 .pfcv{width:100%;height:100%;display:block;touch-action:none}
 .pfrow{display:flex;justify-content:space-between;gap:8px;margin-top:6px}.pfrow .lk,.pfsk,.pfbk{width:auto}
 .pfgo{margin-top:14px;font-size:18px}.pfsk{display:block;margin:8px auto 0}.pfbk{display:block;margin:6px auto 0}
+#home>.rdsr,#home>#nb_prev,#home>#nb_sw,#home>#rd_mh,#home>#nb_adm,#home>#nb_camb.nicamb{display:none!important}
+#home>#ni_box{order:4}#home:not(.ni_pc)>#rd_pc{display:none!important}#home.ni_pc>#rd_pc{order:5}
+.nil{font-size:13px;font-weight:700;color:var(--mu);letter-spacing:.04em;text-transform:uppercase;margin:18px 0 8px}
+.nibk{display:flex;flex-direction:column;gap:10px}
+.nirow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px 16px}
+.nin{font-size:28px;font-weight:800;min-width:48px;text-align:center;color:var(--tx)}.nin.v{color:var(--er)}.nin.m{color:var(--ac)}.nin.a{color:#9a5b00}.nin.ok{color:var(--ok)}
+.nitx{flex:1;font-size:16px;font-weight:700;min-width:0}.nitx small{display:block;font-size:14px;color:var(--mu);font-weight:500;margin-top:2px}
+.nich{font-style:normal;color:var(--mu);font-size:24px;transition:transform .2s}.nirow.open .nich{transform:rotate(90deg)}
+.nisr+.nbac{margin-left:0!important}body:not([data-v=home]) .nisr{display:none}.nisr{width:40px;height:40px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--ln);color:var(--tx);flex:none;margin-left:auto}
+:root[data-theme="dark"] .nin.a{color:#f0b35a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nin.a{color:#f0b35a}}
 </style>
 <script id="visIjs">
 (function(){"use strict";
@@ -3364,6 +3378,34 @@ function portada(){var hm=G("home");if(!hm)return;var g=hm.querySelector(".c>.g2
   var bx=G("bx"),rc=bx&&bx.closest(".c");if(rc&&!rc.classList.contains("nrhide"))rc.classList.add("nrhide");
   var nb=G("nr_box");if(!nb){nb=el("div");nb.id="nr_box";var a=btn("nrgo","＋ Nuevo reporte",function(){NRopen("","")}),p=btn("nrpc","✉️ Pegar correo IMSS",function(){var x=document.querySelector(".rdpaste");if(x)x.click()});nb.append(a,p)}
   if(nb.parentNode!==hm||hm.firstChild!==nb)hm.insertBefore(nb,hm.firstChild)}
+/* ---------- inicio ligero (19 dic): tus pendientes en 3 números; sin pendientes, «al corriente» y lo próximo; «tu mes» siempre ---------- */
+var MS=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+function ym(n){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+(n||0));return d.getFullYear()+"-"+(d.getMonth()<9?"0":"")+(d.getMonth()+1)}
+var RES=null,REST=0;
+function resumen(){var A=API();if(!A.resumen||Date.now()-REST<12e4)return;REST=Date.now();A.resumen().then(function(o){RES=o;inicio(true)}).catch(function(){})}
+function fila(id,n,cl,t,sub,fn,box){var r=G(id);if(!r){r=btn("nirow",null,fn);r.id=id;r.append(el("b","nin"),el("span","nitx"),el("i","nich","›"))}
+  var b=r.querySelector(".nin");b.className="nin "+(cl||"");b.textContent=n;var tx=r.querySelector(".nitx");tx.textContent=t;tx.append(el("small",null,sub));box.append(r);return r}
+var SIG="";
+function inicio(force){var hm=G("home"),A=API();if(!hm||!A.prevMios||!A.user||!A.user())return;
+  var bx=G("ni_box");if(!bx){bx=el("div");bx.id="ni_box";hm.append(bx)}
+  var L=A.prevMios("prev").concat(A.prevMios("software")),E=function(f){return L.filter(function(x){return f(A.prevEst(x))}).length};
+  var nv=E(function(e){return e==="v"}),nm=E(function(e){return e==="m"||e==="n"}),nx=L.filter(function(x){return !x.hecho_fecha&&x.mes===ym(1)}).length;
+  var pc=document.querySelectorAll("#rd_pc .rdpi").length,mes=MS[+ym(0).slice(5)-1],me=(RES&&RES.uid===A.user().id)?RES:null;
+  var sg=[nv,nm,nx,pc,me&&me.mes,me&&me.ult&&me.ult.fecha,hm.classList.contains("ni_pc")].join("|");if(sg===SIG&&!force&&bx.childNodes.length)return;SIG=sg;
+  bx.textContent="";var pd=el("div","nibk");
+  if(nv)fila("ni_v",nv,"v","Preventivos vencidos","De meses anteriores",function(){A.prev()},pd);
+  if(nm)fila("ni_m",nm,"m","Por hacer en "+mes,"Preventivos y software",function(){A.prev()},pd);
+  if(pc){var r=fila("ni_pc",pc,"a",pc===1?"Reporte por cerrar":"Reportes por cerrar","Falta tomar la foto o enviarlo",function(){var o=hm.classList.toggle("ni_pc");if(o){var c=G("rd_pc");if(c)setTimeout(function(){c.scrollIntoView({behavior:"smooth",block:"start"})},50)}inicio(true)},pd);r.classList.toggle("open",hm.classList.contains("ni_pc"))}
+  if(!nv&&!nm&&!pc)fila("ni_ok","✓","ok","Estás al corriente",nx?"Próximo: "+nx+(nx===1?" preventivo en ":" preventivos en ")+MS[+ym(1).slice(5)-1]:L.length?"No tienes preventivos el próximo mes":"No tienes preventivos asignados",function(){A.prev()},pd);
+  else if(nx&&!nv&&!nm)fila("ni_nx",nx,"","En "+MS[+ym(1).slice(5)-1],"Preventivos del próximo mes",function(){A.prev()},pd);
+  bx.append(el("div","nil","Tus pendientes"),pd);
+  var mm=el("div","nibk"),u=me&&me.ult,fm=function(f){var m=/^(\d{4})-(\d\d)-(\d\d)/.exec(f||"");return m?(+m[3])+" "+MS[+m[2]-1].slice(0,3):""};
+  fila("ni_mes",me?String(me.mes):"–","",(me&&me.mes===1?"Reporte en ":"Reportes en ")+mes,u?"Último: "+(u.equipo||u.serie||"equipo")+" · "+fm(u.fecha):me?"Aún no tienes reportes en la nube":"Se carga con señal",function(){A.mis()},mm);
+  bx.append(el("div","nil","Tu mes"),mm)}
+function cabecera(){var hd=document.querySelector(".hdr"),ac=G("nb_acct");if(!hd||!ac||G("ni_sr"))return;var b=btn("nisr",null,function(){var h=G("hc");if(h)h.click();var q=G("c_q");if(q){q.value="";ev(q,"input");try{q.focus()}catch(e){}}});b.id="ni_sr";b.setAttribute("aria-label","Buscar equipos");
+  b.innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>';hd.insertBefore(b,ac)}
+function camb(){var c=G("nb_camb");if(!c)return;var s=c.querySelector("small"),pend=s&&/^\d/.test(s.textContent);c.classList.toggle("nicamb",!pend)}
+setInterval(function(){if(document.body.dataset.v==="home"&&!document.hidden){try{cabecera();camb();inicio();resumen()}catch(e){}}},1500);
 function todo(){try{portada()}catch(e){}}
 todo();window.addEventListener("load",todo);setTimeout(todo,800);setTimeout(todo,2500);
 var hm=G("home");if(hm)new MutationObserver(function(){if(hm.firstChild!==G("nr_box"))todo()}).observe(hm,{childList:true});
