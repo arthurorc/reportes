@@ -2617,17 +2617,17 @@ async function admLoad(){var N={names:{}};
   (r.data||[]).forEach(function(p){N.names[p.id]={n:str(p.nombre)||str(p.email),s:str(p.sucursal),e:str(p.email)}});
   N.rep=await pages("reportes","id,tecnico,formato,folio,serie,equipo,hospital,tipo_servicio,fecha,creado,pa:datos->v->>a_pr,pb:datos->v->>b_ds,pd:datos->v->>d_pr",function(q){return q.is("borrado",null).order("fecha",{ascending:false}).order("id",{ascending:true})});
   r=await sb.from("por_cerrar").select("id,tecnico,creado,item").is("cerrado",null);if(r.error)throw r.error;N.pc=r.data||[];
-  ADM=N;return N}
+  N.byEmail={};Object.keys(N.names).forEach(function(id){var e=str(N.names[id].e).toLowerCase();if(e)N.byEmail[e]=id});ADM=N;return N}
 function tbl(h,rows,tot){var t=el("table","nbat2"),tr=el("tr");h.forEach(function(x,i){tr.append(el("th",i?"n":null,x))});t.append(tr);
   rows.concat(tot?[tot]:[]).forEach(function(r,k){var tr=el("tr");if(tot&&k===rows.length)tr.style.fontWeight="700";r.forEach(function(v,j){tr.append(el("td",j?"n":null,String(v)))});t.append(tr)});return t}
 function clave(){var A="ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789",u=new Uint8Array(10);crypto.getRandomValues(u);return [].map.call(u,function(x){return A[x%A.length]}).join("")}
 function openAdm(){if(!isSup())return;var old=document.querySelector(".nbo");if(old)old.remove();
-  var V=ovl(isAdm()?"Panel del administrador":"Panel del supervisor","Cerrar",function(){admCard()}),tabs=el("div","nbat"),box=el("div"),cur="home",per=7,F={t:"",y:"",q:"",d1:"",d2:""};
+  var V=ovl(isAdm()?"Panel del administrador":"Panel del supervisor","Cerrar",function(){admCard()}),tabs=el("div","nbat"),box=el("div"),cur="home",per=7,F={t:"",y:"",q:"",d1:"",d2:""},TS="",TF={q:"",e:"act",s:""};
   V.b.append(tabs,box);
   var nm=function(id){return (ADM.names[id]&&ADM.names[id].n)||"(desconocido)"};
   function card(){var d=el("div");d.style.cssText="border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:var(--card)";return d}
   function row(cl,n,t,sub,fn){var b=btn("nirow",null,fn),x=el("span","nitx",t);x.append(el("small",null,sub));b.append(el("b","nin "+(cl||""),n),x,el("i","nich","›"));b.style.marginBottom="10px";return b}
-  function go(k){cur=k;draw();V.b.scrollTop=0}
+  function go(k){cur=k;if(k==="tec")TS="";draw();V.b.scrollTop=0}
   function viewHome(){var d7=haceD(7),R7=ADM.rep.filter(function(r){return r.fecha>=d7}),t7={};R7.forEach(function(r){t7[r.tecnico]=1});
     box.append(row("m",R7.length,"Reportes","Últimos 7 días · "+Object.keys(t7).length+" técnicos con reportes",function(){go("res")}));
     var PV=(PREV||[]).filter(function(x){return (x.tipo||"prev")==="prev"}),pv=PV.filter(function(x){return prevEst(x)==="v"}).length,ph=PV.filter(function(x){return prevEst(x)==="h"}).length;
@@ -2677,6 +2677,9 @@ function openAdm(){if(!isSup())return;var old=document.querySelector(".nbo");if(
     ord.forEach(function(id){var h=el("h3",null,nm(id)+" · "+G2[id].length);box.append(h);G2[id].forEach(function(x){var it=x.it,d=dias(x.t),nf=(it.fotos||[]).length,n=it.n||1,falta=Math.max(0,n-nf),c=card();if(d>=3)c.style.borderLeft="4px solid #e0a100";
       c.append(el("b",null,(it.folio?"Folio "+it.folio:"Sin número de reporte")+" · "+(it.eq||"Equipo")+(it.s?" · "+it.s:"")),el("div","nbn",it.h||""),
         el("div","nbn",(d<=0?"hoy":d===1?"hace 1 día":"hace "+d+" días")+" · "+(!nf?"Falta foto":falta?"Faltan "+falta+(falta===1?" hoja":" hojas"):"Falta enviar")));box.append(c)})})}
+  function sucOf(x){var id=ADM.byEmail&&ADM.byEmail[str(x.email).toLowerCase()],n=id&&ADM.names[id];return str((n&&n.s)||x.zona).toUpperCase()}
+  function pvN(x){var e=str(x.email).toLowerCase();return (PREV||[]).filter(function(y){return (y.tipo||"prev")==="prev"&&str(y.email).toLowerCase()===e&&prevEst(y)==="v"}).length}
+  function pcN(x){var id=ADM.byEmail&&ADM.byEmail[str(x.email).toLowerCase()];return id?ADM.pc.filter(function(y){return y.tecnico===id}).length:0}
   async function tecLoad(){var r=await sb.rpc("lista_tecnicos");if(r.error)throw r.error;ADM.tec=r.data||[]}
   function viewTec(){if(!ADM.tec){box.append(el("p","nbn","Cargando…"));tecLoad().then(function(){if(cur==="tec")draw()}).catch(function(e){box.textContent="";box.append(el("p","nbn","No se pudo cargar: "+((e&&e.message)||e)))});return}
     var L=ADM.tec,act=L.filter(function(x){return !x.baja}).length,fm=el("div");fm.style.cssText="margin-top:10px";var dt=el("details"),sm=el("summary",null,"+ Agregar técnico");dt.id="nb_tecnuevo";dt.style.cssText="border:1px solid var(--ln);border-radius:12px;padding:12px;margin:0 0 14px;background:var(--card)";sm.style.cssText="font-weight:600;color:var(--ac);cursor:pointer";dt.append(sm);
@@ -2686,12 +2689,12 @@ function openAdm(){if(!isSup())return;var old=document.querySelector(".nbo");if(
       go.disabled=true;var r=await sb.rpc("alta_tecnico",{p_email:e,p_nombre:n,p_zona:str(iz.value)||"VERACRUZ"});go.disabled=false;
       if(r.error)return say("No se pudo: "+r.error.message);toast("Listo: "+e+" ya puede crear su cuenta.");ie.value=inn.value="";await tecLoad();draw()});
     function say(t){msg.textContent=t}
-    fm.append(ie,inn,iz,go,msg);dt.append(fm);box.append(dt);
-    box.append(el("p","nbn",act+" activos"+(L.length-act?" · "+(L.length-act)+" de baja":"")+". Quien está de baja ya no puede entrar ni sincronizar; sus reportes se conservan."));
-    L.forEach(function(x){var d=card(),dias=x.ultimo_acceso?Math.floor((Date.now()-Date.parse(x.ultimo_acceso))/864e5):-1;
+    fm.append(ie,inn,iz,go,msg);dt.append(fm);if(!TS)box.append(dt);
+    if(!TS)box.append(el("p","nbn",act+" activos"+(L.length-act?" · "+(L.length-act)+" de baja":"")+". Quien está de baja ya no puede entrar ni sincronizar; sus reportes se conservan."));
+    var ficha=function(x){var d=card(),dias=x.ultimo_acceso?Math.floor((Date.now()-Date.parse(x.ultimo_acceso))/864e5):-1;
       if(x.baja)d.style.opacity=".75";
       d.append(el("b",null,(x.nombre||x.email)+(x.rol==="admin"?" · Administrador":"")),el("div","nbn",x.email+(x.zona?" · "+x.zona:"")),
-        el("div","nbn",x.baja?"De baja desde "+fmtF(x.baja):x.cuenta?"Activo · "+(dias<0?"sin acceso":dias===0?"entró hoy":"último acceso hace "+dias+(dias===1?" día":" días"))+" · "+x.reportes+(x.reportes==1?" reporte":" reportes"):"Autorizado · todavía no crea su cuenta"));
+        el("div","nbn","Sucursal: "+(sucOf(x)||"sin definir")+" · "+pvN(x)+(pvN(x)===1?" preventivo vencido":" preventivos vencidos")+" · "+pcN(x)+" por cerrar"),el("div","nbn",x.baja?"De baja desde "+fmtF(x.baja):x.cuenta?"Activo · "+(dias<0?"sin acceso":dias===0?"entró hoy":"último acceso hace "+dias+(dias===1?" día":" días"))+" · "+x.reportes+(x.reportes==1?" reporte":" reportes"):"Autorizado · todavía no crea su cuenta"));
       if(x.rol!=="admin"){var b2=x.baja?btn("sec","Reactivar",async function(){b2.disabled=true;var r=await sb.rpc("alta_tecnico",{p_email:x.email,p_nombre:x.nombre||x.email,p_zona:x.zona||""});if(r.error){b2.disabled=false;return toast("No se pudo: "+r.error.message,"er",4500)}toast("Reactivado.");await tecLoad();draw()})
         :btn("sec","Dar de baja",async function(){if(!confirm("¿Dar de baja a "+(x.nombre||x.email)+"?\n\nYa no podrá entrar ni sincronizar, ni siquiera con la app abierta. Sus reportes se conservan y puedes reactivarlo cuando quieras.\n\nAntes, confirma que ya subió todos sus reportes."))return;
           b2.disabled=true;var r=await sb.rpc("baja_tecnico",{p_email:x.email});if(r.error){b2.disabled=false;return toast("No se pudo: "+r.error.message,"er",4500)}toast("Dado de baja.");await tecLoad();draw()});
@@ -2703,7 +2706,23 @@ function openAdm(){if(!isSup())return;var old=document.querySelector(".nbo");if(
           var cp=btn("pri","Copiar",function(){try{navigator.clipboard.writeText(pw).then(function(){cp.textContent="Copiada"})}catch(e){}});
           bx.append(el("div","nbn","Contraseña temporal de "+(x.nombre||x.email)+" (solo se muestra ahora):"),big,cp,el("div","nbn","Pásasela al técnico. Al entrar, que la cambie en Mi perfil → Cambiar contraseña."));
           bx.style.flex="1 1 100%";rs.replaceWith(bx)});rs.style.cssText="flex:1;min-height:40px;margin:0";row.append(rs)}}
-      box.append(d)})}
+      box.append(d)};
+    if(TS){var xs=L.filter(function(x){return x.email===TS})[0];if(xs)ficha(xs);else{TS="";draw()}return}
+    var sq=el("input"),se=el("select"),ss=el("select"),sucs=[];sq.type="search";sq.placeholder="Buscar por nombre o correo";sq.value=TF.q;sq.setAttribute("aria-label","Buscar técnico");
+    [["act","Activos"],["baja","De baja"],["sin","Sin cuenta"],["todos","Todos"]].forEach(function(o){se.append(new Option(o[1],o[0]))});se.value=TF.e;
+    L.forEach(function(x){var u=sucOf(x);if(u&&sucs.indexOf(u)<0)sucs.push(u)});sucs.sort();ss.append(new Option("Todas las sucursales",""));sucs.forEach(function(u){ss.append(new Option(u,u))});ss.value=TF.s;
+    var fl=el("div","npfl");fl.style.gridTemplateColumns="1fr 1fr";fl.append(se,ss);var lst=el("div");box.append(sq,fl,lst);
+    function pintaT(){lst.textContent="";var t=N(TF.q).split(/\s+/).filter(Boolean);
+      var F2=L.filter(function(x){if(TF.e==="act"&&x.baja)return false;if(TF.e==="baja"&&!x.baja)return false;if(TF.e==="sin"&&(x.cuenta||x.baja))return false;if(TF.s&&sucOf(x)!==TF.s)return false;
+        if(t.length){var h=N((x.nombre||"")+" "+x.email);if(!t.every(function(w){return h.indexOf(w)>=0}))return false}return true}).sort(function(a,b){return pvN(b)-pvN(a)||(a.nombre||a.email).localeCompare(b.nombre||b.email)});
+      lst.append(el("p","nbn",F2.length+(F2.length===1?" técnico":" técnicos")));
+      F2.forEach(function(x){var r=btn("nirow",null,function(){TS=x.email;draw();V.b.scrollTop=0}),tx=el("span","nitx",(x.nombre||x.email)+(x.rol==="admin"?" · Admin":"")),v=pvN(x),c=pcN(x),dias=x.ultimo_acceso?Math.floor((Date.now()-Date.parse(x.ultimo_acceso))/864e5):-1;
+        tx.append(el("small",null,[sucOf(x)||"sin sucursal",x.baja?"De baja":!x.cuenta?"Sin cuenta":dias<0?"sin acceso":dias===0?"entró hoy":"hace "+dias+(dias===1?" día":" días"),x.reportes+(x.reportes==1?" reporte":" reportes")].join(" · ")));
+        r.append(tx);var bd=el("span");bd.style.cssText="display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12px;font-weight:700";
+        if(v){var a1=el("span",null,v+" venc.");a1.style.color="var(--er)";bd.append(a1)}if(c){var a2=el("span",null,c+" por cerrar");a2.style.color="#9a5b00";bd.append(a2)}
+        r.append(bd,el("i","nich","›"));r.style.marginBottom="8px";if(x.baja)r.style.opacity=".7";lst.append(r)});
+      if(!F2.length)lst.append(el("p","nbn","Nadie coincide con ese filtro."))}
+    sq.oninput=function(){TF.q=sq.value;pintaT()};se.onchange=function(){TF.e=se.value;pintaT()};ss.onchange=function(){TF.s=ss.value;pintaT()};pintaT()}
   function viewBk(){var tt=LS.get("nb_resp_t"),d=tt?Math.floor((Date.now()-tt)/864e5):-1,st=el("p","nbn"),b=btn("pri","Descargar respaldo (zip)");
     box.append(el("p","nbn","Guarda una copia de toda la base: reportes (con los borrados), perfiles, correos autorizados, catálogo, propuestas de equipos y Por cerrar. El plan gratis de Supabase no hace respaldos automáticos, así que conviene bajarla cada semana."),
       el("p","nbn","No incluye las fotos de las hojas firmadas (almacén «hojas»)."),b,st);
@@ -2726,7 +2745,7 @@ function openAdm(){if(!isSup())return;var old=document.querySelector(".nbo");if(
       catch(e){toast("No se pudo: "+((e&&e.message)||e),"er",5000)}
       b.disabled=false;b.textContent=k}}
   var TIT={res:"Reportes por técnico",rep:"Buscar reportes",prv:"Preventivos por ingeniero",pc:"Por cerrar",tec:"Técnicos",bk:"Respaldo"};
-  function draw(){tabs.textContent="";tabs.className="";box.textContent="";if(cur!=="home"){tabs.append(btn("lk","‹ Panel",function(){go("home")}),el("h3",null,TIT[cur]))}if(!ADM)return;({home:viewHome,res:viewRes,rep:viewRep,prv:viewPrv,pc:viewPc,tec:viewTec,bk:viewBk})[cur]()}
+  function draw(){tabs.textContent="";tabs.className="";box.textContent="";if(cur!=="home"){var fi=cur==="tec"&&TS;tabs.append(btn("lk",fi?"‹ Técnicos":"‹ Panel",function(){if(fi){TS="";draw();V.b.scrollTop=0}else go("home")}),el("h3",null,fi?"Ficha del técnico":TIT[cur]))}if(!ADM)return;({home:viewHome,res:viewRes,rep:viewRep,prv:viewPrv,pc:viewPc,tec:viewTec,bk:viewBk})[cur]()}
   box.append(el("p","nbn","Cargando…"));
   admLoad().then(function(){draw();if(isAdm())tecLoad().then(function(){if(cur==="home")draw()}).catch(function(){})}).catch(function(e){box.textContent="";box.append(el("p","nbn","No se pudo cargar: "+((e&&e.message)||e)))})}
 
