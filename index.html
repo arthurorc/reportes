@@ -2229,7 +2229,7 @@ async function loadPerfil(){if(!sb||!USER)return;
     var lf=window.FIRMA&&FIRMA.get();if(!PFD.firma){if(d.firma&&d.firma!==lf){fromSrv=true;try{FIRMA.set(d.firma)}finally{fromSrv=false}try{FIRMA.pinta()}catch(e){}}else if(!d.firma&&lf)dirty("firma")}
     /* 12 dic: Mis hospitales (bio_mh) en el perfil, iguales en todos los aparatos */
     if(!PFD.fav){if(Array.isArray(d.favoritos)){if(JSON.stringify(LS.get("bio_mh")||[])!==JSON.stringify(d.favoritos)){LS.set("bio_mh",d.favoritos);if(window.rdDrawHome)rdDrawHome()}}else if((LS.get("bio_mh")||[]).length)dirty("fav")}
-    applyPerfil();if(!str(PERF.nombre))openPerfil(true);else if(PFD.datos||PFD.firma||PFD.fav)sync()}
+    applyPerfil();if(!str(PERF.nombre)||!str(PERF.sucursal))openPerfil(true);else if(PFD.datos||PFD.firma||PFD.fav)sync()}
   catch(e){applyPerfil()}}
 async function syncPerfil(){if(!sb||!USER||!(PFD.datos||PFD.firma||PFD.fav))return;var u={};
   if(PFD.fav)u.favoritos=LS.get("bio_mh")||[];
@@ -2253,13 +2253,13 @@ function ovl(title,closeTxt,onClose){var o=el("div","rdo nbo"),p=el("div","rdp")
   h.append(el("b",null,title),btn(null,closeTxt||"Cerrar",close));p.append(h,b);o.append(p);o.addEventListener("click",function(e){if(e.target===o)close()});
   document.body.append(o);document.body.style.overflow="hidden";return{o:o,b:b,close:close}}
 
-function openPerfil(first){var old=document.querySelector(".nbo");if(old)old.remove();var P=PERF||{},V=ovl("Mi perfil","Listo",function(){/* «Listo» también guarda lo que se cambió */try{if(nm&&str(nm.value)&&(str(nm.value).toUpperCase()!==str(P.nombre)||str(ne.value)!==str(P.no_empleado)||str(su.value).toUpperCase()!==str(P.sucursal))){sv.onclick();toast("Perfil guardado.")}}catch(e){}if(!str((PERF||{}).nombre)&&USER)toast("Falta tu nombre en Mi perfil: el PDF saldría sin él.","er",4500)}),b=V.b;
+function openPerfil(first){var old=document.querySelector(".nbo");if(old)old.remove();var P=PERF||{},V=ovl("Mi perfil","Listo",function(){/* «Listo» también guarda lo que se cambió */try{if(nm&&str(nm.value)&&(str(nm.value).toUpperCase()!==str(P.nombre)||str(ne.value)!==str(P.no_empleado)||str(su.value).toUpperCase()!==str(P.sucursal))){sv.onclick();toast("Perfil guardado.")}}catch(e){}if(!str((PERF||{}).nombre)&&USER)toast("Falta tu nombre en Mi perfil: el PDF saldría sin él.","er",4500);else if(!str((PERF||{}).sucursal)&&USER)toast("Falta tu sucursal en Mi perfil: sin ella no ves tus preventivos ni tus hospitales primero.","er",5000)}),b=V.b;
   if(first)b.append(el("p","nbn","Completa tus datos una vez: salen en todos tus reportes y se guardan en tu cuenta (si cambias de iPhone, se recuperan)."));
   var f=function(lab,val,o){var l=el("label",null,lab),i=el("input");i.value=val||"";Object.keys(o||{}).forEach(function(k){i[k]=o[k]});b.append(l,i);return i};
   var em=f("Correo",(USER&&USER.email)||P.email,{readOnly:true});em.className="nbro";
   var nm=f("Nombre como sale en el reporte",P.nombre,{autocapitalize:"characters",placeholder:"ING. NOMBRE APELLIDO"});
   var ne=f("Número de empleado",P.no_empleado,{inputMode:"numeric"});
-  var su=f("Sucursal",P.sucursal,{autocapitalize:"characters",placeholder:"Ej. VERACRUZ"});
+  var su=el("select"),sl=["VERACRUZ","MONTERREY","CHIHUAHUA"];try{Object.keys(NB_BASE.db_d.h).forEach(function(k){var x=str((NB_BASE.db_d.h[k]||[])[4]).toUpperCase();if(x&&sl.indexOf(x)<0)sl.push(x)})}catch(e){}var ps=str(P.sucursal).toUpperCase();if(ps&&sl.indexOf(ps)<0)sl.push(ps);su.add(new Option("Elige tu sucursal…",""));sl.forEach(function(x){su.add(new Option(x,x))});su.value=ps;b.append(el("label",null,"Sucursal (obligatoria: define qué hospitales y preventivos ves)"),su);
   if(P.zona){var z=f("Zona",P.zona,{readOnly:true});z.className="nbro"}
   b.append(el("label",null,"Tu firma"));var fp=el("div","nbfp");var fi=el("input");fi.type="file";fi.accept="image/png,image/jpeg";fi.className="hide";
   var fm=el("div","nbn");var pinta=function(t){fp.textContent="";var d=window.FIRMA&&FIRMA.get();if(d){var im=el("img");im.src=d;im.alt="Firma";fp.append(im)}else fp.append(el("span",null,"Sin firma"));fm.textContent=t||""};pinta();
@@ -2267,7 +2267,7 @@ function openPerfil(first){var old=document.querySelector(".nbo");if(old)old.rem
   fi.onchange=function(){var x=fi.files&&fi.files[0];if(!x)return;var before=FIRMA.get();FIRMA.cargar(x,fm);var w=0,iv=setInterval(function(){if(FIRMA.get()!==before){clearInterval(iv);pinta("Firma guardada: sale en tus reportes y se sube a tu cuenta.");fb.textContent="Cambiar firma (foto)"}else if(++w>80||!/Procesando/.test(fm.textContent)){clearInterval(iv);pinta(fm.textContent)}},150);fi.value=""};
   b.append(fp,fb,fi,fm,el("p","nbn","Foto de tu firma en papel blanco con buena luz; la app quita el fondo."));
   var msg=el("p","nbm");var sv=btn("pri","Guardar perfil",async function(){var n={email:em.value,nombre:str(nm.value).toUpperCase(),no_empleado:str(ne.value),sucursal:str(su.value).toUpperCase(),zona:P.zona||""};
-    if(!n.nombre){msg.textContent="Escribe tu nombre.";msg.className="nbm er";return}
+    if(!n.nombre){msg.textContent="Escribe tu nombre.";msg.className="nbm er";return}if(!n.sucursal){msg.textContent="Elige tu sucursal.";msg.className="nbm er";su.focus();return}
     PERF=n;LS.set("nb_perfil",PERF);dirty("datos");applyPerfil();sv.disabled=true;msg.className="nbm";msg.textContent="Guardando…";
     try{await syncPerfil();msg.textContent="Perfil guardado en tu cuenta.";msg.className="nbm ok"}catch(e){msg.textContent=isNet(e)?"Guardado en el teléfono; se sube a tu cuenta cuando haya señal.":"Guardado en el teléfono. No se pudo subir: "+((e&&e.message)||e);msg.className="nbm"}sv.disabled=false});
   var rb=btn(null,"Revisar si hay base nueva",async function(){if(!navigator.onLine)return toast("Sin señal.","er");rb.disabled=true;await loadBase(false,true);rb.disabled=false;if(!G("nb_base"))toast("La base del teléfono está al día.")});
