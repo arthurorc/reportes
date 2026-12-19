@@ -3499,10 +3499,10 @@ setInterval(function(){if(document.body.dataset.v==="C")up()},1000);})();</scrip
 function wrap(el){return el&&el.closest&&(el.closest(".g>div")||null)}
 function lab(id){return document.querySelector('label[for="'+id+'"]')}
 function horas(c){var l=[].filter.call(c.querySelectorAll(":scope>label"),function(x){return /^Horas/.test(x.textContent)})[0];return l?[l,l.nextElementSibling]:[]}
-var MAP={A:function(c){var o=[];var n=document.getElementById("a_nr");o.push(wrap(n)||n);o.push(lab("a_co"),document.getElementById("a_co"));return o.concat(horas(c))},
- B:function(c){return [lab("b_nf"),document.getElementById("b_nf"),lab("b_dx"),document.getElementById("b_dx")]},
- D:function(c){var o=[wrap(document.getElementById("d_nr"))];["d_ct","d_pa","d_su","d_se"].forEach(function(i){var w=wrap(document.getElementById(i));if(w&&w.parentNode&&o.indexOf(w.parentNode)<0)o.push(w.parentNode)});o.push(lab("d_co"),document.getElementById("d_co"));return o.concat(horas(c))}};
-var TX={A:"No. de reporte, comentarios y horas",B:"No. de folio y días excedidos",D:"No. de reporte, contrato, sucursal, comentarios y horas"};
+var MAP={A:function(c){var o=[];o.push(lab("a_co"),document.getElementById("a_co"));return o.concat(horas(c))},
+ B:function(c){return [lab("b_dx"),document.getElementById("b_dx")]},
+ D:function(c){var o=[];["d_ct","d_pa","d_su","d_se"].forEach(function(i){var w=wrap(document.getElementById(i));if(w&&w.parentNode&&o.indexOf(w.parentNode)<0)o.push(w.parentNode)});o.push(lab("d_co"),document.getElementById("d_co"));return o.concat(horas(c))}};
+var TX={A:"comentarios y horas",B:"días excedidos",D:"contrato, partida, sucursales, comentarios y horas"};
 function build(k,id){var root=document.getElementById(id);if(!root||root.querySelector(".mopc"))return;var h=[].filter.call(root.querySelectorAll(":scope>.c"),function(c){var t=c.querySelector("h2");return t&&/Servicio|Reporte de la falla/.test(t.textContent)})[0];if(!h)return;
  var els=MAP[k](h).filter(Boolean);if(!els.length)return;var d=document.createElement("details");d.className="mopc";var sm=document.createElement("summary");sm.textContent="Más opciones · "+TX[k];d.append(sm);h.append(d);els.forEach(function(e){d.append(e)})}
 function sync(){[["A","A"],["B","B"],["D","D"]].forEach(function(p){build(p[0],p[1])});[].forEach.call(document.querySelectorAll("details.mopc:not([open])"),function(d){var f=[].some.call(d.querySelectorAll("input:not([type=radio]),textarea"),function(i){return i.value&&String(i.value).trim()});if(f)d.open=true})}
