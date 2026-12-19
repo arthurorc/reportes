@@ -3392,8 +3392,7 @@ function inicio(force){var hm=G("home"),A=API();if(!hm||!A.prevMios||!A.user||!A
   var pc=document.querySelectorAll("#rd_pc .rdpi").length,mes=MS[+ym(0).slice(5)-1],me=(RES&&RES.uid===A.user().id)?RES:null;
   var sg=[nv,nm,nx,sp,pc,me&&me.mes,me&&me.ult&&me.ult.fecha,hm.classList.contains("ni_pc")].join("|");if(sg===SIG&&!force&&bx.childNodes.length)return;SIG=sg;
   bx.textContent="";var pd=el("div","nibk");
-  if(nv)fila("ni_v",nv,"v","Preventivos vencidos","De meses anteriores",function(){A.prev()},pd);
-  if(nm)fila("ni_m",nm,"m","Preventivos de "+mes,"Por hacer este mes",function(){A.prev()},pd);
+  if(nv||nm)fila("ni_pv",nv+nm,nv?"v":"m","Preventivos",[nv?nv+(nv===1?" vencido":" vencidos"):"",nm?nm+" de "+mes:""].filter(Boolean).join(" · "),function(){A.prev()},pd);
   if(pc){var r=fila("ni_pc",pc,"a",pc===1?"Reporte por cerrar":"Reportes por cerrar","Falta tomar la foto o enviarlo",function(){var o=hm.classList.toggle("ni_pc");if(o){var c=G("rd_pc");if(c)setTimeout(function(){c.scrollIntoView({behavior:"smooth",block:"start"})},50)}inicio(true)},pd);r.classList.toggle("open",hm.classList.contains("ni_pc"))}
   if(sp)fila("ni_sw",sp,"m","Actualizaciones de software",sp===1?"Exias pendiente":"Exias pendientes",function(){A.prev("software")},pd);
   if(!nv&&!nm&&!pc&&!sp)fila("ni_ok","✓","ok","Estás al corriente",nx?"Próximo: "+nx+(nx===1?" preventivo en ":" preventivos en ")+MS[+ym(1).slice(5)-1]:L.length?"No tienes preventivos el próximo mes":"No tienes preventivos asignados",function(){A.prev()},pd);
