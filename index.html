@@ -2622,23 +2622,38 @@ function tbl(h,rows,tot){var t=el("table","nbat2"),tr=el("tr");h.forEach(functio
   rows.concat(tot?[tot]:[]).forEach(function(r,k){var tr=el("tr");if(tot&&k===rows.length)tr.style.fontWeight="700";r.forEach(function(v,j){tr.append(el("td",j?"n":null,String(v)))});t.append(tr)});return t}
 function clave(){var A="ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789",u=new Uint8Array(10);crypto.getRandomValues(u);return [].map.call(u,function(x){return A[x%A.length]}).join("")}
 function openAdm(){if(!isSup())return;var old=document.querySelector(".nbo");if(old)old.remove();
-  var V=ovl(isAdm()?"Panel del administrador":"Panel del supervisor","Cerrar",function(){admCard()}),tabs=el("div","nbat"),box=el("div"),cur="res",per=7,F={t:"",y:"",q:"",d1:"",d2:""};
+  var V=ovl(isAdm()?"Panel del administrador":"Panel del supervisor","Cerrar",function(){admCard()}),tabs=el("div","nbat"),box=el("div"),cur="home",per=7,F={t:"",y:"",q:"",d1:"",d2:""};
   V.b.append(tabs,box);
   var nm=function(id){return (ADM.names[id]&&ADM.names[id].n)||"(desconocido)"};
   function card(){var d=el("div");d.style.cssText="border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:var(--card)";return d}
+  function row(cl,n,t,sub,fn){var b=btn("nirow",null,fn),x=el("span","nitx",t);x.append(el("small",null,sub));b.append(el("b","nin "+(cl||""),n),x,el("i","nich","›"));b.style.marginBottom="10px";return b}
+  function go(k){cur=k;draw();V.b.scrollTop=0}
+  function viewHome(){var d7=haceD(7),R7=ADM.rep.filter(function(r){return r.fecha>=d7}),t7={};R7.forEach(function(r){t7[r.tecnico]=1});
+    box.append(row("m",R7.length,"Reportes","Últimos 7 días · "+Object.keys(t7).length+" técnicos con reportes",function(){go("res")}));
+    var PV=(PREV||[]).filter(function(x){return (x.tipo||"prev")==="prev"}),pv=PV.filter(function(x){return prevEst(x)==="v"}).length,ph=PV.filter(function(x){return prevEst(x)==="h"}).length;
+    box.append(row(pv?"v":"ok",pv,"Preventivos",pv?(pv===1?"vencido":"vencidos")+" · avance de "+Math.round(100*ph/Math.max(1,PV.length))+"%":"Sin vencidos · avance de "+Math.round(100*ph/Math.max(1,PV.length))+"%",function(){go("prv")}));
+    var dias=function(t){var a=new Date(t),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((b-a)/864e5)},vi=ADM.pc.filter(function(x){return dias((x.item&&x.item.t)||Date.parse(x.creado)||Date.now())>=3}).length;
+    box.append(row(ADM.pc.length?"a":"ok",ADM.pc.length,"Por cerrar",ADM.pc.length?"Reportes sin foto o sin enviar"+(vi?" · "+vi+" con 3 días o más":""):"Nadie tiene reportes sin cerrar",function(){go("pc")}));
+    if(isAdm()){var ta=ADM.tec?ADM.tec.filter(function(x){return !x.baja}).length:"–";box.append(row("",ta,"Técnicos","Altas, bajas y contraseñas",function(){go("tec")}));
+      var tt=LS.get("nb_resp_t"),dd=tt?Math.floor((Date.now()-tt)/864e5):-1;box.append(row(dd<0||dd>=7?"a":"ok","💾","Respaldo",dd<0?"Todavía no has descargado ninguno":dd===0?"Último: hoy":"Último: hace "+dd+(dd===1?" día":" días")+(dd>=7?" · ya toca":""),function(){go("bk")}))}}
   function viewRes(){var bar=el("div","nbar");[[7,"7 días"],[30,"30 días"],[0,"Todo"]].forEach(function(x){bar.append(btn(per===x[0]?"on":null,x[1],function(){per=x[0];draw()}))});box.append(bar);
     var ds=per?haceD(per):"",L=ADM.rep.filter(function(r){return !ds||r.fecha>=ds}),T={};
     Object.keys(ADM.names).forEach(function(id){T[id]={n:nm(id),t:0,P:0,C:0,S:0,O:0}});
     L.forEach(function(r){var x=T[r.tecnico]||(T[r.tecnico]={n:nm(r.tecnico),t:0,P:0,C:0,S:0,O:0});x.t++;x[tipoK(r.tipo_servicio)]++});
-    var A=Object.keys(T).map(function(k){return T[k]}).sort(function(a,b){return b.t-a.t||a.n.localeCompare(b.n)}),act=A.filter(function(x){return x.t}).length,tot=[ "Total",L.length,0,0,0,0];
-    var rows=A.map(function(x){tot[2]+=x.P;tot[3]+=x.C;tot[4]+=x.S;tot[5]+=x.O;return [x.n,x.t,x.P,x.C,x.S,x.O]});
-    box.append(el("p","nbn",L.length+" reportes · "+act+" técnicos con reportes · "+(A.length-act)+" sin reportes en este periodo."));
-    box.append(tbl(["Técnico","Total","Prev.","Corr.","Seg.","Otros"],rows,tot));
-    var PV=(PREV||[]).filter(function(x){return (x.tipo||"prev")==="prev"});
-    if(PV.length){var G3={},tp=["Total",0,0,0,""];PV.forEach(function(x){var k=x.ing||"Sin asignar",g=G3[k]||(G3[k]={n:k,v:0,m:0,h:0,t:0}),e=prevEst(x);g.t++;if(e==="v")g.v++;else if(e==="m")g.m++;else if(e==="h")g.h++});
-      var pr=Object.keys(G3).map(function(k){return G3[k]}).sort(function(a,b){return b.v-a.v||a.n.localeCompare(b.n)}).map(function(g){tp[1]+=g.v;tp[2]+=g.m;tp[3]+=g.h;return [g.n,g.v,g.m,g.h,Math.round(100*g.h/g.t)+"%"]});
-      tp[4]=Math.round(100*tp[3]/PV.length)+"%";
-      box.append(el("h3","nbph","Preventivos por ingeniero"),el("p","nbn","Vencidos: de meses anteriores sin hacer · Mes: programados este mes · Hechos: de todo el ciclo ("+PV.length+")."),tbl(["Ingeniero","Venc.","Mes","Hechos","Avance"],pr,tp))}}
+    var A=Object.keys(T).map(function(k){return T[k]}).sort(function(a,b){return b.t-a.t||a.n.localeCompare(b.n)}),con=A.filter(function(x){return x.t}),sin=A.filter(function(x){return !x.t});
+    box.append(el("p","nbn",L.length+" reportes · "+con.length+" técnicos con reportes"));
+    con.forEach(function(x){var c=card(),top=el("div");top.style.cssText="display:flex;justify-content:space-between;align-items:baseline;gap:8px";var big=el("b",null,String(x.t));big.style.fontSize="24px";top.append(el("b",null,x.n),big);c.append(top,
+      el("div","nbn",[x.P?x.P+" preventivo"+(x.P>1?"s":""):"",x.C?x.C+" correctivo"+(x.C>1?"s":""):"",x.S?x.S+" seguimiento"+(x.S>1?"s":""):"",x.O?x.O+" otro"+(x.O>1?"s":""):""].filter(Boolean).join(" · ")));box.append(c)});
+    if(sin.length)box.append(el("p","nbn","Sin reportes en este periodo: "+sin.map(function(x){return x.n}).join(", ")+"."));
+    box.append(btn("sec","Buscar reportes y bajar Excel",function(){go("rep")}))}
+  function viewPrv(){var PV=(PREV||[]).filter(function(x){return (x.tipo||"prev")==="prev"});
+    if(!PV.length){box.append(el("p","nbn","No hay preventivos asignados."));return}
+    var G3={},tv=0,th=0;PV.forEach(function(x){var k=x.ing||"Sin asignar",g=G3[k]||(G3[k]={n:k,v:0,m:0,h:0,t:0}),e=prevEst(x);g.t++;if(e==="v"){g.v++;tv++}else if(e==="m")g.m++;else if(e==="h"){g.h++;th++}});
+    box.append(el("p","nbn","Avance general: "+Math.round(100*th/PV.length)+"% ("+th+" de "+PV.length+" hechos) · "+tv+(tv===1?" vencido":" vencidos")+". Vencido = de meses anteriores sin hacer."));
+    Object.keys(G3).map(function(k){return G3[k]}).sort(function(a,b){return b.v-a.v||a.n.localeCompare(b.n)}).forEach(function(g){var c=card(),pc=Math.round(100*g.h/g.t),top=el("div");top.style.cssText="display:flex;justify-content:space-between;align-items:baseline;gap:8px";
+      var big=el("b",null,g.v+(g.v===1?" vencido":" vencidos"));big.style.color=g.v?"var(--er)":"var(--ok)";top.append(el("b",null,g.n),big);
+      var bar=el("div");bar.style.cssText="height:8px;border-radius:4px;background:var(--ln);margin:8px 0 6px;overflow:hidden";var fl=el("div");fl.style.cssText="height:100%;width:"+pc+"%;background:var(--ok)";bar.append(fl);
+      c.append(top,bar,el("div","nbn",pc+"% de avance · "+g.h+(g.h===1?" hecho":" hechos")+" de "+g.t+(g.m?" · "+g.m+" de este mes":"")));box.append(c)})}
   function viewRep(){var sT=el("select"),sY=el("select"),q=el("input"),d1=el("input"),d2=el("input"),cnt=el("p","nbn"),lst=el("div"),ex=el("div");
     sT.append(new Option("Todos los técnicos",""));Object.keys(ADM.names).sort(function(a,b){return nm(a).localeCompare(nm(b))}).forEach(function(id){sT.append(new Option(nm(id),id))});
     [["","Todos los tipos"],["P","Preventivo"],["C","Correctivo"],["S","Seguimiento"],["O","Otros (cortesía, instalación…)"]].forEach(function(x){sY.append(new Option(x[1],x[0]))});
@@ -2710,10 +2725,10 @@ function openAdm(){if(!isSup())return;var old=document.querySelector(".nbo");if(
         saveBlob(zip(F2),"Respaldo_reportes_"+hoy()+".zip");LS.set("nb_resp_t",Date.now());st.textContent="Respaldo descargado: "+loc(Date.now())+".";admCard()}
       catch(e){toast("No se pudo: "+((e&&e.message)||e),"er",5000)}
       b.disabled=false;b.textContent=k}}
-  function draw(){[].forEach.call(tabs.children,function(b){b.classList.toggle("on",b.dataset.k===cur)});box.textContent="";if(!ADM)return;({res:viewRes,rep:viewRep,pc:viewPc,tec:viewTec,bk:viewBk})[cur]()}
-  [["res","Resumen"],["rep","Reportes"],["pc","Por cerrar"],["tec","Técnicos"],["bk","Respaldo"]].filter(function(x){return isAdm()||(x[0]!=="tec"&&x[0]!=="bk")}).forEach(function(x){var b=btn(null,x[1],function(){cur=x[0];draw()});b.dataset.k=x[0];tabs.append(b)});
+  var TIT={res:"Reportes por técnico",rep:"Buscar reportes",prv:"Preventivos por ingeniero",pc:"Por cerrar",tec:"Técnicos",bk:"Respaldo"};
+  function draw(){tabs.textContent="";tabs.className="";box.textContent="";if(cur!=="home"){tabs.append(btn("lk","‹ Panel",function(){go("home")}),el("h3",null,TIT[cur]))}if(!ADM)return;({home:viewHome,res:viewRes,rep:viewRep,prv:viewPrv,pc:viewPc,tec:viewTec,bk:viewBk})[cur]()}
   box.append(el("p","nbn","Cargando…"));
-  admLoad().then(draw).catch(function(e){box.textContent="";box.append(el("p","nbn","No se pudo cargar: "+((e&&e.message)||e)))})}
+  admLoad().then(function(){draw();if(isAdm())tecLoad().then(function(){if(cur==="home")draw()}).catch(function(){})}).catch(function(e){box.textContent="";box.append(el("p","nbn","No se pudo cargar: "+((e&&e.message)||e)))})}
 
 /* ---------- portada: botón de cuenta, aviso de cola y pestaña Mis reportes ---------- */
 function setupUI(){var hd=document.querySelector(".hdr");if(hd&&!G("nb_acct")){var a=btn("nbac","?",function(){openPerfil(false)});a.id="nb_acct";a.setAttribute("aria-label","Mi perfil");hd.append(a)}
