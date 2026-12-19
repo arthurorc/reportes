@@ -2723,10 +2723,17 @@ function openAdm(){if(!isSup())return;var old=document.querySelector(".nbo");if(
         r.append(bd,el("i","nich","›"));r.style.marginBottom="8px";if(x.baja)r.style.opacity=".7";lst.append(r)});
       if(!F2.length)lst.append(el("p","nbn","Nadie coincide con ese filtro."))}
     sq.oninput=function(){TF.q=sq.value;pintaT()};se.onchange=function(){TF.e=se.value;pintaT()};ss.onchange=function(){TF.s=ss.value;pintaT()};pintaT()}
-  function viewBk(){var tt=LS.get("nb_resp_t"),d=tt?Math.floor((Date.now()-tt)/864e5):-1,st=el("p","nbn"),b=btn("pri","Descargar respaldo (zip)");
-    box.append(el("p","nbn","Guarda una copia de toda la base: reportes (con los borrados), perfiles, correos autorizados, catálogo, propuestas de equipos y Por cerrar. El plan gratis de Supabase no hace respaldos automáticos, así que conviene bajarla cada semana."),
-      el("p","nbn","No incluye las fotos de las hojas firmadas (almacén «hojas»)."),b,st);
-    st.textContent=d<0?"Todavía no has descargado ningún respaldo desde aquí.":"Último respaldo: "+loc(tt)+(d>=7?" · ya pasó una semana.":".");
+  function viewBk(){var tt=LS.get("nb_resp_t"),d=tt?Math.floor((Date.now()-tt)/864e5):-1,st=el("p","nbn"),b=btn("pri","Descargar todo (zip)");
+    var sc=card();sc.style.borderLeft="5px solid "+(d<0||d>=7?"#e0a100":"var(--ok)");sc.append(el("b",null,d<0?"Todavía no has descargado ningún respaldo":d===0?"Respaldo de hoy":"Último respaldo: hace "+d+(d===1?" día":" días")),st);
+    st.textContent=d<0?"Conviene bajarlo cada semana: el plan gratis de Supabase no hace respaldos automáticos.":(d>=7?"Ya pasó una semana: conviene bajar uno nuevo. ":"")+"Fecha: "+loc(tt)+".";box.append(sc);
+    function op(t,sub,btnEl){var c=card();c.append(el("b",null,t),el("div","nbn",sub));if(btnEl){btnEl.style.marginTop="10px";c.append(btnEl)}box.append(c);return c}
+    var nR=ADM.rep.length;
+    op("Todo en un zip","Reportes (con los borrados), perfiles, correos autorizados, catálogo de equipos, propuestas y Por cerrar. Incluye un resumen que abre en Excel. No trae las fotos de las hojas firmadas.",b);
+    function xl(t,sub,nombre,mk){var x=btn("sec","Descargar Excel");op(t,sub,x);x.onclick=async function(){x.disabled=true;try{var r=await mk();saveBlob(xlsx([r.sheet]),nombre+"_"+hoy()+".xlsx")}catch(e){toast("No se pudo: "+((e&&e.message)||e),"er",4500)}x.disabled=false}}
+    xl("Solo reportes ("+nR+")","Todos los reportes: fecha, técnico, formato, folio, serie, equipo, hospital y procedimiento.","Reportes_todos",async function(){var rows=[["Fecha","Técnico","Sucursal","Formato","Folio","Tipo de servicio","Serie","Equipo","Hospital","Procedimiento","Guardado"]].concat(ADM.rep.map(function(r){var a=ADM.names[r.tecnico]||{};return [fmtF(r.fecha),nm(r.tecnico),a.s||"",FN[r.formato]||r.formato,r.folio||"",r.tipo_servicio||"",r.serie||"",r.equipo||"",r.hospital||"",str(r.pa||r.pb||r.pd),loc(r.creado)]}));return {sheet:{n:"Reportes",rows:rows,w:[11,28,12,22,10,26,16,22,40,60,17]}}});
+    xl("Preventivos y software ("+(PREV||[]).length+")","Estado de cada equipo programado: ingeniero, mes, vencido, del mes o hecho.","Preventivos",async function(){var rows=[["Tipo","Hospital","Zona","Área","Equipo","Serie","Ingeniero","Mes","Estado","Fecha hecho"]].concat((PREV||[]).map(function(x){var e=prevEst(x);return [x.tipo==="software"?"Software":"Preventivo",x.hospital||"",x.zona||"",x.area||"",x.equipo||"",x.serie||"",String(x.ing||"").replace(/^sw:/,""),x.mes||"",e==="h"?"Hecho":e==="v"?"Vencido":e==="m"?"Este mes":e==="p"?"Próximo":"Sin fecha",x.hecho_fecha?fmtF(x.hecho_fecha):""]}));return {sheet:{n:"Preventivos",rows:rows,w:[12,40,12,22,22,16,26,10,12,12]}}});
+    xl("Técnicos","Nombre, correo, sucursal, zona, estado, último acceso y reportes de cada uno.","Tecnicos",async function(){if(!ADM.tec)await tecLoad();var rows=[["Nombre","Correo","Sucursal","Zona","Rol","Estado","Último acceso","Reportes"]].concat(ADM.tec.map(function(x){return [x.nombre||"",x.email,sucOf(x),x.zona||"",x.rol||"",x.baja?"De baja":x.cuenta?"Activo":"Sin cuenta",x.ultimo_acceso?loc(x.ultimo_acceso):"",x.reportes||0]}));return {sheet:{n:"Tecnicos",rows:rows,w:[32,30,14,14,10,12,17,10]}}});
+    op("Fotos de las hojas firmadas","No se bajan desde aquí: viven en Supabase (almacén «hojas»).",null);
     b.onclick=async function(){b.disabled=true;var k=b.textContent;
       try{var T={},F2=[],say=function(x){b.textContent=x};
         say("Reportes…");T.reportes=await pages("reportes","*",function(q){return q.order("id",{ascending:true})});
@@ -3298,7 +3305,7 @@ body.rdm[data-v=home] .w,body.rdm[data-v=C] .w{padding-bottom:calc(28px + env(sa
 .nrgo2{margin-top:20px;font-size:18px;padding:16px!important;border-radius:14px!important}
 .nrft{text-align:center;margin-top:14px;display:flex;flex-direction:column;gap:4px;align-items:center}.nrft .lk{width:auto}
 .nrev{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;background:var(--card);border:1px dashed var(--ln);border-radius:12px;padding:12px;font-size:15px;text-align:left}
-.nrfq{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-top:14px}.nrfq p{margin:0 0 8px;font-weight:600}
+.nrfq{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-top:14px}.nrfq p{margin:0 0 8px;font-weight:600}.nrfq .nbn{margin-bottom:10px}
 .nrfq .nrch button{flex:1 1 100%;text-align:left}
 .mmi{display:flex;align-items:center;gap:14px;width:100%;border:0;border-bottom:1px solid var(--ln);border-radius:0;background:none;padding:14px 4px;text-align:left;font-size:17px}
 .mmi:last-child{border-bottom:0}.mmi i{font-style:normal;font-size:20px;width:28px;text-align:center}.mmi small{display:block;font-size:13px;color:var(--mu)}
@@ -3402,9 +3409,13 @@ function menu(){var A=API();if(!A.ovl)return;var old=document.querySelector(".nb
   it("👤","Mi perfil","Nombre, sucursal, firma y contraseña",function(){A.perfil()});
   it("📋","Todos mis reportes","Buscar y exportar a Excel",function(){A.mis()});
   if(A.isSup&&A.isSup())it("📊",A.isAdm()?"Panel del administrador":"Panel del supervisor","Reportes, Por cerrar y preventivos del equipo",function(){A.adm()});
-  it("💾","Respaldo del teléfono","Exportar o importar",function(){var W=A.ovl("Respaldo","Cerrar"),bm=G("bm");W.b.append(el("p","nbn","Guarda en un archivo los borradores y ajustes de este teléfono, o cárgalos desde un archivo."));
+  it("💾","Respaldo de este teléfono","Pasar tus datos a otro iPhone",function(){var W=A.ovl("Respaldo de este teléfono","Cerrar"),bm=G("bm");
+    W.b.append(el("p","nbn","Sirve para cambiar de iPhone o si vas a borrar la app."));
+    var q=function(t,sub,b2){var c=el("div","nrfq");c.append(el("p",null,t),el("div","nbn",sub),b2);W.b.append(c)};
     var r=function(){setTimeout(function(){if(bm&&bm.textContent.trim())A.toast(bm.textContent.trim(),/er/.test(bm.className)?"er":"ok",4000)},1500)};
-    W.b.append(btn("pri","Exportar respaldo",function(){G("bx").click();r()}),el("div","nbsp"),btn(null,"Importar respaldo",function(){G("bi").click();r()}))});
+    q("Guardar mis datos en un archivo","Guarda lo que solo está en este teléfono: reportes en curso, tu firma y tus ajustes.",btn("pri","Exportar respaldo",function(){G("bx").click();r()}));
+    q("Cargar mis datos desde un archivo","Elige el archivo que guardaste antes. Reemplaza lo que haya en este teléfono.",btn(null,"Importar respaldo",function(){G("bi").click();r()}));
+    W.b.append(el("p","nbn","Los reportes que ya se enviaron están en la nube con tu cuenta: no necesitan respaldo."))});
   it("↩︎","Cerrar sesión",null,function(x){A.salir(x)},"out")}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#nb_acct");if(!a||!window.NBapi)return;e.stopPropagation();e.preventDefault();menu()},true);
 
