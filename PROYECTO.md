@@ -55,3 +55,6 @@ Al terminar el día cada sesión actualiza «Estado» de este archivo en su rama
 
 ### Constancias (decisión 20 dic 2026)
 Usa solo su Excel (LABORATORIO, CONTRATO, USUARIO); no usa claves, zonas ni series de la app. Se queda **independiente**. Solo se conectará si más adelante necesita la base instalada (el riesgo sería que los nombres de equipo difieran: se resolvería con una tabla de equivalencias).
+
+### Preventivos (decisión 20 dic 2026)
+El repo `arthurorc/preventivos` («Preventivos IMSS Bienestar», Supabase aparte) fue la primera idea de control y **ya no se usa**. El control de preventivos vive en la app de reportes (tabla `preventivos`). No requiere sesión propia.
