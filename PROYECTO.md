@@ -1,0 +1,37 @@
+# Proyecto: App de reportes de servicio (Biodist / Dicipa)
+
+Dueño: Arturo (admin). Idioma: español, respuestas breves, **un paso a la vez**.
+Reglas: probar con Playwright → commit en la rama `claude/app-modifications-jeik6b` → mostrar capturas → preguntar «¿Lo publico?» → publicar a `main` solo con OK explícito → verificar GitHub Pages y dar el commit anterior para regresar. Cambios a la base de datos (Supabase `jpbuagozepojxyovlihn`) solo con aprobación. No crear PRs. Nunca manejar secretos en el chat.
+
+App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
+
+## Estado (20 dic 2026)
+
+### Terminado y publicado
+- Rediseño completo: Inicio, menú, Nuevo reporte (busca por serie, equipo u hospital), Preventivos, Por cerrar, Mis reportes, Panel admin, Técnicos, Respaldo, íconos.
+- Formatos: frases rápidas vacías (cada quien las suyas) y «Más opciones» para campos poco usados.
+- Tablero gerencial y Ficha del equipo (solo admin y supervisores).
+- Pegar correo IMSS: botón de portapapeles, confirmación corta, pendientes como tarjeta del Inicio.
+- Último commit publicado: `0ed3466`.
+
+### Esperando a otros (no avanzar sin respuesta)
+- **Power Automate**: ¿tengo permiso para crear flujos? ¿licencia premium (disparador HTTP)? Pregunta a TI/jefe enviada: pendiente de respuesta.
+- **Inicio de sesión con Microsoft**: TI registra la app en Entra ID (Redirect URI de Supabase). Pendiente.
+
+### Siguiente gran proyecto: enlace con SharePoint
+Portal: `dicipa.sharepoint.com` sitio «Noreste_ST». Lista **«Levantamiento Reportes Noreste Bio»** (1,604 elementos, título = Reporte/Folio). Columnas útiles: Serie, Solución?, Comentarios del Esp., Traslado/Inicio/Termino/Regreso, Materiales Usados, Esp que Cierra, Fecha de Cierre, Datos adjuntos.
+Hoy el técnico cierra reportes en Teams → Aprobaciones (robot «Seguimiento Reportes»: Aprobar = cierra, Rechazar = solo avance).
+Diseño propuesto: al firmar un reporte con folio IMSS, la app manda los datos; un flujo de Power Automate busca el folio en la lista, llena los campos, adjunta el PDF y manda el correo de cierre al CAT. Maqueta ya revisada (pantalla «Reporte firmado» con estados: enviado / sin señal / falla).
+Pasos: 1) permisos y licencia → 2) flujo de prueba sobre una copia de la lista → 3) la app manda datos → 4) piloto con 2 técnicos → 5) todos.
+Duda abierta: qué hace hoy el robot al «Aprobar» (no se revisaron los flujos).
+
+### Descartado
+Agenda semanal, avisos al teléfono, inventario de refacciones, mejoras de Mi perfil/inicio de sesión.
+
+### Ideas menores pendientes
+- Ficha del equipo: agregar refacciones cambiadas (casi no se capturan hoy: 3 de 59 reportes).
+- La base de equipos se refresca cada 6 h (se dejó así).
+- Dudas: si el expediente de Evidencias incluye el reporte de servicio.
+
+## Cómo usar este archivo
+Al empezar una sesión nueva: leer este archivo primero. Al terminar el día: actualizar «Estado» y hacer commit en la rama de trabajo.
