@@ -35,3 +35,11 @@ Agenda semanal, avisos al teléfono, inventario de refacciones, mejoras de Mi pe
 
 ## Cómo usar este archivo
 Al empezar una sesión nueva: leer este archivo primero. Al terminar el día: actualizar «Estado» y hacer commit en la rama de trabajo.
+
+## Sesiones: un tema = una sesión
+Todas se crean en Claude Code → «+ Crear» → repositorio **reportes** → **Nube** → rama `claude/app-modifications-jeik6b`. Primer mensaje de cada sesión nueva: «Lee PROYECTO.md. Trabaja en una rama nueva llamada claude/<tema>» (ej. claude/enlace-microsoft, claude/widgets).
+- **Modificaciones de la app** (sesión original, rama `claude/app-modifications-jeik6b`): cambios y arreglos de pantallas; es la única que publica a `main`.
+- **Enlace con Microsoft 365**: SharePoint, Power Automate, inicio de sesión Microsoft. No toca `index.html` hasta que el diseño esté aprobado.
+- **Otros temas** (ej. widgets de iPhone, solo si Arturo los pide): sesión propia, rama propia.
+Una sesión que termine algo que toque la app avisa a Arturo; después se junta en la rama de la app, se prueba y se publica con su OK.
+Al terminar el día cada sesión actualiza «Estado» de este archivo en su rama.
