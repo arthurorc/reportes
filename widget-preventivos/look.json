@@ -1,0 +1,59 @@
+{
+  "level": 2,
+  "use": "office",
+  "core": "Preventivos del mes: cuantos faltan, cuantos hechos de total, cuantos vencidos (datos de ejemplo)",
+  "asked": "",
+  "theme": false,
+  "build": "mortgage",
+  "things": ["checklist de servicio", "etiqueta de mantenimiento", "calendario de pared", "sello de revisado", "tablero de ruta", "tarjeta de equipo"],
+  "ideas": [
+    {
+      "name": "Etiqueta de servicio",
+      "body": "Numero grande de pendientes sobre fondo azul petroleo, barra de avance delgada debajo, vencidos en rojo con simbolo",
+      "holds": "numero = preventivos que faltan; barra = hechos del total; chip = vencidos",
+      "detail": "sin hospitales ni series",
+      "own": false,
+      "ground": ["#0F3D4C", "#0A2A35", "#FFFFFF", "#FF8A80"],
+      "type": "default",
+      "rows": "dos filas: Hechos y Vencidos con numero a la derecha",
+      "fit": 5,
+      "calm": false
+    },
+    {
+      "name": "Calendario de puntos",
+      "body": "Una rejilla de puntos, uno por preventivo del mes, llenos los hechos, con anillo los vencidos, sobre fondo claro",
+      "holds": "cada punto = un preventivo; relleno = hecho; anillo rojo = vencido",
+      "detail": "sin fechas por punto",
+      "own": false,
+      "ground": ["#F3F6F8", "#14181C", "#1B6E8C", "#C62828"],
+      "type": "rounded",
+      "rows": "pie con 3 cifras",
+      "fit": 4,
+      "calm": false
+    },
+    {
+      "name": "Anillo de avance",
+      "body": "Anillo grueso verde azulado con el porcentaje al centro, resumen a un lado en medio",
+      "holds": "anillo = hechos/total; centro = faltan",
+      "detail": "sin leyenda larga",
+      "own": false,
+      "ground": ["#101820", "#0B1016", "#2EC4B6", "#FF6B6B"],
+      "type": "rounded",
+      "rows": "dos filas con simbolo",
+      "fit": 4,
+      "calm": false
+    },
+    {
+      "name": "Tarjeta tranquila",
+      "body": "Fondo blanco, tinta oscura, un solo color azul para el numero y la barra",
+      "holds": "numero = faltan; barra = hechos/total; texto = vencidos",
+      "detail": "sin adornos",
+      "own": false,
+      "ground": ["#FFFFFF", "#15181C", "#1B6E8C", "#C62828"],
+      "type": "default",
+      "rows": "dos filas simples",
+      "fit": 4,
+      "calm": true
+    }
+  ]
+}
