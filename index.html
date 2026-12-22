@@ -2496,9 +2496,9 @@ var PM=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"]
 function ymNow(){var d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)}
 function ymL(m){return m?PM[+m.slice(5)-1]+" "+m.slice(2,4):"sin fecha"}
 function prevEst(x){return x.hecho_fecha?"h":!x.mes?"n":x.mes<ymNow()?"v":x.mes===ymNow()?"m":"p"}
-function prevMios(t){var e=str(USER&&USER.email).toLowerCase();return (PREV||[]).filter(function(x){return str(x.email).toLowerCase()===e&&(x.tipo||"prev")===(t||"prev")})}
+function prevMios(t){var e=str(USER&&USER.email).toLowerCase();return e?(PREV||[]).filter(function(x){var k=x.tipo||"prev";return k===(t||"prev")&&(str(x.email).toLowerCase()===e||(k==="prev"&&str(x.quim_email).toLowerCase()===e))}):[]}
 async function loadPrev(){if(!sb||!USER)return;if(Date.now()-PREVT<45e3)return;PREVT=Date.now();
-  var r;try{r={data:await pages("preventivos","id,hospital,zona,area,equipo,serie,ing,email,periodo,mes,hecho_fecha,hecho_por,origen,tipo",function(q){return q.order("mes",{ascending:true}).order("id",{ascending:true})})}}catch(e){return}
+  var r;try{r={data:await pages("preventivos","id,hospital,zona,area,equipo,serie,ing,email,quim_email,periodo,mes,hecho_fecha,hecho_por,origen,tipo",function(q){return q.order("mes",{ascending:true}).order("id",{ascending:true})})}}catch(e){return}
   PREV=r.data||[];LS.set("nb_prev",PREV);try{prevCard()}catch(e){}}
 function prevCard(){var home=G("home");if(!home||!USER)return;
   [["prev","nb_prev","Mis preventivos"],["software","nb_sw","Actualizaciones Exias"]].forEach(function(k){
@@ -2541,7 +2541,7 @@ function openPrev(kind){kind=kind==="software"?"software":"prev";PREVK=kind;var 
     Object.keys(G2).sort(function(a,b){return nvG(b)-nvG(a)||a.localeCompare(b)}).forEach(function(k){box.append(el("div","nph",k));
       G2[k].sort(function(a,b){return (prevEst(a)==="v"?0:1)-(prevEst(b)==="v"?0:1)||str(a.mes).localeCompare(str(b.mes))||str(a.equipo).localeCompare(str(b.equipo))}).forEach(function(x){
         var e=prevEst(x),c=el("div","npc"+(e==="v"?" v":"")),top=el("div","npt"),tx=el("div");
-        tx.append(el("b",null,x.equipo||"Equipo"),el("small",null,"Serie "+(x.serie||"sin serie")+(!sw&&x.area?" · "+x.area:"")+(team?" · "+(sw?"Asignado: ":"Ing. ")+String(x.ing||"?").replace(/^sw:/,""):"")));
+        tx.append(el("b",null,x.equipo||"Equipo"),el("small",null,"Serie "+(x.serie||"sin serie")+(!sw&&x.area?" · "+x.area:"")+(team||(!sw&&str(x.email).toLowerCase()!==str(USER&&USER.email).toLowerCase())?" · "+(sw?"Asignado: ":"Ing. ")+String(x.ing||"?").replace(/^sw:/,""):"")));
         var tg=e==="h"?"Hecho "+fmtF(x.hecho_fecha).slice(0,5):e==="v"?"Vencido · "+ymL(x.mes):e==="m"?PML[+ymNow().slice(5)-1].replace(/^./,function(s){return s.toUpperCase()}):ymL(x.mes);
         top.append(tx,el("span","pv "+(e==="v"?"v":e==="h"?"h":"b"),tg));c.append(top);
         var ac=el("div","npa");
