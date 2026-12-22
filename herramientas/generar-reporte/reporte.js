@@ -20,7 +20,7 @@ function revisarPdf(r, g, txt) { // que nada se haya perdido entre el pedido, el
   if (d.hospital !== (r.hospitalActual || r.eq[0])) mal.push("hospital del registro");
   if (d.equipo !== r.eq[2]) mal.push("equipo del registro");
   if (d.fecha !== r.fecha) mal.push("fecha del registro"); if (d.folio !== r.folio) mal.push("folio del registro"); if (d.tipo_servicio !== r.tipo) mal.push("tipo del registro");
-  const c = g.cerrar.item, cr = (c.reps || [])[0] || {}; if (c.folio !== r.folio || c.s !== d.serie || c.h !== d.hospital || c.eq !== d.equipo || c.reps.length !== 1 || cr.folio !== r.folio || cr.s !== d.serie) mal.push("la ficha de «Por cerrar»");
+  const c = g.cerrar.item, cr = (c.reps || [])[0] || {}; if (c.folio !== r.folio || c.s !== d.serie || c.h !== d.hospital || cr.eq !== d.equipo || /* la app agrupa los módulos en «COBAS PURE» */ !d.equipo.startsWith(c.eq) || c.reps.length !== 1 || cr.folio !== r.folio || cr.s !== d.serie) mal.push("la ficha de «Por cerrar»");
   if (JSON.stringify(d.datos.rows) !== JSON.stringify(r.rows)) mal.push("refacciones del registro");
   const busca = [["folio", r.folio], ["serie", r.eq[3]], ["equipo", r.eq[2]], ["texto", r.v[x + main]], ["refacciones", r.rows.flat().join(" ")], ["motivo", r.formato === "B" ? "" : r.v[x + "mo"]], ["comentarios", r.v[x + "co"]],
     ["quien reporta", d.datos.v[x + (r.formato === "D" ? "jl" : "rp")]], ["teléfono del hospital", r.formato === "A" ? ((r.cont || {})[d.hospital] || [])[1] : d.datos.v.d_te], ["quien recibe", d.datos.v[x + (r.formato === "B" ? "jn" : "cn")]]];
