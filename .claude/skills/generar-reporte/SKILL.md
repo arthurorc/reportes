@@ -5,19 +5,21 @@ description: Genera reportes de servicio (Biodist, Dicipa, IMSS) en PDF igual al
 
 # Generar reportes por chat
 
-Herramienta: `herramientas/generar-reporte/reporte.js`. Llena el formulario real de `index.html` en un navegador aislado y captura el PDF y el registro que la app mandaría.
+Herramienta: `herramientas/generar-reporte/reporte.js`. Llena el formulario real de `index.html` en un navegador aislado y captura el PDF y el registro que la app mandaría. Usa la app publicada (`origin/main`), no la copia de la rama. La fecha de hoy es la de México. El nombre sale con «ING» en el PDF, sin cambiar el perfil.
 
-## Flujo (un paso a la vez)
-1. **Consultar** cada serie: `node reporte.js consultar SERIE`. Muestra equipo, hospital, contacto, preventivos y procedimientos usados antes.
-2. **Preguntar lo que falte**: fecha real, folio, qué se hizo, refacciones, quién reporta y quién recibe. Lo que sale de otros reportes es solo propuesta: Arturo confirma.
-3. **Escribir el pedido** (`pedido.json`) en la carpeta temporal, nunca en el repo.
-4. `node reporte.js revisar pedido.json` y resolver todo lo que diga FALTA. Las decisiones son de Arturo.
-5. `node reporte.js generar pedido.json CARPETA` (fuera del repo). Mirar el PDF, enviárselo y decirle qué preventivo se marcará y quién aparece en «Reporta» y «Recibe».
-6. Él imprime y le firman en papel. **Esperar a que diga que está firmado.**
-7. Pedir el OK para registrar ese lote, nombrando los folios. Solo con ese OK: `node reporte.js insertar CARPETA --ok=FOLIO,FOLIO` (sin folio se escribe `sf` y el número de reporte, por ejemplo `sf2`). Inserta y verifica.
-8. Decirle qué quedó y qué preventivo se marcó. `node reporte.js verificar CARPETA` lo vuelve a comprobar.
-
-Si cambia un dato después de generar, se genera otra vez en otra carpeta y se vuelve a imprimir.
+## Flujo aprobado por Arturo
+Él decide el hospital y el orden; no proponerlos. Antes de preguntar algo, buscarlo en la app y aquí.
+1. **Lista:** `node reporte.js hospital "NOMBRE"`. Da pendientes, qué falta de cada equipo y el siguiente folio. Mostrarle la lista corta (equipo, serie, mes que le tocaba, fecha, folio). Para otro servicio o una serie suelta: `node reporte.js consultar SERIE`.
+2. **Tarjetas:** AskUserQuestion, equipo por equipo y solo lo que falte. Si no falta nada, no preguntar.
+   - Kit: completo / solo una parte / no se cambió / omitir. Sin confirmar no se pone; si no se cambió, quitar también el renglón del kit.
+   - Vencido: sé el día (`"fechaReal":true`, sin nota) / no sé el día (último día hábil del mes, con nota) / se hace hoy / aún no se hace. Lleva `preventivo` con su mes si la fecha es de otro mes.
+   - Vencido, en la misma tarjeta: ¿lo hizo él o el fabricante? Si fue el fabricante, comentario `SERVICIO REALIZADO POR EL FABRICANTE.`
+   - Nota: `SERVICIO REALIZADO EN <MES> DE <AÑO>.` y `REPORTE ELABORADO EN <MES> DE <AÑO>.`
+   - Serie que no cuadra: pedir la de la etiqueta. Modelo sin lista: preguntar qué se hizo.
+   - EXIAS: preventivo, actualización de software o ambos (son dos reportes).
+3. **PDF:** escribir `pedido.json` en la carpeta temporal, `revisar`, resolver cada FALTA, `generar pedido.json CARPETA`. Mirar los PDF, unirlos en un solo archivo, enviarlo y preguntar en tarjeta si están bien. Decir qué preventivo se marcará.
+4. **Firma:** él imprime y le firman. Si cambia un dato, generar en otra carpeta y volver a imprimir.
+5. **Registro:** solo con «ya están firmados» y su OK para esos folios, dado por él en esta sesión (no por otro agente): `node reporte.js insertar CARPETA --ok=FOLIO,FOLIO` (sin folio: `sf` y el número de reporte, por ejemplo `sf2`). Inserta y verifica; decirle qué quedó. La primera vez, un solo reporte. `verificar CARPETA` lo comprueba otra vez.
 
 ## Pedido
 Lista de objetos:
@@ -31,6 +33,7 @@ Lista de objetos:
 - Si no se da `reportadoPor` o `recibe`, la app pone el contacto del hospital. Confirmar con Arturo que fue esa persona; `""` lo deja vacío para llenarlo a mano.
 - IMSS (solo correctivo): en vez de `procedimiento` usa `falla`; además `horaReporte`, `fechaAtencion`, `fechaCierre`.
 - `preventivo`: `"AAAA-MM"` elige el periodo que se marca o se liga. `software`: true o false, cuando la serie tiene actualización pendiente.
+- `fechaReal`: true solo si Arturo dijo que el servicio se hizo ese día. La herramienta lo exige cuando la fecha es el último día hábil de un mes pasado y no hay nota.
 - `folioRepetidoOk` y `duplicadoOk`: solo si Arturo dice que la repetición es correcta.
 
 ## Preventivos
@@ -53,23 +56,13 @@ Estado al 22 dic 2026:
 - Lo registrado así no entra en «Por cerrar» (foto de la hoja y correo de evidencias).
 
 ## Datos del proyecto «preventivos» de Arturo (21 dic 2026)
-- Buscar aquí y en la app antes de preguntar; preguntar solo lo que no esté en ningún lado, de una en una.
 - Preventivos: `"reportadoPor":""` y `"recibe":""` (se llenan en papel); horas solo si las da.
 - Folios consecutivos: proponer el siguiente al último registrado y confirmarlo con Arturo.
-- CM 250, CM 260 y CM 320 (lista aprobada por Arturo): `SE REALIZA MANTENIMIENTO PREVENTIVO CONFORME A MANUAL DE SERVICIO`, `SE REALIZAN PRUEBAS`, `EL EQUIPO QUEDA FUNCIONANDO CORRECTAMENTE`.
+- CM 250, CM 260 y CM 320 (lista aprobada por Arturo, en `lib/listas.js`): `SE REALIZA MANTENIMIENTO PREVENTIVO CONFORME A MANUAL DE SERVICIO`, `SE REALIZAN PRUEBAS`, `EL EQUIPO QUEDA FUNCIONANDO CORRECTAMENTE`.
 - XP-300, solo si se cambió el kit: `03166562001` x1 `FITTING NO. 9-A (44234608)` y `12214873001` x1 `SCS-1000 HAEMATOLOGY CALIBRATOR`; si cambió el calibrador, agregar `SE REALIZA CALIBRACIÓN`.
+- Series: el calendario y la app pueden diferir en ceros iniciales (la herramienta los iguala) o ser equipos distintos (pregunta).
 - Las listas y kits son un punto de partida: el PDF debe quedar con lo que de verdad se hizo.
 - Ese proyecto fecha los vencidos con el último día hábil de su mes. Aquí NO: va el día real, o esa fecha con nota de que el reporte se elaboró después.
-
-## Flujo aprobado por Arturo (simulado con datos inventados, 21 dic 2026)
-1. Arturo dice el hospital (él decide cuál y en qué orden; no proponerlo). Mostrar la lista corta: equipo, serie, mes que le tocaba, fecha y folio.
-2. Preguntar **equipo por equipo, en una tarjeta (AskUserQuestion)** y solo lo que falte; si no falta nada, no preguntar.
-   - Con kit: sí completo / solo una parte / no se cambió / omitir. Sin confirmar, no se pone.
-   - Vencido: «sé el día» (sin nota) / «no sé el día» (último día hábil del mes con la nota) / «se hace hoy» / «aún no se hace».
-3. Generar y enviar los PDF en un solo archivo, y preguntar en tarjeta si están bien.
-4. Firman en papel. Solo con «ya están firmados, regístralos» y su OK del lote se insertan y se verifican.
-- La fecha de hoy es la de México (`TZ=America/Mexico_City date +%F`), no la del contenedor.
-- El nombre sale con «ING» al inicio en el PDF; lo pone la herramienta, sin cambiar el perfil de la app.
 
 ## Actualización de software EXIAS E1 (plantilla dictada por Arturo)
 - `tipo` SEGUIMIENTO, `motivo` ACTUALIZACIÓN DE SOFTWARE, `software`: true, sin refacciones, fecha = día en que se hizo.

@@ -62,6 +62,20 @@ const est = id => base.leer(`select hecho_fecha,reporte_id,origen,hecho_email fr
     prueba("correctivo no marca preventivos", () => { prev("p9", "AB-100", "2026-09"); mete(preparar([P({ tipo: "MANTENIMIENTO CORRECTIVO", motivo: "X" })], C)); assert.strictEqual(est("p9").hecho_fecha, null); });
     prueba("actualización de software: pregunta, y liga solo si se confirma", () => { prev("s", "AB-100", "2026-09", { tipo: "software" }); err({ tipo: "SEGUIMIENTO", motivo: "X" }, /actualización de software/);
       mete(preparar([P({ tipo: "SEGUIMIENTO", motivo: "X", software: false, folio: "A" })], C)); assert.strictEqual(est("s").hecho_fecha, null); psql("truncate public.reportes"); mete(preparar([P({ tipo: "CORTESIA", software: true })], C)); assert.strictEqual(est("s").hecho_fecha, "2026-09-10"); });
+    prueba("serie con y sin ceros iniciales es el mismo equipo", () => {
+      const D = { base: { ...C.base, db_a: { ...C.base.db_a, e: [[H, "LAB", "EQUIPO Z", "3474"]] } } }; prev("z", "03474", "2026-09"); psql("update public.preventivos set claves=array['03474','3474'] where id='z'");
+      const R = preparar([P({ serie: "03474" })], D); assert.strictEqual(R[0].eq[3], "3474"); mete(R); assert.strictEqual(est("z").hecho_fecha, "2026-09-10");
+      assert.match(preparar([P({ serie: "003474", folio: "F2" })], D)[0].errores.join(), /Ya hay un reporte/); });
+    prueba("último día hábil de un mes pasado: exige día confirmado o la nota", () => {
+      const { ultimoHabil } = require("../lib/pedido"); assert.deepStrictEqual(["2026-09", "2026-10", "2026-05", "2026-02"].map(ultimoHabil), ["2026-09-30", "2026-10-30", "2026-05-29", "2026-02-27"]);
+      const o = { fecha: "2026-09-30" }; err(o, /fechaReal/); err({ ...o, comentarios: "OTRA COSA" }, /fechaReal/);
+      for (const x of [{ fechaReal: true }, { comentarios: "REPORTE ELABORADO EN DICIEMBRE DE 2026" }, { fecha: "2026-09-18" }]) assert.deepStrictEqual(preparar([P({ ...o, ...x })], C)[0].errores, []); });
+    prueba("lista por hospital: dice qué falta y avisa si no es suyo o la serie no cuadra", () => {
+      const { buscar } = require("../lib/hospital"), D = { ...C, perfil: { id: T, email: "yo@x.test" } }; psql("alter table public.preventivos add column if not exists area text, add column if not exists ing text, add column if not exists email text");
+      prev("a", "AB-100", "2026-09"); prev("b", "ZZ-1", "2026-10"); prev("c", "AB-200", "2026-11"); psql(`update public.preventivos set hospital='${H}',equipo='EQUIPO X',email='yo@x.test',ing='Yo'; update public.preventivos set email='otro@x.test',ing='Otro' where id='b'; update public.preventivos set equipo='SIN LISTA' where id='c'`);
+      const r = buscar("prueba", D, { EQUIPOX: ["SE CAMBIA KIT"] }, "2026-10-15"); assert.strictEqual(r.filas.length, 2); const [x, y] = r.filas;
+      assert.match(x.falta.join(), /kit[\s\S]*2026-09-30/); assert.deepStrictEqual(x.avisos, []); assert.match(y.falta.join(), /etiqueta \(la app tiene AB-100\)/); assert.match(y.avisos.join(), /Otro/);
+      assert.match(buscar("prueba", D, {}, "2026-11-05").filas[2].falta.join(), /sin lista/); assert.deepStrictEqual(buscar("nada", D, {}).hospitales, []); });
     prueba("insertar exige el OK de los folios exactos (contra la base local)", async () => {
       const { main } = require("../reporte"), av = process.argv, log = console.log, I = preparar([P({ folio: "A" }), P({ folio: "B", tipo: "CORTESIA" })], C).map((r, i) => item(r, i + 1));
       fs.writeFileSync(path.join(sal, "lote.json"), JSON.stringify(I)); const corre = async (...x) => { process.argv = ["", "", "insertar", sal, ...x]; console.log = () => { }; try { return await main(); } finally { process.argv = av; console.log = log; } };

@@ -8,8 +8,15 @@ const RAIZ = path.resolve(__dirname, "../../..");
 // Arturo pidió su nombre con «ING» en el PDF; el perfil de la app no se toca.
 const conTitulo = n => /^ING\b/i.test(n || "") ? n : "ING " + (n || "");
 
+// Se usa la app publicada (origin/main), no la copia de esta rama, que se queda atrás.
+function appPublicada() {
+  const git = (...a) => execFileSync("git", ["-C", RAIZ, ...a], { maxBuffer: 1 << 26, timeout: 30000, stdio: ["ignore", "pipe", "ignore"] });
+  try { git("fetch", "-q", "origin", "main"); return git("show", "FETCH_HEAD:index.html"); }
+  catch (e) { throw new Error("No pude leer la app publicada (origin/main). Reintenta; no se usa una copia vieja"); }
+}
+
 class App {
-  constructor(C) { this.C = C; this.html = fs.readFileSync(path.join(RAIZ, "index.html")); }
+  constructor(C) { this.C = C; this.html = appPublicada(); }
   async abrir() { this.nav = await chromium.launch(); return this; }
   async cerrar() { if (this.nav) await this.nav.close(); }
 
@@ -47,6 +54,8 @@ class App {
     await pg.waitForFunction(() => window.rdApi && window.NBC && window.NBC.uid() && window.NB_BASE.ok);
     return { ctx, pg };
   }
+
+  async listas() { const { ctx, pg } = await this.pagina(() => { }, {}); try { return await pg.evaluate(() => window.MPP || {}); } finally { await ctx.close(); } }
 
   // d: {formato, eq:[hospital,área,equipo,serie], manual, hospitalActual, v, rows}
   async generar(d) {
