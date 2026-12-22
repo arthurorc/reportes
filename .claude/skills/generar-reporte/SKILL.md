@@ -1,0 +1,53 @@
+---
+name: generar-reporte
+description: Genera reportes de servicio (Biodist, Dicipa, IMSS) en PDF igual al de la app para firmar en papel y, con el OK de Arturo, los registra en la app. Usar cuando pida un reporte, un preventivo, un correctivo, folios, o registrar servicios anteriores.
+---
+
+# Generar reportes por chat
+
+Herramienta: `herramientas/generar-reporte/reporte.js`. Llena el formulario real de `index.html` en un navegador aislado y captura el PDF y el registro que la app mandaría.
+
+## Flujo (un paso a la vez)
+1. **Consultar** cada serie: `node reporte.js consultar SERIE`. Muestra equipo, hospital, contacto, preventivos y procedimientos usados antes.
+2. **Preguntar lo que falte**: fecha real, folio, qué se hizo, refacciones, quién reporta y quién recibe. Lo que sale de otros reportes es solo propuesta: Arturo confirma.
+3. **Escribir el pedido** (`pedido.json`) en la carpeta temporal, nunca en el repo.
+4. `node reporte.js revisar pedido.json` y resolver todo lo que diga FALTA. Las decisiones son de Arturo.
+5. `node reporte.js generar pedido.json CARPETA` (fuera del repo). Mirar el PDF, enviárselo y decirle qué preventivo se marcará y quién aparece en «Reporta» y «Recibe».
+6. Él imprime y le firman en papel. **Esperar a que diga que está firmado.**
+7. Pedir el OK para registrar ese lote, nombrando los folios. Solo con ese OK: `node reporte.js insertar CARPETA --ok=FOLIO,FOLIO` (sin folio se escribe `sf` y el número de reporte, por ejemplo `sf2`). Inserta y verifica.
+8. Decirle qué quedó y qué preventivo se marcó. `node reporte.js verificar CARPETA` lo vuelve a comprobar.
+
+Si cambia un dato después de generar, se genera otra vez en otra carpeta y se vuelve a imprimir.
+
+## Pedido
+Lista de objetos:
+```json
+[{"formato":"Biodist","serie":"SERIE","fecha":"AAAA-MM-DD","folio":"000000","tipo":"MANTENIMIENTO PREVENTIVO",
+  "procedimiento":["FRASE 1","FRASE 2"],"refacciones":[["CODIGO",1,"DESCRIPCION"]]}]
+```
+- `formato`: Biodist, Dicipa o IMSS. `tipo`: MANTENIMIENTO PREVENTIVO, MANTENIMIENTO CORRECTIVO, INSTALACION, DESINSTALACION, CORTESIA, CAPACITACION, SEGUIMIENTO.
+- Explícitos aunque vayan vacíos: `folio` (`""` = sin folio) y `refacciones` (`[]` = ninguna).
+- Opcionales: `reportadoPor`, `recibe`, `motivo` (obligatorio en correctivo y seguimiento), `comentarios`, `horas` `["traslado","inicio","final","regreso"]`, `hospital` (si la serie está en varios), `hospitalActual` (equipo movido), `equipo` y `area` (con `hospital`, si la serie no está en la base), `campos` (`{"d_ct":"..."}`: otros campos del formulario).
+- Si no se da `reportadoPor` o `recibe`, la app pone el contacto del hospital. Confirmar con Arturo que fue esa persona; `""` lo deja vacío para llenarlo a mano.
+- IMSS (solo correctivo): en vez de `procedimiento` usa `falla`; además `horaReporte`, `fechaAtencion`, `fechaCierre`.
+- `preventivo`: `"AAAA-MM"` elige el periodo que se marca o se liga. `software`: true o false, cuando la serie tiene actualización pendiente.
+- `folioRepetidoOk` y `duplicadoOk`: solo si Arturo dice que la repetición es correcta.
+
+## Preventivos
+La base marca sola el pendiente más antiguo de la serie, que puede no ser el del servicio. La herramienta se detiene si el mes no coincide o si ya está marcado a mano, y pide `preventivo`. Con ese dato liga el periodo correcto y no toca otro. El lote entra completo o no entra.
+
+## Reglas
+- Solo servicios que sí se hicieron, con su fecha real (México). No inventar procedimientos, refacciones, folios, horas ni firmas.
+- Nada se inserta, cambia ni borra sin el OK de Arturo para ese lote. Un OK no vale para el siguiente.
+- El repo es público: no subir PDF, pedidos, lotes, nombres, teléfonos, series ni uuid.
+- No probar `insertar` contra la base real; para eso están las pruebas locales.
+
+## Pruebas
+- `node pruebas/simuladas.js`: validaciones, inserción y preventivos en un Postgres local con datos inventados.
+- `node pruebas/regresion.js`: regenera los reportes reales y compara el registro con el guardado (solo lee). Correrla cuando cambie `index.html`.
+
+Estado al 22 dic 2026:
+- Comparado contra reportes reales: Biodist preventivo, correctivo, cortesía, seguimiento y desinstalación; IMSS correctivo; Dicipa preventivo (solo había 2).
+- Solo generación, sin reporte real con qué comparar: Biodist instalación y capacitación; Dicipa en los demás tipos.
+- Pendiente: la primera inserción real con esta herramienta.
+- Lo registrado así no entra en «Por cerrar» (foto de la hoja y correo de evidencias).

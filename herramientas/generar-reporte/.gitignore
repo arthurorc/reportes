@@ -1,0 +1,4 @@
+# El repo es público: nada de lo generado se sube
+*.pdf
+*.sql
+*.json
