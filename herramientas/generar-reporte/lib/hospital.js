@@ -1,6 +1,8 @@
 "use strict";
 // Lista de pendientes de un hospital: lo que se sabe y lo que hay que preguntar. Solo lee.
-const { leer, lit, norm, mismaSerie } = require("./base"), { hoyMx, sinAcento, ultimoHabil } = require("./pedido"), { PROPIAS, SOFTWARE } = require("./listas");
+const { leer, lit, norm, mismaSerie } = require("./base"), { hoyMx, sinAcento, ultimoHabil } = require("./pedido"), { PROPIAS, SOFTWARE, ALIAS } = require("./listas");
+
+const clave = m => ALIAS[norm(m)] || norm(m);
 
 function buscar(texto, C, mpp, hoy = hoyMx()) {
   const T = leer(`select tipo,hospital,area,equipo,serie,mes,ing,email from public.preventivos where hecho_fecha is null and mes<=${lit(hoy.slice(0, 7))} order by hospital,mes,equipo`);
@@ -8,13 +10,13 @@ function buscar(texto, C, mpp, hoy = hoyMx()) {
   if (H.length !== 1) return { hospitales: H, filas: [] };
   const E = C.base.db_a.e, filas = T.filter(x => x.hospital === H[0]).map(x => {
     const soft = x.tipo === "software", modelo = x.equipo.split(" · ")[0], falta = [], avisos = [];
-    const pr = soft ? SOFTWARE : mpp[norm(modelo)] || PROPIAS[norm(modelo)] || null;
+    const pr = soft ? SOFTWARE : mpp[clave(modelo)] || PROPIAS[clave(modelo)] || null;
     if (!pr) falta.push("qué se hizo (modelo sin lista)");
     else if (pr.some(l => /KIT/.test(l))) falta.push("¿se cambió el kit?");
     if (x.mes < hoy.slice(0, 7)) falta.push(`qué día se hizo (si no lo sabe: ${ultimoHabil(x.mes)} con nota)`);
     if (!x.serie) falta.push("la serie (el control no la trae)");
     else if (!E.some(e => mismaSerie(e[3], x.serie))) {
-      const otra = E.filter(e => sinAcento(e[0]) === sinAcento(x.hospital) && norm(e[2]) === norm(modelo)).map(e => e[3]);
+      const otra = E.filter(e => sinAcento(e[0]) === sinAcento(x.hospital) && clave(e[2]) === clave(modelo)).map(e => e[3]);
       falta.push("la serie de la etiqueta" + (otra.length ? ` (la app tiene ${otra.join(", ")})` : " (no está en la app)")); }
     if ((x.email || "").toLowerCase() !== (C.perfil.email || "").toLowerCase()) avisos.push("asignado a " + (x.ing || "").replace(/^sw:/, ""));
     return { ...x, modelo, soft, procedimiento: pr, falta, avisos }; });

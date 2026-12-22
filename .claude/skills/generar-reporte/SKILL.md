@@ -58,8 +58,10 @@ Estado al 22 dic 2026:
 ## Datos del proyecto «preventivos» de Arturo (21 dic 2026)
 - Preventivos: `"reportadoPor":""` y `"recibe":""` (se llenan en papel); horas solo si las da.
 - Folios consecutivos: proponer el siguiente al último registrado y confirmarlo con Arturo.
-- CM 250, CM 260 y CM 320 (lista aprobada por Arturo, en `lib/listas.js`): `SE REALIZA MANTENIMIENTO PREVENTIVO CONFORME A MANUAL DE SERVICIO`, `SE REALIZAN PRUEBAS`, `EL EQUIPO QUEDA FUNCIONANDO CORRECTAMENTE`.
+- Lista del CM 320, aprobada por Arturo para CM 250/260, VITEK, BacT/ALERT, VIDAS KUBE, STA R MAX, ACL TOP y COBAS E411 (en `lib/listas.js`; no volver a preguntarla): `SE REALIZA MANTENIMIENTO PREVENTIVO CONFORME A MANUAL DE SERVICIO`, `SE REALIZAN PRUEBAS`, `EL EQUIPO QUEDA FUNCIONANDO CORRECTAMENTE`.
 - XP-300, solo si se cambió el kit: `03166562001` x1 `FITTING NO. 9-A (44234608)` y `12214873001` x1 `SCS-1000 HAEMATOLOGY CALIBRATOR`; si cambió el calibrador, agregar `SE REALIZA CALIBRACIÓN`.
+- COBAS C303 usa la lista de COBAS PURE C303 de la app: rutina anual con kit, semestral sin el renglón del kit. Preguntar cuál.
+- Series que no cuadran: decírselo al llegar a ese hospital, y él confirma con la placa. Corregirlas en la app o el calendario solo después de eso y con su OK.
 - Series: el calendario y la app pueden diferir en ceros iniciales (la herramienta los iguala) o ser equipos distintos (pregunta).
 - Las listas y kits son un punto de partida: el PDF debe quedar con lo que de verdad se hizo.
 - Ese proyecto fecha los vencidos con el último día hábil de su mes. Aquí NO: va el día real, o esa fecha con nota de que el reporte se elaboró después.
