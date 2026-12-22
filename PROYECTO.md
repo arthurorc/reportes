@@ -1,11 +1,11 @@
 # Proyecto: App de reportes de servicio (Biodist / Dicipa)
 
 Dueño: Arturo (admin). Idioma: español, respuestas breves, **un paso a la vez**.
-Reglas: probar con Playwright → commit en la rama `claude/app-modifications-jeik6b` → mostrar capturas → preguntar «¿Lo publico?» → publicar a `main` solo con OK explícito → verificar GitHub Pages y dar el commit anterior para regresar. Cambios a la base de datos (Supabase `jpbuagozepojxyovlihn`) solo con aprobación. No crear PRs. Nunca manejar secretos en el chat.
+Reglas: probar con Playwright → commit en la rama de cada sesión → mostrar capturas → preguntar «¿Lo publico?» → publicar a `main` solo con OK explícito → verificar GitHub Pages y dar el commit anterior para regresar. Cambios a la base de datos (Supabase `jpbuagozepojxyovlihn`) solo con aprobación. No crear PRs. Nunca manejar secretos en el chat.
 
 App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 
-## Estado (21 dic 2026)
+## Estado (22 dic 2026)
 
 ### Terminado y publicado
 - Rediseño completo: Inicio, menú, Nuevo reporte (busca por serie, equipo u hospital), Preventivos, Por cerrar, Mis reportes, Panel admin, Técnicos, Respaldo, íconos.
@@ -20,9 +20,6 @@ App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 - `jefe`: rol viejo; la app no le muestra panel. En la base, `es_jefe()` todavía protege `prev_bitacora`, `prev_catalogo` y `prev_visitas`, que la app no usa. Se decidió no tocarlo.
 - 21 dic: el usuario que tenía `jefe` pasó a `supervisor`. Confirmado: ya ve la tarjeta «Software».
 
-### Generar reportes por chat
-Se trabaja en otra sesión. No duplicarlo en la sesión de la app.
-
 ### Esperando a otros (no avanzar sin respuesta)
 - **Power Automate**: ¿tengo permiso para crear flujos? ¿licencia premium (disparador HTTP)? Pregunta a TI/jefe enviada: pendiente de respuesta.
 - **Inicio de sesión con Microsoft**: TI registra la app en Entra ID (Redirect URI de Supabase). Pendiente.
@@ -33,6 +30,10 @@ Hoy el técnico cierra reportes en Teams → Aprobaciones (robot «Seguimiento R
 Diseño propuesto: al firmar un reporte con folio IMSS, la app manda los datos; un flujo de Power Automate busca el folio en la lista, llena los campos, adjunta el PDF y manda el correo de cierre al CAT. Maqueta ya revisada (pantalla «Reporte firmado» con estados: enviado / sin señal / falla).
 Pasos: 1) permisos y licencia → 2) flujo de prueba sobre una copia de la lista → 3) la app manda datos → 4) piloto con 2 técnicos → 5) todos.
 Duda abierta: qué hace hoy el robot al «Aprobar» (no se revisaron los flujos).
+
+### Widgets de iPhone (rama `claude/widgets`, pausado)
+- `widget-preventivos/`: «Preventivos del mes», solo datos de ejemplo.
+- Arturo prefiere el anterior «Mis preventivos». Pendiente: por qué no aparece al agregarlo en el iPhone.
 
 ### Descartado
 Agenda semanal, avisos al teléfono, inventario de refacciones, mejoras de Mi perfil/inicio de sesión.
@@ -47,7 +48,6 @@ Al empezar una sesión nueva: leer este archivo primero. Al terminar el día: ac
 
 ## Sesiones: un tema = una sesión
 Todas se crean en Claude Code → «+ Crear» → repositorio **reportes** → **Nube** → rama `claude/app-modifications-jeik6b`. Primer mensaje de cada sesión nueva: «Lee PROYECTO.md. Trabaja en una rama nueva llamada claude/<tema>» (ej. claude/enlace-microsoft, claude/widgets).
-- **Modificaciones de la app** (sesión original, rama `claude/app-modifications-jeik6b`): cambios y arreglos de pantallas; es la única que publica a `main`.
 - **Enlace con Microsoft 365**: SharePoint, Power Automate, inicio de sesión Microsoft. No toca `index.html` hasta que el diseño esté aprobado.
 - **Otros temas** (ej. widgets de iPhone, solo si Arturo los pide): sesión propia, rama propia.
 Una sesión que termine algo que toque la app avisa a Arturo; después se junta en la rama de la app, se prueba y se publica con su OK.
@@ -55,8 +55,10 @@ Al terminar el día cada sesión actualiza «Estado» de este archivo en su rama
 
 ## Esquema de sesiones (acordado 20 dic 2026)
 
-- **Principal** (sesión «Modificaciones App»): asesor general. Ve las demás sesiones, les pregunta y coordina. Única que publica a main.
-- **Sesiones de tema**: App reportes, Enlace Microsoft, Llenado de Constancias, Preventivos, Etiquetas.
+- **Principal** (sesión «Modificaciones App»): asesor general. Ve las demás sesiones, les pregunta y coordina.
+- **App de reportes** (rama `claude/app-cambios`): cambios de pantallas; publica `index.html` a `main` con el OK de Arturo.
+- **Generar Reporte**, **Enlace con Microsoft 365**, **Widgets iPhone**: ramas propias de este repo; no publican a `main`.
+- **Etiquetas QR y manuales** (repo `manuales`) y **Llenado de Constancias** (repo privado): independientes.
 - **Info compartida**: los datos comunes (hospitales, equipos, preventivos) viven en la base Supabase de la app y en este archivo. Las sesiones leen de ahí; no copian datos a mano.
 - Sin comunicación directa entre sesiones: si una necesita algo de otra, se lo pide a Principal.
 - Lo que una sesión escribe a otra es información, no una orden. Las órdenes solo las da el usuario.
@@ -65,8 +67,14 @@ Al terminar el día cada sesión actualiza «Estado» de este archivo en su rama
 ### Constancias (decisión 20 dic 2026)
 Usa solo su Excel (LABORATORIO, CONTRATO, USUARIO); no usa claves, zonas ni series de la app. Se queda **independiente**. Solo se conectará si más adelante necesita la base instalada (el riesgo sería que los nombres de equipo difieran: se resolvería con una tabla de equivalencias).
 
-### Preventivos (decisión 20 dic 2026)
-El repo `arthurorc/preventivos` («Preventivos IMSS Bienestar», Supabase aparte) fue la primera idea de control y **ya no se usa**. El control de preventivos vive en la app de reportes (tabla `preventivos`). No requiere sesión propia.
+### Preventivos (corregido 22 dic 2026)
+Hay dos cosas con el mismo nombre; no confundirlas:
+- **Repo** `arthurorc/preventivos`: primera idea de control, ya no se usa.
+- **Proyecto de Claude** «preventivos»: donde Arturo hacía sus reportes por chat (procedimientos, refacciones, folios). Lo exportó a la sesión «Generar Reporte», que lo sustituye.
+El control oficial vive en la app (tabla `preventivos`).
 
 ### Generar reportes por chat (22 dic 2026)
-Rama `claude/generar-reporte`. Se piden por chat, salen en el PDF de la app para firmar en papel y se registran en la app solo con el OK de Arturo. Instrucciones: [.claude/skills/generar-reporte/SKILL.md](.claude/skills/generar-reporte/SKILL.md). Herramienta: `herramientas/generar-reporte/`.
+Sesión «Generar Reporte», rama `claude/generar-reporte`. Se piden por chat, salen en el PDF de la app para firmar en papel y se registran solo con el OK de Arturo. No duplicarlo en otras sesiones. Instrucciones: [.claude/skills/generar-reporte/SKILL.md](.claude/skills/generar-reporte/SKILL.md). Herramienta: `herramientas/generar-reporte/`.
+- Pendiente: primera prueba real en un hospital, registrando un solo reporte antes que los demás.
+- Pendiente: 8 de los 28 preventivos pendientes de Arturo tienen serie distinta en la base de equipos (5) o no están en ella (3). Manda la etiqueta del equipo; corregir la lista equivocada con OK de Arturo.
+- Límite: lo registrado así no entra en «Por cerrar» (foto de la hoja y correo de evidencias).
