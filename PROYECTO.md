@@ -20,7 +20,8 @@ App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 - Captura manual (A y D): también pide dirección, ciudad y C.P. (y en D ubicación y teléfono); se llenan solos si el hospital está en la base. La barra avisa cuáles van vacíos, sin bloquear. Al reabrir un borrador ya no se borran.
 - Base de equipos en los teléfonos: al abrir o volver a la app (`checkBase`) se compara `base_datos.actualizado` y se baja solo si cambió; en Inicio se usa sola, llenando un reporte solo avisa. Al cambiar `base_datos` hay que actualizar también `actualizado`, o los teléfonos no se enteran.
 - «Corregir datos» (bajo la placa, en A, B, D y E): equipo, hospital, área/sección se cambian aunque vengan de la base; vale solo para ese reporte (PDF, registro y borrador, campo `fx`), la base no cambia. La serie no se corrige ahí. Campos nuevos: `a_ub`, `a_te`, `d_es`.
-- Último commit publicado: `028866f` (anterior, para regresar: `c37391f`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
+- Revisión del llenado (22 dic): cambiar hospital o corregir la serie conserva lo escrito por el técnico (`AUV/KEP`, compara contra lo que la app llenó sola). En instalación/desinstalación: otra serie quita el equipo anterior, pregunta por fotos y por reportes en curso, y pasa al reporte los equipos a mano. Campos nuevos: `a_su`, `b_en`, `e_xm`.
+- Último commit publicado: `f4eda4e` (anterior, para regresar: `028866f`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
 
 ### Roles (columna `rol` de `perfiles`)
 - `admin`: todo. `supervisor`: Panel del supervisor (tablero, ficha del equipo, reportes, preventivos, software y por cerrar de todo el equipo), sin Técnicos, autorizar equipos ni Deshacer. Vacío: técnico.
