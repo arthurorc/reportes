@@ -1490,8 +1490,10 @@ function setEq(f,s,eq,h,ar,hpTxt){var p=FS[f].p,q=G(p+"q");q.value=s||"";ev(q,"i
 function setRows(f,rows){var c=FS[f];if(!c.rows)return;var box=G(c.p+c.rows),add=G(c.p+c.add),del=G(c.p+c.del),n=0;
   while(box.children.length>rows.length&&n++<12)del.click();n=0;while(box.children.length<rows.length&&n++<12)add.click();
   rows.forEach(function(r,i){var ins=box.children[i]?box.children[i].querySelectorAll("input"):[];r.forEach(function(v,j){if(ins[j]&&ins[j].value!==v){ins[j].value=v;ev(ins[j],"input")}})})}
-function setRest(f,d,skipMain){var c=FS[f],p=c.p,V=d.v||{},F=G(f);
-  Object.keys(V).forEach(function(id){if(id===p+"q"||id===p+"ti"||id===p+c.main||/_(mq|mh|ma)$/.test(id))return;setv(id,V[id])});
+function setRest(f,d,skipMain){var c=FS[f],p=c.p,V=d.v||{},F=G(f),man=!!String(V[p+"mq"]||"").trim();
+  Object.keys(V).forEach(function(id){if(id===p+"q"||id===p+"ti"||id===p+c.main||/_(mq|mh|ma)$/.test(id))return;
+    if(man&&!String(V[id]||"").trim()&&/_(ar|ub|dr|ci|cp|te|jl|rp|mm)$/.test(id)&&val(id))return; /* 22 dic: captura manual guardada sin confirmar: no borra con vacíos lo que trajo la base */
+    setv(id,V[id])});
   Object.keys(d.c||{}).forEach(function(id){var e=G(id);if(e&&e.checked!==d.c[id]){e.checked=d.c[id];ev(e,"input");ev(e,"change")}});
   Object.keys(d.r||{}).forEach(function(nm){[].forEach.call(F.querySelectorAll("input[type=radio]"),function(r){if(r.name===nm&&r.value===d.r[nm]&&!r.checked){r.checked=true;ev(r,"input");ev(r,"change")}})});
   setRows(f,d.rows||[]);if(!skipMain)setv(p+c.main,V[p+c.main]||"")}
@@ -1630,6 +1632,24 @@ FK.forEach(function(f){var p=FS[f].p,F=G(f),mu=G(p+"mu"),q=G(p+"q"),K=["rp","jl"
   var out=function(e){var t=e.target;return t&&t.closest&&!q.closest(".c").contains(t)?t:null};
   F.addEventListener("click",function(e){var t=out(e);if(t)manUse(f,t)},true);
   F.addEventListener("focusin",function(e){var t=out(e);if(t)setTimeout(function(){manUse(f,t)},350)})});
+/* 22 dic: en la captura manual (A y D) también se piden ubicación, dirección, ciudad, C.P. y teléfono.
+   Los campos son los mismos de «Dirección del hospital»: se muestran dentro de la captura y regresan a su lugar al confirmar.
+   Si el hospital ya está en la base se llenan solos; lo que escribe el técnico manda. */
+var MD=["dr","ci","cp","ub","te"];
+["A","D"].filter(function(f){return FK.indexOf(f)>=0}).forEach(function(f){var p=FS[f].p,F=G(f),mx=G(p+"mx"),dt=G(p+"dt"),mu=G(p+"mu"),mh=G(p+"mh"),ma=G(p+"ma");if(!mx||!dt||!mu||!mh)return;
+  var home=document.createComment("dt"),ar=G(p+"ar"),arB=ar&&ar.parentNode,su=dt.querySelector("summary"),su0=su&&su.textContent,au={},T=null;dt.parentNode.insertBefore(home,dt);
+  var inn=function(){return dt.parentNode===mx};
+  function put(k,v){var e=G(p+k);if(!e)return;v=String(v||"");if(!e.value.trim()||e.value===au[k])setv(p+k,v);au[k]=v}
+  function fill(){var h=val(p+"mh").toUpperCase(),H=(f==="D"?NB_BASE.db_d:NB_BASE.db_a).h||{},n=Object.keys(H).filter(function(x){return x.toUpperCase()===h})[0]||h,q=f==="D"?"dp_":"bio_",o=h?XL(LS.get(q+"h:"+n),H[n]):["","",""];
+    put("dr",o[0]);put("ci",o[1]);put("cp",o[2]);if(f==="D"){put("te",h?(CN(n,1)||LS.get("dp_t:"+n)||""):"");put("ub",val(p+"ma").toUpperCase()==="BANCO DE SANGRE"?"BANCO DE SANGRE":"LABORATORIO")}}
+  function dock(){var on=!hid(mx);if(on===inn())return;
+    if(on){au={};mx.insertBefore(dt,mu);if(!lock)MD.forEach(function(k){setv(p+k,"")});if(arB)arB.style.display="none";if(su)su.textContent=f==="D"?"Ubicación y dirección":"Dirección del hospital";dt.classList.remove("hide");dt.open=true;fill()}
+    else{home.parentNode.insertBefore(dt,home.nextSibling);if(arB)arB.style.display="";if(su)su.textContent=su0}}
+  new MutationObserver(dock).observe(mx,{attributes:true,attributeFilter:["class"]});
+  [mh,ma].forEach(function(e){if(e)["input","change"].forEach(function(t){e.addEventListener(t,function(){if(inn()&&!lock)fill()})})});
+  F.addEventListener("click",function(e){if(e.target!==mu)return;T=null;if(inn()){T={};MD.forEach(function(k){T[k]=val(p+k)})}},true);
+  mu.addEventListener("click",function(){if(!T||!hid(mx)){T=null;return}MD.forEach(function(k){if(T[k])setv(p+k,T[k])});T=null;dt.open=hosFal(f).length>0})});
+function hosFal(f){var p=FS[f].p,dt=G(p+"dt");if(!dt||hid(dt))return[];return [["ar","área"],["ub","ubicación"],["dr","dirección"],["ci","ciudad"],["cp","C.P."]].filter(function(a){return G(p+a[0])&&!val(p+a[0])}).map(function(a){return[a[1],p+a[0]]})}
 function need(f){var p=FS[f].p,g=G(p+"go"),L=[],B=sbarB(f);if(!g||!g.disabled)return L;
   if(manOk(f))L.push(["Toca «Usar estos datos»",p+"mu"]);
   else if(B[0]&&!B[0].classList.contains("ok")){var id=[p+"q",p+"mq",p+"mh"].filter(function(i){var e=G(i);return e&&!hid(e.closest(".hide")||e)&&!e.value.trim()})[0]||p+"q";L.push(["Equipo: "+(id===p+"q"?"número de serie":id===p+"mq"?"equipo":"hospital"),id])}
@@ -1638,7 +1658,7 @@ function need(f){var p=FS[f].p,g=G(p+"go"),L=[],B=sbarB(f);if(!g||!g.disabled)re
 function goTo(f,id){var e=id&&G(id);if(!e)return;var sec=e.closest(".c");if(sec&&sec.classList.contains("rz"))setZ(f,sec,false);var t=e.type==="hidden"&&e.nextElementSibling?e.nextElementSibling:e;t.scrollIntoView({block:"center"});try{(t===e?e:t.querySelector("select")||e).focus({preventScroll:true})}catch(x){}}
 function bar(f){var p=FS[f].p,g=G(p+"go"),b=G("rd_bar"+f);if(!g||!b)return;var L=need(f),fa=b.firstChild,gb=b.lastChild;fa.textContent="";
   if(L.length){fa.className="rdf";fa.append(el("small",null,L.length===1?"Falta 1 dato":"Faltan "+L.length+" datos"),el("b",null,L[0][0]));fa.onclick=function(){goTo(f,L[0][1])}}
-  else{fa.className="rdf ok";fa.append(el("small",null,"COMPLETO"),el("b",null,"Listo para generar"));fa.onclick=null}
+  else{var hf=hosFal(f);fa.className="rdf ok";fa.append(el("small",null,hf.length?"PUEDES GENERAR · VACÍO:":"COMPLETO"),el("b",null,hf.length?hf.map(function(x){return x[0]}).join(", "):"Listo para generar"));fa.onclick=hf.length?function(){var d=G(p+"dt");if(d)d.open=true;goTo(f,hf[0][1])}:null}
   gb.classList.toggle("off",g.disabled);gb.onclick=function(){if(g.disabled){var n=need(f);if(n.length)goTo(f,n[0][1])}else g.click()};
   if(GENF[f]){fa.className="rdf ok";fa.textContent="";fa.append(el("small",null,"GENERANDO"),el("b",null,"Un momento…"));fa.onclick=null}
   if(DONE[f]&&DONE[f].bar){fa.className="rdf ok";fa.textContent="";fa.append(el("small",null,"✓ PDF generado"),el("b",null,"Ver opciones"));fa.onclick=function(){doneOpen(f)}}}
