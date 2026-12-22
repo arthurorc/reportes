@@ -132,7 +132,7 @@ textarea{min-height:110px;resize:vertical}
 <div class="i hide" id="a_inf"></div><div id="a_ow" class="hide"><button id="a_ob" type="button" class="lk">¿El equipo está en otro hospital? Cambiar hospital</button><div id="a_ox" class="hide"><label for="a_oh">Hospital donde está ahora (elige de la lista o escribe uno nuevo)</label><input id="a_oh" list="a_dh" autocomplete="off" autocapitalize="characters"><div class="g" style="margin-top:8px"><button id="a_ok" type="button">Aplicar</button><button id="a_or" type="button">Regresar a su hospital</button></div><p class="hp" style="margin:6px 0 0">Se recuerda en este dispositivo para esta serie hasta que toques "Regresar a su hospital".</p></div></div>
 <details id="a_dt" class="hide"><summary>Dirección, ubicación y teléfono</summary>
 <label for="a_dr">Dirección</label><input id="a_dr">
-<div class="g"><div><label for="a_ci">Ciudad</label><input id="a_ci"></div><div><label for="a_cp">C.P.</label><input id="a_cp" inputmode="numeric"></div></div><div class="g"><div><label for="a_ub">Ubicación</label><input id="a_ub" autocapitalize="characters"></div><div><label for="a_te">Teléfono</label><input id="a_te" inputmode="tel"></div></div></details></div>
+<div class="g"><div><label for="a_ci">Ciudad</label><input id="a_ci"></div><div><label for="a_cp">C.P.</label><input id="a_cp" inputmode="numeric"></div></div><div class="g"><div><label for="a_ub">Ubicación</label><input id="a_ub" autocapitalize="characters"></div><div><label for="a_te">Teléfono</label><input id="a_te" inputmode="tel"></div></div><label for="a_su">Sucursal (vacío: la de tu perfil)</label><input id="a_su" autocapitalize="characters"></details></div>
 <div class="c"><h2>2. Servicio</h2>
 <div class="g"><div><label for="a_fe">Fecha</label><input id="a_fe" type="date"></div><div><label for="a_nr">No. de reporte (opcional)</label><input id="a_nr" inputmode="numeric"></div></div>
 <label for="a_ti">Tipo de servicio</label><select id="a_ti"><option value="">Elegir…</option></select>
@@ -151,7 +151,7 @@ textarea{min-height:110px;resize:vertical}
 <button id="b_mn" type="button" class="hide" style="margin-top:10px">No está en la base: capturar equipo manualmente</button>
 <div id="b_mx" class="hide"><label for="b_mq">Equipo</label><input id="b_mq" autocapitalize="characters"><label for="b_mh">Hospital</label><input id="b_mh" list="b_dh" autocomplete="off"><datalist id="b_dh"></datalist><label for="b_ma">Sección de laboratorio</label><input id="b_ma" list="b_da" autocomplete="off"><datalist id="b_da"></datalist><button id="b_mu" type="button" style="margin-top:12px">Usar estos datos</button></div>
 <div class="i hide" id="b_inf"></div><div id="b_ow" class="hide"><button id="b_ob" type="button" class="lk">¿El equipo está en otro hospital? Cambiar hospital</button><div id="b_ox" class="hide"><label for="b_oh">Hospital donde está ahora (elige de la lista o escribe uno nuevo)</label><input id="b_oh" list="b_dh" autocomplete="off" autocapitalize="characters"><div class="g" style="margin-top:8px"><button id="b_ok" type="button">Aplicar</button><button id="b_or" type="button">Regresar a su hospital</button></div><p class="hp" style="margin:6px 0 0">Se recuerda en este dispositivo para esta serie hasta que toques "Regresar a su hospital".</p></div></div>
-<div id="b_mw" class="hide"><label for="b_mm">Marca (opcional)</label><input id="b_mm" autocapitalize="characters" placeholder="Ej. ROCHE"></div></div>
+<div id="b_mw" class="hide"><label for="b_mm">Marca (opcional)</label><input id="b_mm" autocapitalize="characters" placeholder="Ej. ROCHE"><label for="b_en">Entidad</label><input id="b_en" autocapitalize="characters"></div></div>
 <div class="c"><h2>2. Reporte de la falla</h2>
 <div class="g"><div><label for="b_fe">Fecha del reporte</label><input id="b_fe" type="date"></div><div><label for="b_ho">Hora</label><input id="b_ho" type="time"></div></div>
 <label for="b_rp">Persona que realiza el reporte</label><input id="b_rp" placeholder="QFB. Nombre Apellido">
@@ -267,7 +267,7 @@ $("go").onclick=async()=>{$("go").disabled=true;msg("Generando…");
   if(W(dir,9)>198&&ws.length>1){let b=null;for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(" "),c=ws.slice(i).join(" "),m=Math.max(W(a,9),W(c,9));if(!b||m<b[0])b=[m,[a,c]]}ls=b[1]}
   ls.forEach((t,i)=>cen(71,269,210.9+(ls.length>1?(i-.5)*10.5:0),t));
   cen(312,580,205.5,r[2]);{const t=U($("ci").value.trim());if(t){let s=9;while(W(t,s)>69&&s>7)s-=.25;if(W(t,s)<=69||t.indexOf(" ")<0)cen(90,159,234.6,t,s);else{const ws=t.split(" ");let b=null;for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(" "),c=ws.slice(i).join(" "),m=Math.max(W(a,1),W(c,1));if(!b||m<b[0])b=[m,a,c]}let z=7;while(b[0]*z>69&&z>5)z-=.25;cen(90,159,234.6-z*.55,b[1],z);cen(90,159,234.6+z*.55,b[2],z)}}}cen(80,160,252.2,$("te").value.trim());cen(184,269,234.6,$("cp").value.trim());cen(303,580,234.6,r[3]);
-  cen(201,269,252.2,String(window.NB_SUC||"VERACRUZ").toUpperCase());cen(345,580,252.2,(tipo==="MANTENIMIENTO CORRECTIVO"||tipo==="SEGUIMIENTO")?$("mo").value.trim():tipo);
+  cen(201,269,252.2,String($("su").value.trim()||window.NB_SUC||"VERACRUZ").toUpperCase());cen(345,580,252.2,(tipo==="MANTENIMIENTO CORRECTIVO"||tipo==="SEGUIMIENTO")?$("mo").value.trim():tipo);
   cen(54,159,272.1,r[1]);cen(206,269,272.1,$("ub").value.trim());cen(331,526,380.9,$("un").value.trim(),11);cen(272.6,329.1,441.8,$("ue").value.trim());const sd=FIRMA.get();if($("fc").checked&&sd){const im=await doc.embedPng(sd),bx=[381.5,302.4,487.2,374.8],k=Math.min((bx[2]-bx[0])/im.width,(bx[3]-bx[1])/im.height);pg.drawImage(im,{x:(bx[0]+bx[2])/2-im.width*k/2,y:H-bx[3]+((bx[3]-bx[1])-im.height*k)/2,width:im.width*k,height:im.height*k})}
   let vc=311;const PL=$("pr").value.replace(/(\S+)\.[^\S\n]+/g,(m,w)=>/^(NO|NUM|DR|DRA|ING|QFB|LIC|APROX|REF|CAT|MOD|TEL|EXT|VOL|TEMP)$/i.test(w)?m:w+".\n").split("\n").map(x=>x.trim().replace(/^[-–•]+\s*/,"")).filter(Boolean),PV=[],G=z=>W("- ",z),TL=PL.map(l=>U(/[.!?:;]$/.test(l)?l:l+".")),FS=t=>{let s=9.5;while(W(t,s)+G(s)>232&&s>6)s-=.25;return s},S0=Math.min(9.5,...TL.map(FS).filter(z=>z>=8));TL.forEach(t=>{if(W(t,S0)+G(S0)<=232){PV.push([t,S0,1]);return}let c="",f=1;t.split(" ").forEach(w=>{const x=c?c+" "+w:w;if(W(x,7.5)+G(7.5)<=232||!c)c=x;else{PV.push([c,7.5,f]);f=0;c=w}});if(c)PV.push([c,7.5,f])});if(PV.length>14)throw new Error("El procedimiento ocupa más de 14 renglones del formato. Acorta o junta frases.");vc=395.8-(PV.length-1)*6.5;PV.forEach(([t,s,f])=>{const y=H-(vc+.36*s);if(f)pg.drawText("- ",{x:34,y,size:s,font,color:rgb(0,0,0)});pg.drawText(t,{x:34+G(s),y,size:s,font,color:rgb(0,0,0)});vc+=13});
   [[329.6,401,"h1"],[401.5,459.8,"h2"],[460.3,512.7,"h3"],[513.2,583.2,"h4"]].forEach(([a,b,k])=>cen(a,b,441.8,$(k).value));const RY=[471.2,485.9,500.2,514.5,531.5,548];document.querySelectorAll(".cr").forEach((r,i)=>{const v=r.querySelectorAll("input");cen(272.6,329.1,RY[i],v[0].value.trim());cen(329.6,401,RY[i],v[1].value.trim());cen(401.5,583.2,RY[i],v[2].value.trim())});
@@ -299,7 +299,7 @@ $("us").onchange=()=>{const f=$("us").files[0];if(f)FIRMA.cargar(f,$("uf"));$("u
 const msg=(t,c)=>{$("m").textContent=t||"";$("m").className=c||""};
 const ready=()=>{$("go").disabled=!(cur&&$("fe").value&&$("rp").value.trim()&&$("ds").value.trim()&&$("fa").value&&$("un").value.trim())};
 function pick(r){base=r;{const mv=MV.get(r),r2=[mv||r[0],r[1],r[2],r[3]];r2.m=r.m;r2.o=mv?r[0]:"";r=r2}$("ow").classList.remove("hide");$("ox").classList.toggle("hide",!r.o);$("oh").value=r.o?r[0]:"";cur=r;$("inf").textContent="";[["Hospital",r[0]+(r.o?" (temporal)":"")],...(r.o?[["Asignado",r.o]]:[]),["Sección",r[1]],["Equipo",r[2]],["Serie",r[3]]].forEach(([k,v])=>{const d=document.createElement("div"),b=document.createElement("b");b.textContent=k;d.append(b,document.createTextNode(v));$("inf").append(d)});
- $("inf").classList.remove("hide");$("mw").classList.remove("hide");$("mm").value=MARCA(r[2],r[0],r[3])||st.get("mm:"+r[2],"");$("rp").value=CN(r[0],0)||st.get("r:"+r[0],"");{const c=CN(r[0],0),e=$("jn");if(c||e.dataset.auto===e.value){e.value=c;e.dataset.auto=c}}window.EQPICK&&EQPICK("B",r,base);ready()}
+ $("inf").classList.remove("hide");$("mw").classList.remove("hide");if(!$("en").value.trim())$("en").value="VERACRUZ";$("mm").value=MARCA(r[2],r[0],r[3])||st.get("mm:"+r[2],"");$("rp").value=CN(r[0],0)||st.get("r:"+r[0],"");{const c=CN(r[0],0),e=$("jn");if(c||e.dataset.auto===e.value){e.value=c;e.dataset.auto=c}}window.EQPICK&&EQPICK("B",r,base);ready()}
 $("q").addEventListener("input",()=>{const q=nz($("q").value);cur=null;["inf","hs","mx","mn","mw","ow"].forEach(i=>$(i).classList.add("hide"));$("sg").textContent="";msg();
  if(q.length>=2){const ex=DB.e.filter(r=>nz(r[3])===q).sort((a,b)=>(window.NB_MIA?NB_MIA(a[0])-NB_MIA(b[0]):0));
   if(ex.length===1)pick(ex[0]);
@@ -329,7 +329,7 @@ $("go").onclick=async()=>{$("go").disabled=true;msg("Generando…");
   const doc=await PDFDocument.load(Uint8Array.from(atob(PDFB),c=>c.charCodeAt(0))),pg=doc.getPage(0),font=await doc.embedFont(StandardFonts.Helvetica);
   const U=s=>String(s||"").toUpperCase().replace(/[\u2018\u2019\u201A\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u2013\u2014\u2212]/g,"-").replace(/\u2026/g,"...").replace(/[\u00A0\u2009\u202F]/g," ").replace(/[^\x20-\x7E\u00A0-\u00FF]/g,"?"),W=(t,s)=>font.widthOfTextAtSize(t,s),k=rgb(0,0,0);
   const cen=(x0,y0,x1,y1,t,sz)=>{t=U(t);if(!t)return;let s=sz;while(W(t,s)>x1-x0-4&&s>5)s-=.25;pg.drawText(t,{x:(x0+x1)/2-W(t,s)/2,y:(y0+y1)/2-.36*s,size:s,font,color:k})};
-  cen(112,624,352,634,"VERACRUZ",9);cen(149,599,383,609,r[0],9);
+  cen(112,624,352,634,$("en").value.trim()||"VERACRUZ",9);cen(149,599,383,609,r[0],9);
   cen(264,507,550,518,$("rp").value.trim(),8);cen(264,496,550,506,$("nf").value.trim(),8);cen(264,484,550,495,fmt($("fe").value)+($("ho").value?" "+$("ho").value:""),8);
   cen(264,452,550,462,r[1],8);cen(264,441,550,451,r[2]+($("mm").value.trim()?" / "+$("mm").value.trim():""),8);cen(264,429,550,440,r[3],8);
   const wrap=t=>{const o=[];let c="";t.split(/\s+/).filter(Boolean).forEach(w=>{const x=c?c+" "+w:w;if(W(x,8)<=286)c=x;else{o.push(c);c=w}});if(c)o.push(c);return o};const PA=$("ds").value.split(/\n+/).map(x=>U(x.trim())).filter(Boolean).map(x=>/[.!?:;]$/.test(x)?x:x+".");let L=[];PA.forEach(p=>L.push(...wrap(p)));if(L.length>7)L=wrap(PA.join(" "));
@@ -502,28 +502,38 @@ const top_=(t,c)=>{const b=$("e_top");b.textContent=t||"";b.className="evtop"+(t
 const flash=k=>{const el=document.querySelector('.evi[data-k="'+k+'"]');if(!el)return;el.scrollIntoView({block:"center"});el.classList.add("evfl");setTimeout(()=>el.classList.remove("evfl"),1600)};
 const volver=(k,t,c)=>{show("E");view("e_main");render();if(t)top_(t,c);setTimeout(()=>flash(k),60)};
 /* ---------- equipo ---------- */
-let ROWS=null,eq=S.eq||null;
+let ROWS=null,eq=S.eq||null,eqU=null;
 const load=()=>{if(ROWS)return;const seen=new Set();ROWS=[];(window.DBS||[]).forEach(D=>D.e.forEach(r=>{const k=(D.f==="D"?"D|":"")+r[0]+"|"+cp(r[3])+"|"+r[2];if(!seen.has(k)){seen.add(k);ROWS.push({h:r[0],a:r[1]||"",e:r[2],s:r[3],f:D.f||"",r})}}))};
 const mk=x=>{const mv=x.f!=="D"&&window.MV?MV.get(x.r):"";return{h:mv||x.h,h0:mv?x.h:"",a:x.a,e:x.e,s:x.s,f:x.f}};
 const msg=(id,t,c)=>{const m=$(id);m.textContent=t||"";m.className="evmsg "+(c||"")};
 const quimicoDe=h=>CN(h,0)||SP.get("evjl:"+h,"")||SP.get("r:"+h,"")||DP("r:"+h)||"";
+const marE=x=>x.mk!=null?x.mk:(MARCA(x.e,x.h0||x.h,x.s)||"");
 function showEq(){const b=$("e_inf");b.textContent="";if(!eq){b.classList.add("hide");return}
- [["Hospital",eq.h+(eq.h0?" (temporal)":"")],...(eq.h0?[["Asignado",eq.h0]]:[]),["Área",eq.a],["Equipo",eq.e],["Marca",MARCA(eq.e,eq.h0||eq.h,eq.s)],["Serie",eq.s]].forEach(([k,v])=>{if(!v)return;const d=document.createElement("div"),x=document.createElement("b");x.textContent=k;d.append(x,document.createTextNode(v));b.append(d)});b.classList.remove("hide");fixE()}
+ [["Hospital",eq.h+(eq.h0?" (temporal)":"")],...(eq.h0?[["Asignado",eq.h0]]:[]),["Área",eq.a],["Equipo",eq.e],["Marca",marE(eq)],["Serie",eq.s]].forEach(([k,v])=>{if(!v)return;const d=document.createElement("div"),x=document.createElement("b");x.textContent=k;d.append(x,document.createTextNode(v));b.append(d)});b.classList.remove("hide");fixE()}
 /* 22 dic: corregir a mano equipo, hospital o área aunque vengan de la base (solo este expediente) */
 function fixE(){let w=$("e_xw");if(!w){const b=el("button","xfix","✎ Corregir datos");b.type="button";b.id="e_xb";w=el("div","hide xfw");w.id="e_xw";
-  [["e","Equipo","e_xe",""],["h","Hospital","e_xh","d_dh"],["a","Área","e_xa","a_da"]].forEach(([k,t,id,dl])=>{const l=el("label","",t),i=el("input");l.htmlFor=id;i.id=id;i.autocapitalize="characters";i.autocomplete="off";if(dl)i.setAttribute("list",dl);w.append(l,i);
-   i.addEventListener("change",()=>{const v=i.value.trim().toUpperCase();if(!eq||(!v&&k!=="a")){i.value=eq?eq[k]:"";return}if(v===eq[k])return;
-    const o=eq.o||{h:eq.h,h0:eq.h0,e:eq.e,a:eq.a};eq={...eq,[k]:v,o,fx:{...(eq.fx||{}),[k]:v}};if(k==="h")eq.h0="";S.eq=eq;save();showEq();render()})});
+  [["e","Equipo","e_xe",""],["h","Hospital","e_xh","d_dh"],["a","Área","e_xa","a_da"],["mk","Marca","e_xm",""]].forEach(([k,t,id,dl])=>{const l=el("label","",t),i=el("input");l.htmlFor=id;i.id=id;i.autocapitalize="characters";i.autocomplete="off";if(dl)i.setAttribute("list",dl);w.append(l,i);
+   i.addEventListener("change",()=>{const v=i.value.trim().toUpperCase();if(!eq||(!v&&k!=="a"&&k!=="mk")){i.value=eq?eq[k]:"";return}if(v===(k==="mk"?marE(eq):eq[k]))return;const ant=eq;
+    const o=eq.o||{h:eq.h,h0:eq.h0,e:eq.e,a:eq.a};eq={...eq,[k]:v,o,fx:{...(eq.fx||{}),[k]:v}};if(k==="mk")delete eq.fx.mk;if(k==="h")eq.h0="";
+    /* lo que los check lists habían tomado del dato anterior se actualiza; lo escrito a mano se respeta */
+    if(S.k1.k1_mm===mmE(ant))S.k1.k1_mm=mmE(eq);if(S.k2.k2_mo===ant.e)S.k2.k2_mo=eq.e;if(S.k1.rw&&S.k1.rw[0]&&S.k1.rw[0][0]===ren1(ant))S.k1.rw[0][0]=ren1(eq);
+    S.eq=eq;save();showEq();render();if(Object.keys(S.gen).length)top_("Ya habías generado formatos con el dato anterior: vuelve a generarlos para que salga la corrección.","er")})});
   w.append(el("p","hp","Se corrige en este expediente. La base de equipos no cambia."));$("e_inf").after(b,w);
   b.onclick=()=>{const c=w.classList.toggle("hide");b.textContent=c?"✎ Corregir datos":"Cerrar correcciones"}}
- $("e_xe").value=eq.e;$("e_xh").value=eq.h;$("e_xa").value=eq.a||""}
-function setEq(x){const cambio=!eq||cp(eq.s)!==cp(x.s)||eq.h!==x.h;eq=x;S.eq=x;
+ $("e_xe").value=eq.e;$("e_xh").value=eq.h;$("e_xa").value=eq.a||"";$("e_xm").value=marE(eq)}
+/* 22 dic: si se escribe otra serie, el equipo anterior ya no se queda puesto; al volver a la misma serie se recupera con sus correcciones */
+const quitaEq=()=>{if(!eq)return;eqU=eq;eq=null;S.eq=null;showEq();render()};
+const hayE=()=>F.length>0||Object.keys(S.gen).length>0;
+async function limpiaE(){await clr();URLS.forEach(u=>URL.revokeObjectURL(u));URLS.clear();S.ans={};S.gen={};S.k1={};S.k2={};save();await reload()}
+function setEq(x){const v=eq||eqU||null,o=v&&(v.o||v);if(v&&cp(v.s)===cp(x.s)&&(o.h===x.h||v.h===x.h)&&!x.m){eq=v;eqU=null;S.eq=v;save();showEq();render();return}
+ const cambio=!v||cp(v.s)!==cp(x.s)||v.h!==x.h;eqU=null;eq=x;S.eq=x;
+ if(cambio&&v&&hayE()&&confirm("Hay "+F.length+" foto(s) o documentos guardados de "+v.e+" · "+v.s+".\n\nAceptar: borrarlos y empezar limpio con "+x.e+" · "+x.s+".\nCancelar: conservarlos en este expediente."))limpiaE();
  if(cambio){S.k1={};S.k2={};S.gen={};const q=quimicoDe(x.h);S.qn=q;$("e_qn").value=q;$("e_qh").textContent=q?"Tomado de la última visita a este hospital.":""}
  save();showEq();render()}
 $("e_q").addEventListener("input",()=>{load();const q=cp($("e_q").value);["e_hs","e_mx","e_mn"].forEach(i=>$(i).classList.add("hide"));$("e_sg").textContent="";
- if(q.length<2)return;const ex=ROWS.filter(r=>cp(r.s)===q);
+ if(eq&&cp(eq.s)!==q)quitaEq();if(q.length<2)return;const ex=ROWS.filter(r=>cp(r.s)===q);
  if(ex.length===1)setEq(mk(ex[0]));
- else if(ex.length>1){$("e_hp").textContent="";ex.forEach((r,i)=>$("e_hp").add(new Option(r.h+" · "+r.e,i)));$("e_hs").classList.remove("hide");$("e_hp").onchange=()=>setEq(mk(ex[+$("e_hp").value]));setEq(mk(ex[0]))}
+ else if(ex.length>1){$("e_hp").textContent="";ex.forEach((r,i)=>$("e_hp").add(new Option(r.h+" · "+r.e,i)));$("e_hs").classList.remove("hide");$("e_hp").onchange=()=>setEq(mk(ex[+$("e_hp").value]));const i0=Math.max(0,ex.findIndex(r=>r.h+" · "+r.e===$("e_q").dataset.h));$("e_hp").value=i0;setEq(mk(ex[i0]))}
  else{ROWS.filter(r=>cp(r.s).includes(q)).slice(0,6).forEach(r=>{const b=document.createElement("button");b.type="button";b.textContent=r.s+" · "+r.h;b.onclick=()=>{$("e_q").value=r.s;$("e_q").dispatchEvent(new Event("input"))};$("e_sg").append(b)});$("e_mn").classList.remove("hide")}});
 $("e_mn").onclick=()=>{$("e_mx").classList.remove("hide");$("e_mn").classList.add("hide")};
 $("e_mu").onclick=()=>{const s=$("e_q").value.trim().toUpperCase(),e=$("e_mq").value.trim().toUpperCase(),h=$("e_mh").value.trim().toUpperCase(),a=$("e_ma").value.trim().toUpperCase();if(!s||!e||!h){top_("Falta la serie, el equipo o el hospital.","er");return}top_();$("e_mx").classList.add("hide");setEq({h,h0:"",a,e,s,f:"",m:1})};
@@ -606,13 +616,23 @@ function render(){const p=S.p,ok=!!(eq&&p);baseCard(ok);
  $("e_s4").textContent="4"}
 /* ---------- reporte de servicio desde evidencias ---------- */
 let RET=null;const BK={A:"bka",D:"bkd"},BKT={};
-function abrirRep(k,tipo){if(!eq)return;const f=eq.f==="D"?"D":"A",px=f==="D"?"d_":"a_",q=$(px+"q");q.value=eq.s;q.dispatchEvent(new Event("input"));
- const hs=$(px+"hs");if(hs&&!hs.classList.contains("hide")){const hp=$(px+"hp"),i=[...hp.options].findIndex(o=>o.text===((eq.o||eq).h0||(eq.o||eq).h)+" · "+(eq.o||eq).e);if(i>=0){hp.selectedIndex=i;hp.dispatchEvent(new Event("change"))}}
- if(eq.fx&&window.EQFX)EQFX(f,eq.fx,true);
- const setv=(id,v)=>{const x=$(px+id);if(x&&v){x.value=v;x.dispatchEvent(new Event("input"));x.dispatchEvent(new Event("change"))}};
- setv("fe",S.fe);setv("nr",S.nr);const ti=$(px+"ti");ti.value=tipo;ti.dispatchEvent(new Event("change"));ti.dispatchEvent(new Event("input"));
+/* 22 dic: no mezcla con otro reporte en curso, respeta lo ya corregido al volver a abrirlo y pasa el equipo capturado a mano */
+function fmtE(){if(eq.f==="D")return"D";const h=nm((eq.o||eq).h),en=B=>Object.keys((B||{}).h||{}).some(x=>nm(x)===h);return eq.m&&en(NB_BASE.db_d)&&!en(NB_BASE.db_a)?"D":"A"}
+function abrirRep(k,tipo){if(!eq)return;const f=fmtE(),px=f==="D"?"d_":"a_",R=window.rdApi,q=$(px+"q");
+ if(R&&(q.value.trim()||R.LS.get(R.NS+f))){const d=R.snap(f),i=d.i||[],mis=cp(i[0])===cp(eq.s)&&$(px+"ti").value===tipo&&S.rep===k+"|"+cp(eq.s);
+  if(mis){irRep(k,f);return}
+  if((i[0]||i[1])&&!d.done&&!confirm("Tienes un reporte "+(f==="D"?"Dicipa":"Biodist")+" en curso ("+[i[1],i[0]].filter(Boolean).join(" · ")+"). ¿Lo descartas para hacer el de este equipo?"))return;
+  R.reset(f);setTimeout(()=>nuevoRep(k,tipo,f,px),180);return}
+ nuevoRep(k,tipo,f,px)}
+function irRep(k,f){RET={k,f};const b=$(BK[f]);BKT[f]=BKT[f]||b.textContent;b.textContent="‹ Volver a evidencias";top_();show(f)}
+function nuevoRep(k,tipo,f,px){const q=$(px+"q"),ev2=(x,t)=>x.dispatchEvent(new Event(t,{bubbles:true}));q.value=eq.s;ev2(q,"input");
+ const hs=$(px+"hs");if(hs&&!hs.classList.contains("hide")){const hp=$(px+"hp"),i=[...hp.options].findIndex(o=>o.text===((eq.o||eq).h0||(eq.o||eq).h)+" · "+(eq.o||eq).e);if(i>=0){hp.selectedIndex=i;ev2(hp,"change")}}
+ if($(px+"inf").classList.contains("hide")){const mn=$(px+"mn");if(!mn.classList.contains("hide"))mn.click();[["mq",eq.e],["mh",eq.h],["ma",eq.a]].forEach(([i,v])=>{const x=$(px+i);x.value=v||"";ev2(x,"input");ev2(x,"change")});$(px+"mu").click()}
+ else if(eq.fx&&window.EQFX)EQFX(f,eq.fx,true);
+ const setv=(id,v)=>{const x=$(px+id);if(x&&v){x.value=v;ev2(x,"input");ev2(x,"change")}};
+ setv("fe",S.fe);setv("nr",S.nr);setv("ti",tipo);S.rep=k+"|"+cp(eq.s);save();
  if(f==="A"){setv("rp",S.qn);setv("cn",S.qn)}else setv("jl",S.qn);
- RET={k,f};const b=$(BK[f]);BKT[f]=BKT[f]||b.textContent;b.textContent="‹ Volver a evidencias";top_();show(f)}
+ irRep(k,f)}
 const salirRep=f=>{RET=null;$(BK[f]).textContent=BKT[f]||"‹ Cambiar de formato"};
 ["A","D"].forEach(f=>{$(BK[f]).onclick=()=>{if(RET&&RET.f===f){const k=RET.k;salirRep(f);volver(k)}else show("home")}});
 window.evHook=async(f,fn,out,firmado)=>{if(!RET||RET.f!==f)return;const k=RET.k;S.gen[k]=1;save();
@@ -649,11 +669,13 @@ function keepK(){K1F.forEach(i=>S.k1[i]=$(i).value);S.k1.cr=[...document.querySe
  K2F.forEach(i=>S.k2[i]=$(i).value);S.k2.mx=[...document.querySelectorAll("#k2_mx input")].map(c=>c.checked);save()}
 K1F.forEach(i=>$(i).addEventListener("input",()=>{keepK();rev1()}));K2F.forEach(i=>$(i).addEventListener("input",()=>{keepK();rev2()}));document.querySelectorAll("#k1_cr input").forEach(c=>c.addEventListener("change",()=>{keepK();rev1()}));
 function fillK(){const e=eq||{},k1=S.k1,k2=S.k2,q=S.qn||"";
- $("k1_fi").value=k1.k1_fi||"";$("k1_mm").value=k1.k1_mm!=null?k1.k1_mm:(e.e?(MARCA(e.e,e.h0||e.h,e.s)?MARCA(e.e,e.h0||e.h,e.s)+" ":"")+e.e:"");$("k1_ec").value=k1.k1_ec||"";$("k1_ob").value=k1.k1_ob||"";$("k1_cn").value=k1.k1_cn||q;$("k1_tn").value=k1.k1_tn||"";
+ $("k1_fi").value=k1.k1_fi||"";$("k1_mm").value=k1.k1_mm!=null?k1.k1_mm:(e.e?mmE(e):"");$("k1_ec").value=k1.k1_ec||"";$("k1_ob").value=k1.k1_ob||"";$("k1_cn").value=k1.k1_cn||q;$("k1_tn").value=k1.k1_tn||"";
  document.querySelectorAll("#k1_cr input").forEach((c,i)=>c.checked=!!(k1.cr&&k1.cr[i]));
- $("k1_rw").textContent="";if(k1.rw&&k1.rw.length)k1.rw.forEach(v=>rowK1(v));else if(e.e){rowK1([GEN.test(nm(e.e))?e.e:"ANALIZADOR "+e.e,"1",e.s,"",""]);SP.get("evacc:"+e.e,["CABLE DE PODER"]).slice(0,5).forEach(a=>rowK1([a,"1","","",""]))}
+ $("k1_rw").textContent="";if(k1.rw&&k1.rw.length)k1.rw.forEach(v=>rowK1(v));else if(e.e){rowK1([ren1(e),"1",e.s,"",""]);SP.get("evacc:"+e.e,["CABLE DE PODER"]).slice(0,5).forEach(a=>rowK1([a,"1","","",""]))}
  $("k2_fe").value=k2.k2_fe||S.fe||hoy();$("k2_nr").value=k2.k2_nr!=null?k2.k2_nr:(S.nr||"");$("k2_ar").value=k2.k2_ar!=null?k2.k2_ar:"LABORATORIO";$("k2_mo").value=k2.k2_mo!=null?k2.k2_mo:(e.e||"");$("k2_di").value=k2.k2_di||"";$("k2_et").value=k2.k2_et||"";$("k2_ob").value=k2.k2_ob||"";$("k2_jn").value=k2.k2_jn||q;
  const mx=k2.mx||SP.get("evmx",[1,0,0,1,1,0,1,0,0,0,0,0]);document.querySelectorAll("#k2_mx input").forEach((c,i)=>c.checked=!!mx[i])}
+function mmE(e){return (marE(e)?marE(e)+" ":"")+e.e}
+function ren1(e){return GEN.test(nm(e.e))?e.e:"ANALIZADOR "+e.e}
 function abrirForm(k,f){if(!eq)return;fillK();const t=eq.e+" · serie "+eq.s+" · "+eq.h;$(f+"_eq").textContent=t;msg(f+"_m");P1.clear();P2.clear();top_();
  if(f==="k1")rev1();else rev2();show("E");view("e_"+f+"v")}
 $("k1_bk").onclick=()=>volver("D2");$("k2_bk").onclick=()=>volver("D5");
@@ -732,7 +754,7 @@ $("e_go").onclick=async()=>{if(!eq||!S.p)return;$("e_go").disabled=true;msg("e_m
   const p=S.p,its=ITEMS[p],pg=doc.addPage([612,792]),K=kit(doc,pg,f);
   pg.drawRectangle({x:36,y:792-86,width:540,height:50,color:az});pg.drawText(S1("EVIDENCIAS DE "+PNOMd[p]),{x:50,y:792-60,size:17,font:fb,color:rgb(1,1,1)});pg.drawText(S1("Expediente generado el "+fCorto(hoy())),{x:50,y:792-77,size:9.5,font:f,color:rgb(1,1,1)});
   let y=112;const fila=(a,b)=>{K.tx(S1(a),50,y,9.5,fb);K.left(165,570,y,b,10.5);y+=19};
-  fila("EQUIPO",eq.e);if(MARCA(eq.e,eq.h0||eq.h,eq.s))fila("MARCA",MARCA(eq.e,eq.h0||eq.h,eq.s));fila("SERIE",eq.s);fila("HOSPITAL",eq.h+(eq.h0?" (TEMPORAL)":""));if(eq.h0)fila("ASIGNADO A",eq.h0);if(eq.a)fila("ÁREA",eq.a);fila("PROCESO",PNOMd[p]);fila("FECHA",fLargo(S.fe||hoy()));if(S.nr)fila("NO. DE REPORTE",S.nr);if(S.qn)fila("RECIBE",S.qn);const yo_=SP.get("un","");if(yo_)fila("REALIZÓ",yo_);
+  fila("EQUIPO",eq.e);if(marE(eq))fila("MARCA",marE(eq));fila("SERIE",eq.s);fila("HOSPITAL",eq.h+(eq.h0?" (TEMPORAL)":""));if(eq.h0)fila("ASIGNADO A",eq.h0);if(eq.a)fila("ÁREA",eq.a);fila("PROCESO",PNOMd[p]);fila("FECHA",fLargo(S.fe||hoy()));if(S.nr)fila("NO. DE REPORTE",S.nr);if(S.qn)fila("RECIBE",S.qn);const yo_=SP.get("un","");if(yo_)fila("REALIZÓ",yo_);
   y+=6;pg.drawRectangle({x:36,y:792-y-20,width:540,height:20,color:rgb(.89,.93,.97)});K.tx("NO.",46,y+10,9,fb);K.tx("EVIDENCIA",80,y+10,9,fb);K.tx("ESTADO",350,y+10,9,fb);y+=33;
   const falt=[];its.forEach(([kk,t],i)=>{const[e,txt]=estado(kk);if(e!==1)falt.push(i+1);K.tx(String(i+1),48,y,10,fb);K.left(80,342,y,t,10);if(e===1)K.left(350,572,y,txt.replace(/^Listo · /,""),9,fb);else pg.drawText(S1("FALTA: "+U1(txt)).slice(0,60),{x:350,y:792-y-3.2,size:8.5,font:fb,color:rgb(.7,.15,.12)});pg.drawLine({start:{x:36,y:792-y-11},end:{x:576,y:792-y-11},thickness:.5,color:gr});y+=22});
   if(falt.length){y+=8;K.tx(S1("Faltan evidencias: "+falt.join(", ")),46,y,10,fb)}
@@ -752,7 +774,7 @@ $("e_fs").onclick=async()=>{if(!eq||!S.p)return;const its=ITEMS[S.p],L=[];its.fo
  catch(e){msg("e_m",e&&e.code==="declined"?"Descarga cancelada.":"No se pudieron guardar: "+((e&&e.message)||e),"er")}};
 /* ---------- terminar ---------- */
 let armado=0;$("e_cl").onclick=async()=>{if(Date.now()-armado>5000){armado=Date.now();$("e_cl").textContent="Toca otra vez para borrar fotos y datos";setTimeout(()=>{$("e_cl").textContent="Terminar y limpiar"},5000);return}
- armado=0;$("e_cl").textContent="Terminar y limpiar";await clr();URLS.forEach(u=>URL.revokeObjectURL(u));URLS.clear();S={};norm();eq=null;try{localStorage.removeItem("ev_s")}catch(e){}
+ armado=0;$("e_cl").textContent="Terminar y limpiar";await clr();URLS.forEach(u=>URL.revokeObjectURL(u));URLS.clear();S={};norm();eq=null;eqU=null;try{localStorage.removeItem("ev_s")}catch(e){}
  $("e_q").value="";$("e_sg").textContent="";["e_hs","e_mx","e_mn"].forEach(i=>$(i).classList.add("hide"));document.querySelectorAll("input[name=e_p]").forEach(r=>r.checked=false);$("e_fe").value=hoy();S.fe=$("e_fe").value;$("e_nr").value="";$("e_qn").value="";$("e_qh").textContent="";showEq();msg("e_m");await reload();window.scrollTo(0,0);top_("✓ Se borraron las fotos y los datos del proceso. Puedes empezar otro.","ok")};
 /* ---------- inicio ---------- */
 if(eq){$("e_q").value=eq.s;showEq()}
@@ -1335,6 +1357,7 @@ body.rdm[data-v=home] .w,body.rdm[data-v=C] .w{padding-bottom:calc(96px + env(sa
 .c.rz{cursor:pointer;padding-bottom:10px!important}
 .xfix{width:100%;min-height:46px;margin:10px 0 2px;border:1px solid var(--ac);background:none;color:var(--ac);font-weight:600;border-radius:12px}.xfw{margin:4px 0 8px}
 .c.rz>*:not(h2):not(.rzsum){display:none!important}
+.c.rz>.xfix.xfix:not(.hide){display:block!important}
 .c.rz>.rzsum{display:block}
 .c.rz>h2 .gi{display:none!important}
 #a_go,#b_go,#d_go{display:none!important}
@@ -1513,7 +1536,7 @@ function restore(f,d){var c=FS[f],p=c.p,V=d.v||{};lock++;
     if(d.mpr){var m=G(p+"mpr");if(m)[].forEach.call(m.querySelectorAll("button"),function(b){if(b.textContent===d.mpr&&!b.classList.contains("on"))b.click()})}
     if(d.fx&&window.EQFX)EQFX(f,d.fx);setRest(f,d);if(d.sig){pend[f]=d.sig;putSig(f)}}catch(e){}
     setTimeout(function(){try{setv(p+c.main,V[p+c.main]||"")}catch(e){}lock--;if(view()==="home")drawHome()},60)},40)}
-function reset(f){var c=FS[f],p=c.p,d=DEF[f];refDel(f);lock++;clearTimeout(tm[f]);tm[f]=0;LS.del(NS+f);
+function reset(f){var c=FS[f],p=c.p,d=DEF[f];refDel(f);lock++;clearTimeout(tm[f]);tm[f]=0;LS.del(NS+f);if(AUK[f]){kepClr(f);delete FXD[f]}
   try{var b=G(p+c.clr);if(b)b.click();sig[f]=null;pend[f]=null;
     var q=G(p+"q");q.value="";ev(q,"input");setv(p+"ti","");
     var v={};Object.keys(d.v).forEach(function(id){if(/^d_(ct|pa|su|se|cu)$/.test(id))return;var e=G(id),x=d.v[id];if(e&&e.type==="date"&&x)x=hoy();if(id==="b_ho"&&x){var n=new Date();x=p2(n.getHours())+":"+p2(n.getMinutes())}v[id]=x});
@@ -1677,19 +1700,28 @@ function fxSet(f,k,v,fin,fill){var X=FXD[f],p=FS[f].p;if(!X)return;var r=X.r,i=F
   if(k==="e"){if(X.up)X.up();var mm=G(p+"mm");if(mm&&fin){var a=MARCA(X.e0,r[0],r[3])||"";if(!mm.value.trim()||mm.value===a)setv(p+"mm",MARCA(v,r[0],r[3])||"")}if(fin)X.e0=v}
   if(k==="h"&&fin&&v!==X.h0){if(fill){var A=fxHos(f,X.h0),B=fxHos(f,v);Object.keys(B).forEach(function(x){var e=G(p+x);if(e&&(!e.value.trim()||e.value===A[x]))setv(p+x,B[x])})}X.h0=v}}
 function fxPaint(f){var X=FXD[f],p=FS[f].p;if(!X)return;FXC[f].forEach(function(c){var e=G(p+"x"+c[0]);if(e&&e!==document.activeElement)e.value=X.r[FXI[c[0]]]||""})}
-window.EQPICK=function(f,r,b,up){var X=FXD[f],fx=X&&X.b===b?X.fx:{};FXD[f]={r:r,b:b,up:up,o:r.slice(),fx:{},e0:r[2],h0:r[0]};
+/* 22 dic: al cambiar de hospital o corregir la serie no se borra lo que el técnico ya escribió.
+   Se compara contra lo que la app llenó sola: lo distinto es del técnico. Con otro equipo en otro hospital sí se limpia. */
+var AUK={A:["rp","cn","dr","ci","cp","ub","te"],B:["rp","jn","mm"],D:["jl","cn","dr","ci","cp","es","ub","te"]},AUV={},KEP={},FXU={},VIS=["rp","cn","jn","jl","ub","mm"];
+function kepSnap(f,ovr){if(lock)return;var A=AUV[f],o={};AUK[f].forEach(function(k){var v=val(FS[f].p+k);if(v&&(!A||v!==A.v[k]))o[k]=v});KEP[f]={v:o,h:A?A.h:null,ovr:!!ovr}}
+function kepPut(f,r){var p=FS[f].p,K=KEP[f],au={};AUK[f].forEach(function(k){au[k]=val(p+k)});AUV[f]={v:au,h:r[0]};
+  if(lock||!K)return;var todo=K.h===null||K.h===r[0];Object.keys(K.v).forEach(function(k){if(todo||(K.ovr&&VIS.indexOf(k)>=0))setv(p+k,K.v[k])});K.ovr=false}
+function kepClr(f){delete AUV[f];delete KEP[f];delete FXU[f]}
+window.EQPICK=function(f,r,b,up){var X=FXD[f]||FXU[f],fx=X&&X.b===b?X.fx:{},ar0=X&&X.b===b&&X.ar;kepPut(f,r);if(f==="D"&&ar0&&!lock)G("d_ar").value=ar0;delete FXU[f];FXD[f]={r:r,b:b,up:up,o:r.slice(),fx:{},e0:r[2],h0:r[0]};
   if(f==="D")fxRow(f,"Área",val("d_ar").toUpperCase(),true);["e","a"].forEach(function(k){if(k in fx)fxSet(f,k,fx[k],true)});fxPaint(f)};
 window.EQFX=function(f,fx,fill){if(!FXD[f]||hid(G(FS[f].p+"inf")))return;["h","e","a"].forEach(function(k){if(!(k in fx))return;fxSet(f,k,fx[k],true,fill);if(f==="D"&&k==="a")setv("d_ar",fx[k])});fxPaint(f)};
 window.EQFXget=function(f){var X=FXD[f];return X&&!hid(G(FS[f].p+"inf"))&&Object.keys(X.fx).length?JSON.parse(JSON.stringify(X.fx)):null};
 FK.filter(function(f){return FXC[f]}).forEach(function(f){var p=FS[f].p,F=G(f),inf=G(p+"inf"),dt=G(p+"dt");if(!inf)return;
-  F.addEventListener("input",function(e){if(e.target.id===p+"q")delete FXD[f]},true);
+  F.addEventListener("input",function(e){if(e.target.id!==p+"q")return;kepSnap(f);if(FXD[f]){FXU[f]=FXD[f];if(f==="D"&&val("d_ar")!==(FXD[f].o[1]||""))FXU[f].ar=val("d_ar");delete FXD[f]}},true);
+  F.addEventListener("click",function(e){var i=e.target.id;if(i===p+"ok"||i===p+"or")kepSnap(f,true);else if(i===p+"mu")kepSnap(f)},true);
+  F.addEventListener("change",function(e){var i=e.target.id;if(i===p+"oh")kepSnap(f,true);else if(i===p+"hp")kepSnap(f)},true);
   var b=el("button","xfix hide","✎ Corregir datos"),w=el("div","xfw hide");b.type="button";b.id=p+"xb";w.id=p+"xw";
   FXC[f].forEach(function(c){var id=p+"x"+c[0],l=el("label",null,c[1]),i=el("input");l.htmlFor=id;i.id=id;i.autocapitalize="characters";i.autocomplete="off";if(c[2])i.setAttribute("list",c[2]);w.append(l,i);
     i.addEventListener("input",function(){if(i.value.trim()||c[0]==="a")fxSet(f,c[0],i.value,false)});
     i.addEventListener("change",function(){if(!i.value.trim()&&c[0]!=="a"&&FXD[f])i.value=FXD[f].o[FXI[c[0]]];fxSet(f,c[0],i.value,true,true);fxPaint(f)})});
   w.append(el("p","hp","Se corrige en este reporte. La base de equipos no cambia."));inf.after(b,w);
   function abre(on){w.classList.toggle("hide",!on);b.textContent=on?"Cerrar correcciones":"✎ Corregir datos";if(dt)dt.open=on}
-  b.onclick=function(){abre(hid(w))};
+  b.onclick=function(){var c=b.closest(".c");if(c&&c.classList.contains("rz")){setZ(f,c,false);abre(true)}else abre(hid(w))};
   function ve(){var h=hid(inf);b.classList.toggle("hide",h);if(h){w.classList.add("hide");b.textContent="✎ Corregir datos"}}
   new MutationObserver(ve).observe(inf,{attributes:true,attributeFilter:["class"]});ve();
   if(f==="D")["input","change"].forEach(function(t){G("d_ar").addEventListener(t,function(){var X=FXD.D;if(!X||hid(inf))return;X.r[1]=val("d_ar").toUpperCase();if(val("d_mq"))G("d_ma").value=X.r[1];fxRow("D","Área",X.r[1],false)})})});
@@ -1931,6 +1963,7 @@ function doFill(it){var f=it.f,p=FS[f].p,r=it.sel?findRow(f,it.sel):null;
   setTimeout(function(){go(f);window.scrollTo(0,0);setTimeout(function(){
     if(r)setEq(f,r[3],"",r[0],"","");else setEq(f,it.serie||"","","","","");
     setTimeout(function(){setv(fidOf(f),it.folio||"");
+      if(hid(G(p+"inf"))){var mn=G(p+"mn");if(mn&&!hid(mn)){mn.click();if(it.modelo||it.alias)setv(p+"mq",String(it.modelo||it.alias).toUpperCase())}} /* 22 dic: equipo del correo que no está en la base: abre la captura con el modelo puesto */
       if(f!=="B")setv(p+"ti","MANTENIMIENTO CORRECTIVO");
       if(it.useC&&it.cont&&f!=="D")setv(p+"rp",it.cont);
       refSet(f,it);paint(f);later(f)},140)},80)},260)}
@@ -2047,7 +2080,7 @@ body:not(.rdhelp) :is(#A,#B,#D) .gh{display:none!important}
 #A>.c.rz:has(>.i:not(.hide)),#B>.c.rz:has(>.i:not(.hide)),#D>.c.rz:has(>.i:not(.hide)){background:none!important;border:0!important;padding:0!important}
 #A>.c.rz:has(>.i:not(.hide))>h2,#B>.c.rz:has(>.i:not(.hide))>h2,#D>.c.rz:has(>.i:not(.hide))>h2,#A>.c.rz:has(>.i:not(.hide))>.rzsum,#B>.c.rz:has(>.i:not(.hide))>.rzsum,#D>.c.rz:has(>.i:not(.hide))>.rzsum{display:none!important}
 #A>.c.rz>.i.i:not(.hide),#B>.c.rz>.i.i:not(.hide),#D>.c.rz>.i.i:not(.hide){display:flex!important;margin:0}
-#A>.c.rz>.i::after,#B>.c.rz>.i::after,#D>.c.rz>.i::after{content:"Cambiar o corregir";order:9;align-self:flex-end;margin-top:8px;font:600 15px/44px -apple-system,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:44px;margin-bottom:-12px}
+#A>.c.rz>.i::after,#B>.c.rz>.i::after,#D>.c.rz>.i::after{content:"Cambiar equipo";order:9;align-self:flex-end;margin-top:8px;font:600 15px/44px -apple-system,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:44px;margin-bottom:-12px}
 /* tipo de servicio con botones */
 .rdtw{position:relative}
 select.rdts{position:absolute!important;left:0;top:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none}
@@ -3093,7 +3126,7 @@ function rows(id,ord){var a=[];try{[].forEach.call((G(id)||{children:[]}).childr
     ord.forEach(function(k,j){o[k]=v[j]||""});if(o.CAT||o.CANT||o.DES){if(/^\d+$/.test(o.CANT))o.CANT=+o.CANT;a.push({CAT:o.CAT,CANT:o.CANT,DES:o.DES})}})}catch(e){}return a}
 function tdat(f,I){var suc=String(window.NB_SUC||"").toUpperCase(),ck=function(id){var e=G(id);return !!(e&&e.checked)},fir=function(id){return ck(id)&&window.FIRMA&&FIRMA.get()?"SI":"NO"},
     rad=function(n){var e=document.querySelector("input[name="+n+"]:checked");return e&&e.value?e.value.toUpperCase():""},t;
-  if(f==="A")t={EMP_COD:"BIO",REP_FOL:val("a_nr"),DOC_TIPO:sel("a_ti"),UNI_CE:val("a_ci"),UNI_AREA:val("a_ma"),SUC_SRV:suc,SUC_EMP:suc,EQ_MOD:val("a_mq"),EQ_SER:val("a_q"),
+  if(f==="A")t={EMP_COD:"BIO",REP_FOL:val("a_nr"),DOC_TIPO:sel("a_ti"),UNI_CE:val("a_ci"),UNI_AREA:val("a_ma"),SUC_SRV:val("a_su").toUpperCase()||suc,SUC_EMP:suc,EQ_MOD:val("a_mq"),EQ_SER:val("a_q"),
     INC_DES:sel("a_mo"),SRV_ACT:val("a_pr"),MAT_DET:rows("a_ct",["CAT","CANT","DES"]),TEC_NOM:val("a_un"),SRV_FEC:val("a_fe"),H_TRAS:val("a_h1"),H_INI:val("a_h2"),H_FIN:val("a_h3"),H_REG:val("a_h4"),
     SRV_COM:val("a_co"),CLI_NOM:val("a_cn"),FIR_CLI:ink("a_cc")?"SI":"",FIR_TEC:fir("a_fc")};
   else if(f==="B")t={EMP_COD:"BIO",REP_FOL:val("b_nf"),DOC_TIPO:"CORRECTIVO",UNI_AREA:val("b_ma"),SUC_SRV:suc,SUC_EMP:suc,EQ_MOD:val("b_mq"),EQ_SER:val("b_q"),SRV_ACT:val("b_ds"),
@@ -3543,7 +3576,7 @@ function abrir(f,x,t){borrador(f,function(){var p=PX[f],q=G(p+"q");if(!q)return;
   var hs=G(p+"hs");if(hs&&!hs.classList.contains("hide")){var hp=G(p+"hp"),i=[].findIndex.call(hp.options,function(o){return o.text===x.r[0]+" · "+x.r[2]});if(i>=0){hp.selectedIndex=i;ev(hp,"change")}}
   window.rdApi.go(f);setTimeout(function(){ponTipo(f,t)},60)})}
 function aMano(f,t,serie){borrador(f,function(){var p=PX[f],q=G(p+"q");if(q){q.value=serie||"";ev(q,"input")}window.rdApi.go(f);setTimeout(function(){var mn=G(p+"mn");if(mn&&!mn.classList.contains("hide"))mn.click();ponTipo(f,t)},80)})}
-function evid(serie,proc){var he=G("he");if(!he)return;he.click();setTimeout(function(){var q=G("e_q");if(q&&serie){q.value=serie;ev(q,"input")}
+function evid(serie,proc,x){var he=G("he");if(!he)return;he.click();setTimeout(function(){var q=G("e_q");if(q&&serie){q.dataset.h=x?x.r[0]+" · "+x.r[2]:"";q.value=serie;ev(q,"input");q.dataset.h=""}
   if(proc)[].forEach.call(document.querySelectorAll("input[name=e_p]"),function(r){if(r.value===proc&&!r.checked){r.checked=true;ev(r,"change")}});window.scrollTo(0,0)},80)}
 
 /* ---------- Nuevo reporte: empieza por la serie ---------- */
@@ -3578,7 +3611,7 @@ function NRopen(serie,tipo,hosp){var A=API();if(!A.ovl)return;var old=document.q
       else res.append(el("p","nbn","No está en la base. Revísala o captura el equipo a mano (abajo)."))}
     pintaF();estado()}
   ft.append(btn("lk","¿No está la serie? Capturar equipo a mano",function(){S.man=true;S.x=null;S.f=null;vacio(res);res.append(el("p","nbn","Captura a mano: elige el formato y lo que vas a hacer; los datos del equipo los escribes en el formato."));pintaF();pintaT();estado()}));
-  go.onclick=function(){if(esFull()){var sr=S.x?S.x.r[3]:q.value.trim();if(!sr){msg.textContent="Escribe una serie de la base.";return}V.close();evid(sr,S.t==="INSTALACION"?"I":"D");return}var f=formato();if(!f||!S.t){msg.textContent=!S.t?"Elige qué vas a hacer.":!S.x&&!S.man?"Escribe una serie de la base o captura a mano.":"Elige el formato.";return}
+  go.onclick=function(){if(esFull()){var sr=S.x?S.x.r[3]:q.value.trim();if(!sr){msg.textContent="Escribe una serie de la base.";return}V.close();evid(sr,S.t==="INSTALACION"?"I":"D",S.x);return}var f=formato();if(!f||!S.t){msg.textContent=!S.t?"Elige qué vas a hacer.":!S.x&&!S.man?"Escribe una serie de la base o captura a mano.":"Elige el formato.";return}
     V.close();if(S.man)aMano(f,S.t,q.value.trim());else abrir(f,S.x,f==="B"?"":S.t)};
   q.addEventListener("input",buscar);pintaT();buscar();if(!serie)setTimeout(function(){try{q.focus()}catch(e){}},120)}
 window.NRopen=NRopen;
