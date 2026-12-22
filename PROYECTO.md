@@ -67,3 +67,6 @@ Usa solo su Excel (LABORATORIO, CONTRATO, USUARIO); no usa claves, zonas ni seri
 
 ### Preventivos (decisión 20 dic 2026)
 El repo `arthurorc/preventivos` («Preventivos IMSS Bienestar», Supabase aparte) fue la primera idea de control y **ya no se usa**. El control de preventivos vive en la app de reportes (tabla `preventivos`). No requiere sesión propia.
+
+### Generar reportes por chat (22 dic 2026)
+Rama `claude/generar-reporte`. Se piden por chat, salen en el PDF de la app para firmar en papel y se registran en la app solo con el OK de Arturo. Instrucciones: [.claude/skills/generar-reporte/SKILL.md](.claude/skills/generar-reporte/SKILL.md). Herramienta: `herramientas/generar-reporte/`.
