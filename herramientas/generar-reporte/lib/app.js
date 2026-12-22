@@ -16,7 +16,7 @@ function appPublicada() {
 }
 
 class App {
-  constructor(C) { this.C = C; this.html = appPublicada(); }
+  constructor(C) { this.C = C; this.alCerrar = new WeakMap(); this.html = appPublicada(); }
   async abrir() { this.nav = await chromium.launch(); return this; }
   async cerrar() { if (this.nav) await this.nav.close(); }
 
@@ -28,6 +28,7 @@ class App {
     const pf = { email: perfil.email, nombre: conTitulo(perfil.nombre), no_empleado: perfil.no_empleado, sucursal: perfil.sucursal, zona: perfil.zona || "", rol: perfil.rol || "" };
     const ls = { "nb-auth": sesion, nb_perfil: pf, nb_base: base, nb_base_t: Date.now(), nb_camb: cambios, nb_camb_t: Date.now(), ...extra };
     const ctx = await this.nav.newContext({ serviceWorkers: "block", timezoneId: "America/Mexico_City", locale: "es-MX", viewport: { width: 430, height: 900 } });
+    this.alCerrar.set(ctx, () => { });
     await ctx.addInitScript(o => {
       if (location.origin !== "http://demo.test") return;
       Object.keys(o).forEach(k => localStorage.setItem(k.startsWith("rp:") ? k : "rp:" + k, JSON.stringify(o[k]))); // la app antepone "rp:"
@@ -47,6 +48,7 @@ class App {
       if (u.pathname.endsWith("/base_datos")) return json(Object.entries(base).map(([clave, contenido]) => ({ clave, contenido })));
       if (u.pathname.endsWith("/base_cambios") && q.method() === "GET") return json(cambios.map(x => ({ ...x, estado: "aprobado" })));
       if (u.pathname.endsWith("/reportes") && q.method() === "POST") { captura(q.postDataJSON()); return json([], 201); }
+      if (u.pathname.endsWith("/por_cerrar") && q.method() === "POST") { [].concat(q.postDataJSON()).forEach(x => this.alCerrar.get(ctx)(x)); return json([], 201); }
       return json([]);
     });
     const pg = await ctx.newPage(); pg.setDefaultTimeout(15000);
@@ -62,6 +64,7 @@ class App {
     const cap = [], { ctx, pg } = await this.pagina(r => cap.push(Array.isArray(r) ? r[0] : r),
       // equipo que está temporalmente en otro hospital: lo mismo que guarda «Cambiar hospital»
       d.hospitalActual ? { bio_mv: { [String(d.eq[3]).toUpperCase().replace(/\s+/g, "") + "|" + d.eq[0]]: d.hospitalActual } } : {});
+    const pc = []; this.alCerrar.set(ctx, r => pc.push(r));
     const x = "#" + d.formato.toLowerCase() + "_";
     try {
       await pg.evaluate(d => { const p = d.formato.toLowerCase() + "_";
@@ -91,7 +94,10 @@ class App {
       await pg.locator("#rd_rev .rdvb .pri").click();
       for (let i = 0; i < 100 && !cap.length; i++) await pg.waitForTimeout(100);
       if (cap.length !== 1) throw new Error("La app mandó " + cap.length + " registros, se esperaba 1");
-      return { nombre, pdf, registro: cap[0] };
+      if (!d.cerrar) return { nombre, pdf, registro: cap[0] };
+      for (let i = 0; i < 100 && !pc.length; i++) await pg.waitForTimeout(100); // lo que la app sube a «Por cerrar»
+      if (!pc.length) throw new Error("La app no mandó el reporte a «Por cerrar»");
+      return { nombre, pdf, registro: cap[0], cerrar: { id: pc[0].id, item: pc[0].item } };
     } finally { await ctx.close(); }
   }
 }

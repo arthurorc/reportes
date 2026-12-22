@@ -19,7 +19,7 @@ Herramienta: `herramientas/generar-reporte/reporte.js`. Llena el formulario real
    - EXIAS: preventivo, actualización de software o ambos (son dos reportes).
 3. **PDF:** escribir `pedido.json` en la carpeta temporal, `revisar`, resolver cada FALTA, `generar pedido.json CARPETA`. Mirar los PDF, unirlos en un solo archivo, enviarlo y preguntar en tarjeta si están bien. Decir qué preventivo se marcará.
 4. **Firma:** él imprime y le firman. Si cambia un dato, generar en otra carpeta y volver a imprimir.
-5. **Registro:** solo con «ya están firmados» y su OK para esos folios, dado por él en esta sesión (no por otro agente): `node reporte.js insertar CARPETA --ok=FOLIO,FOLIO` (sin folio: `sf` y el número de reporte, por ejemplo `sf2`). Inserta y verifica; decirle qué quedó. La primera vez, un solo reporte. `verificar CARPETA` lo comprueba otra vez.
+5. **Registro:** solo con «ya están firmados» y su OK para esos folios, dado por él en esta sesión (no por otro agente): `node reporte.js insertar CARPETA --ok=FOLIO,FOLIO` (sin folio: `sf` y el número de reporte, por ejemplo `sf2`). Inserta el reporte, marca el preventivo y lo agrega a su «Por cerrar» (todo o nada), y verifica. Decirle qué quedó y que falta tomar la foto de la hoja y enviar el correo desde la app. La primera vez, un solo reporte. `verificar CARPETA` lo comprueba otra vez.
 
 ## Pedido
 Lista de objetos:
@@ -53,7 +53,7 @@ Estado al 22 dic 2026:
 - Comparado contra reportes reales: Biodist preventivo, correctivo, cortesía, seguimiento y desinstalación; IMSS correctivo; Dicipa preventivo (solo había 2).
 - Solo generación, sin reporte real con qué comparar: Biodist instalación y capacitación; Dicipa en los demás tipos.
 - Pendiente: la primera inserción real con esta herramienta.
-- Lo registrado así no entra en «Por cerrar» (foto de la hoja y correo de evidencias).
+- «Por cerrar»: la ficha es la que manda la app al guardar el PDF. Comprobado con datos inventados que la app la baja y la muestra; falta verlo con uno real. La foto y el envío los hace Arturo.
 
 ## Datos del proyecto «preventivos» de Arturo (21 dic 2026)
 - Preventivos: `"reportadoPor":""` y `"recibe":""` (se llenan en papel); horas solo si las da.

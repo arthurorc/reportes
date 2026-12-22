@@ -20,6 +20,7 @@ function revisarPdf(r, g, txt) { // que nada se haya perdido entre el pedido, el
   if (d.hospital !== (r.hospitalActual || r.eq[0])) mal.push("hospital del registro");
   if (d.equipo !== r.eq[2]) mal.push("equipo del registro");
   if (d.fecha !== r.fecha) mal.push("fecha del registro"); if (d.folio !== r.folio) mal.push("folio del registro"); if (d.tipo_servicio !== r.tipo) mal.push("tipo del registro");
+  const c = g.cerrar.item, cr = (c.reps || [])[0] || {}; if (c.folio !== r.folio || c.s !== d.serie || c.h !== d.hospital || c.eq !== d.equipo || c.reps.length !== 1 || cr.folio !== r.folio || cr.s !== d.serie) mal.push("la ficha de «Por cerrar»");
   if (JSON.stringify(d.datos.rows) !== JSON.stringify(r.rows)) mal.push("refacciones del registro");
   const busca = [["folio", r.folio], ["serie", r.eq[3]], ["equipo", r.eq[2]], ["texto", r.v[x + main]], ["refacciones", r.rows.flat().join(" ")], ["motivo", r.formato === "B" ? "" : r.v[x + "mo"]], ["comentarios", r.v[x + "co"]],
     ["quien reporta", d.datos.v[x + (r.formato === "D" ? "jl" : "rp")]], ["teléfono del hospital", r.formato === "A" ? ((r.cont || {})[d.hospital] || [])[1] : d.datos.v.d_te], ["quien recibe", d.datos.v[x + (r.formato === "B" ? "jn" : "cn")]]];
@@ -63,11 +64,11 @@ async function main() {
     const app = await new App(C).abrir(), items = []; let fallo = false;
     try {
       const cola = R.slice();
-      await Promise.all([1, 2, 3, 4].map(async () => { while (cola.length) { const r = cola.shift(); r.cont = C.base.cont;
+      await Promise.all([1, 2, 3, 4].map(async () => { while (cola.length) { const r = cola.shift(); r.cont = C.base.cont; r.cerrar = true;
         try {
           const g = await app.generar(r), f = path.join(dir, String(r.n).padStart(2, "0") + "_" + path.basename(g.nombre)); fs.writeFileSync(f, g.pdf);
           const m = revisarPdf(r, g, textoPdf(f)); if (m.length) throw new Error("No cuadra " + m.join("; "));
-          g.registro.tecnico = C.perfil.id; r.g = g; items.push({ n: r.n, pdf: path.basename(f), folioRepetidoOk: !!r.pedido.folioRepetidoOk, marca: r.marca || null, registro: g.registro });
+          g.registro.tecnico = C.perfil.id; r.g = g; items.push({ n: r.n, pdf: path.basename(f), folioRepetidoOk: !!r.pedido.folioRepetidoOk, marca: r.marca || null, registro: g.registro, cerrar: g.cerrar });
         } catch (e) { fallo = true; r.errores.push(e.message.split("\n")[0]); } } }));
     } finally { await app.cerrar(); }
     R.forEach(r => console.log(resumen(r, r.g)));
@@ -83,7 +84,7 @@ async function main() {
     escribir(sqlLote(items));
   } else if (cmd !== "verificar") { console.log(AYUDA); return 2; }
   const filas = leer(sqlVerificar(items)), mal = comprobar(items, filas);
-  filas.forEach(f => console.log(`${f.folio || "s/f"} · ${f.equipo} · ${f.serie} · ${f.fecha} · preventivo: ${f.prev_mes ? f.prev_mes + " hecho " + f.prev_fecha : "ninguno"}`));
+  filas.forEach(f => console.log(`${f.folio || "s/f"} · ${f.equipo} · ${f.serie} · ${f.fecha} · preventivo: ${f.prev_mes ? f.prev_mes + " hecho " + f.prev_fecha : "ninguno"} · Por cerrar: ${f.pc_id ? "sí" : "no"}`));
   console.log(mal.length ? "PROBLEMAS:\n  " + mal.join("\n  ") : `Los ${items.length} reportes están en la app y coinciden con el lote.`);
   return mal.length ? 1 : 0;
 }
