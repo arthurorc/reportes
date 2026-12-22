@@ -70,3 +70,9 @@ Estado al 22 dic 2026:
 4. Firman en papel. Solo con «ya están firmados, regístralos» y su OK del lote se insertan y se verifican.
 - La fecha de hoy es la de México (`TZ=America/Mexico_City date +%F`), no la del contenedor.
 - El nombre sale con «ING» al inicio en el PDF; lo pone la herramienta, sin cambiar el perfil de la app.
+
+## Actualización de software EXIAS E1 (plantilla dictada por Arturo)
+- `tipo` SEGUIMIENTO, `motivo` ACTUALIZACIÓN DE SOFTWARE, `software`: true, sin refacciones, fecha = día en que se hizo.
+- Procedimiento: `SE REALIZA ACTUALIZACIÓN DE SOFTWARE`, `SE INICIALIZA EL ANALIZADOR`, `SE REALIZAN PRUEBAS`, `EL EQUIPO QUEDA FUNCIONANDO CORRECTAMENTE`.
+- Es un reporte aparte del preventivo, con su propio folio. En la tarjeta del EXIAS preguntar si se hizo preventivo, actualización o ambos.
+- Un pendiente de software sin serie en `claves` no se puede ligar por serie: avisar a Arturo.
