@@ -2272,7 +2272,7 @@ async function syncPerfil(){if(!sb||!USER||!(PFD.datos||PFD.firma||PFD.fav))retu
   var r=await sb.from("perfiles").update(u).eq("id",USER.id);if(r.error)throw r.error;PFD={};LS.del("nb_pf_dirty")}
 window.NBfav=function(){dirty("fav");setTimeout(sync,50)};
 /* al volver a la app: trae lo cambiado en otro aparato (cada 30 s como máximo) */
-var lastVis=Date.now();document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible"||!USER||Date.now()-lastVis<3e4)return;lastVis=Date.now();loadPerfil();try{loadPrev()}catch(e){}});
+var lastVis=Date.now();document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible"||!USER||Date.now()-lastVis<3e4)return;lastVis=Date.now();loadPerfil();checkBase();try{loadPrev()}catch(e){}});
 function applyPerfil(){try{cambCard()}catch(e){}try{prevCard();loadPrev()}catch(e){}var P=PERF||{};window.NB_SUC=str(P.sucursal);
   /* check lists (desinstalación y descontaminación): si ya hay firma en el perfil y aún no sale la casilla, se rearman */
   try{if(window.evYo&&window.FIRMA&&FIRMA.get()&&G("k1_yo")&&!G("k1_yo_s"))evYo()}catch(e){}
@@ -2338,7 +2338,9 @@ function openPerfil(first){if(first&&(!str((PERF||{}).nombre)||!str((PERF||{}).s
     if(!n.nombre){msg.textContent="Escribe tu nombre.";msg.className="nbm er";return}if(!n.sucursal){msg.textContent="Elige tu sucursal.";msg.className="nbm er";su.focus();return}
     PERF=n;LS.set("nb_perfil",PERF);dirty("datos");applyPerfil();sv.disabled=true;msg.className="nbm";msg.textContent="Guardando…";
     try{await syncPerfil();msg.textContent="Perfil guardado en tu cuenta.";msg.className="nbm ok"}catch(e){msg.textContent=isNet(e)?"Guardado en el teléfono; se sube a tu cuenta cuando haya señal.":"Guardado en el teléfono. No se pudo subir: "+((e&&e.message)||e);msg.className="nbm"}sv.disabled=false});
-  var rb=btn(null,"Revisar si hay base nueva",async function(){if(!navigator.onLine)return toast("Sin señal.","er");rb.disabled=true;await loadBase(false,true);rb.disabled=false;if(!G("nb_base"))toast("La base del teléfono está al día.")});
+  var rb=btn(null,"Revisar si hay base nueva",async function(){if(!navigator.onLine)return toast("Sin señal.","er");rb.disabled=true;var x=await loadBase(false,true);
+    if(x==="nueva"||(x==="igual"&&G("nb_base"))){toast("Base nueva descargada. Abriendo…","ok");setTimeout(function(){abrirBase()},900);return}
+    rb.disabled=false;if(x==="igual")toast("La base del teléfono está al día.","ok");else toast("No se pudo revisar la base. Inténtalo otra vez.","er",5000)});
   var out=btn("nbout","Cerrar sesión",function(){salir(out)});
   var pw1=el("input"),pw2=el("input"),pm=el("p","nbm");pw1.type=pw2.type="password";pw1.autocomplete=pw2.autocomplete="new-password";pw1.placeholder="Contraseña nueva (mínimo 8)";pw2.placeholder="Repite la contraseña nueva";
   var pb=btn(null,"Cambiar contraseña",async function(){var a=pw1.value;pm.className="nbm er";
@@ -2398,17 +2400,28 @@ async function bloquear(){LOGINMSG="Tu cuenta fue dada de baja. Si crees que es 
   var o=document.querySelector(".nbo");if(o){o.remove();document.body.style.overflow=""}showLogin()}
 function entrar(u,fresh){USER=u;checkActivo();var w=G("nb_in");if(w)w.remove();document.body.classList.remove("nbin-on");
   if(PERF&&PERF.email&&u.email&&PERF.email!==u.email){PERF=null;LS.del("nb_prev");PREV=null;LS.del("nb_perfil");LS.del("nb_pf_dirty");PFD={}}
-  applyPerfil();badge();loadPerfil();loadBase(fresh);loadCamb(true);sendCamb();sync()}
+  applyPerfil();badge();loadPerfil();checkBase();loadCamb(true);sendCamb();sync()}
 
 /* ---------- base desde base_datos ---------- */
+/* 22 dic: al abrir o volver a la app pregunta solo la fecha de la base (consulta chica) y la baja nada más si cambió; antes esperaba 6 horas.
+   Si estás en Inicio sin nada abierto, la usa de inmediato; si estás llenando algo, avisa y deja el botón en Inicio. */
+var BCK=0;
+async function checkBase(){if(!NB_BASE.ok)return loadBase(true);if(!sb||!USER||!navigator.onLine||Date.now()-BCK<3e4)return;BCK=Date.now();
+  try{var r=await sb.from("base_datos").select("clave,actualizado").order("clave",{ascending:true});if(r.error||!(r.data||[]).length)return;
+    var v=hsh(JSON.stringify(r.data));if(v===LS.get("nb_base_v"))return;var x=await loadBase(false,true);if(x==="nueva"||x==="igual")LS.set("nb_base_v",v);if(x==="nueva")usarBase()}catch(e){}}
+function libre(){var h=G("home"),a=document.activeElement;return !!(h&&!h.classList.contains("hide")&&h.offsetParent!==null&&!document.querySelector(".nbo,#nb_in,#rd_rev")&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))}
+/* no recarga a media subida de un reporte: espera a que termine (máximo 20 s) */
+function abrirBase(si){var n=0;(function f(){if(busy&&n++<40)return setTimeout(f,500);if(busy||(si&&!si()))return baseMsg("Hay una base nueva de hospitales y equipos.",function(){location.reload()});location.reload()})()}
+function usarBase(){if(libre()){baseMsg("Equipos nuevos en la base. Actualizando…");setTimeout(function(){abrirBase(libre)},700)}
+  else toast("Hay equipos nuevos en la base. Al volver a Inicio toca «Usarla ahora».",null,6000)}
 async function loadBase(fresh,force){if(NB_BASE.ok&&!force&&Date.now()-(LS.get("nb_base_t")||0)<6*36e5)return;if(!sb||!USER||!navigator.onLine){if(!NB_BASE.ok)baseMsg("Sin señal: la base de hospitales y equipos se baja la primera vez que entres con internet.");return}
   try{var r=await sb.from("base_datos").select("clave,contenido");if(r.error)throw r.error;var o={},n=0;(r.data||[]).forEach(function(x){if(BASEK.indexOf(x.clave)>=0&&x.contenido){o[x.clave]=x.contenido;n++}});
     if(!n){if(!NB_BASE.ok)baseMsg("La base todavía no está cargada en el servidor. Mientras tanto, captura los equipos a mano.");return}
-    LS.set("nb_base_t",Date.now());var s=JSON.stringify(o),h=hsh(s);if(h===LS.get("nb_base_h")&&NB_BASE.ok)return;
+    LS.set("nb_base_t",Date.now());var s=JSON.stringify(o),h=hsh(s);if(h===LS.get("nb_base_h")&&NB_BASE.ok)return "igual";
     try{localStorage.setItem("nb_base",s)}catch(e){baseMsg("No hay espacio en el teléfono para guardar la base.");return}LS.set("nb_base_h",h);
     var tried=false;try{tried=sessionStorage.getItem("nb_rl")==="1"}catch(e){}
     if(!NB_BASE.ok&&!tried){try{sessionStorage.setItem("nb_rl","1")}catch(e){}baseMsg("Base descargada. Abriendo…");setTimeout(function(){location.reload()},400);return}
-    baseMsg("Hay una base nueva de hospitales y equipos.",function(){location.reload()})}
+    baseMsg("Hay una base nueva de hospitales y equipos.",function(){location.reload()});return "nueva"}
   catch(e){if(!NB_BASE.ok)baseMsg(isNet(e)?"Sin señal: la base se baja cuando haya internet.":"No se pudo bajar la base: "+((e&&e.message)||e))}}
 function baseMsg(t,act){var c=G("nb_base");if(!c){var home=G("home");if(!home)return;c=el("div","c nbb");c.id="nb_base";home.insertBefore(c,home.firstChild)}c.textContent="";c.append(el("p",null,t));if(act)c.append(btn("pri","Usarla ahora",act))}
 
