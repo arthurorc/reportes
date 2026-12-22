@@ -1618,8 +1618,21 @@ function auto(f){var B=sbarB(f),c=FS[f],cv=G(c.p+c.sig);secs(f).forEach(function
 var NEED={A:[["fe","Fecha"],["ti","Tipo de servicio"],["mo","Motivo de visita"],["rp","Reportado por"],["pr","Procedimiento"],["un","Nombre del especialista"],["ue","Número de empleado"]],
           B:[["fe","Fecha del reporte"],["rp","Persona que realiza el reporte"],["ds","Descripción de la falla"],["fa","Fecha de atención"],["un","Nombre del especialista"]],
           D:[["fe","Fecha"],["ti","Tipo de servicio"],["mo","Motivo de la visita"],["pr","Procedimientos realizados"],["un","Nombre del especialista"]]};
+/* 22 dic: captura manual llena pero sin tocar «Usar estos datos»: se confirma sola al seguir con otra sección o al tocar Generar PDF.
+   Si el hospital no tiene contacto guardado, se respeta lo que el técnico ya había escrito (antes se borraba). */
+var MUV={};
+function manOk(f){var p=FS[f].p,x=G(p+"mx");return !!(x&&!x.classList.contains("hide")&&val(p+"q")&&val(p+"mq")&&val(p+"mh"))}
+function manUse(f,t){if(lock||!manOk(f))return false;var y=t&&t.getBoundingClientRect?t.getBoundingClientRect().top:null;G(FS[f].p+"mu").click();
+  if(y!==null&&t.isConnected){var d=t.getBoundingClientRect().top-y;if(Math.abs(d)>1)window.scrollBy(0,d)}return true}
+FK.forEach(function(f){var p=FS[f].p,F=G(f),mu=G(p+"mu"),q=G(p+"q"),K=["rp","jl","te","mm"];if(!F||!mu||!q)return;MUV[f]={};
+  F.addEventListener("input",function(e){if(e.target===q){MUV[f]={};return}K.forEach(function(k){if(e.isTrusted&&e.target.id===p+k)MUV[f][k]=e.target.value})},true);
+  mu.addEventListener("click",function(){var c=MUV[f];K.forEach(function(k){var e=G(p+k);if(e&&c[k]&&!e.value.trim())setv(p+k,c[k])})});
+  var out=function(e){var t=e.target;return t&&t.closest&&!q.closest(".c").contains(t)?t:null};
+  F.addEventListener("click",function(e){var t=out(e);if(t)manUse(f,t)},true);
+  F.addEventListener("focusin",function(e){var t=out(e);if(t)setTimeout(function(){manUse(f,t)},350)})});
 function need(f){var p=FS[f].p,g=G(p+"go"),L=[],B=sbarB(f);if(!g||!g.disabled)return L;
-  if(B[0]&&!B[0].classList.contains("ok")){var id=[p+"q",p+"mq",p+"mh"].filter(function(i){var e=G(i);return e&&!hid(e.closest(".hide")||e)&&!e.value.trim()})[0]||p+"q";L.push(["Equipo: "+(id===p+"q"?"número de serie":id===p+"mq"?"equipo":"hospital"),id])}
+  if(manOk(f))L.push(["Equipo: toca «Usar estos datos»",p+"mu"]);
+  else if(B[0]&&!B[0].classList.contains("ok")){var id=[p+"q",p+"mq",p+"mh"].filter(function(i){var e=G(i);return e&&!hid(e.closest(".hide")||e)&&!e.value.trim()})[0]||p+"q";L.push(["Equipo: "+(id===p+"q"?"número de serie":id===p+"mq"?"equipo":"hospital"),id])}
   NEED[f].forEach(function(a){var e=G(p+a[0]);if(!e||String(e.value||"").trim())return;if(f==="A"&&a[0]==="mo"&&val("a_ti")!=="MANTENIMIENTO CORRECTIVO"&&val("a_ti")!=="SEGUIMIENTO")return;L.push([a[1],p+a[0]])});
   if(!L.length)L.push([g.textContent.replace(/^Falta:\s*/,"")||"Revisa los datos",null]);return L}
 function goTo(f,id){var e=id&&G(id);if(!e)return;var sec=e.closest(".c");if(sec&&sec.classList.contains("rz"))setZ(f,sec,false);var t=e.type==="hidden"&&e.nextElementSibling?e.nextElementSibling:e;t.scrollIntoView({block:"center"});try{(t===e?e:t.querySelector("select")||e).focus({preventScroll:true})}catch(x){}}
