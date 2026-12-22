@@ -45,7 +45,7 @@ Agenda semanal, avisos al teléfono, inventario de refacciones, mejoras de Mi pe
 
 ### Ideas menores pendientes
 - Ficha del equipo: agregar refacciones cambiadas (casi no se capturan hoy: 3 de 59 reportes).
-- La base de equipos se refresca cada 6 h (se dejó así).
+- La base de equipos ya no espera 6 h: se revisa al abrir o volver a la app (22 dic).
 - Dudas: si el expediente de Evidencias incluye el reporte de servicio.
 
 ## Cómo usar este archivo
