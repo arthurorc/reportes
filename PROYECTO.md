@@ -18,7 +18,7 @@ App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 ### Roles (columna `rol` de `perfiles`)
 - `admin`: todo. `supervisor`: Panel del supervisor (tablero, ficha del equipo, reportes, preventivos, software y por cerrar de todo el equipo), sin Técnicos, autorizar equipos ni Deshacer. Vacío: técnico.
 - `jefe`: rol viejo; la app no le muestra panel. En la base, `es_jefe()` todavía protege `prev_bitacora`, `prev_catalogo` y `prev_visitas`, que la app no usa. Se decidió no tocarlo.
-- 21 dic: el usuario que tenía `jefe` pasó a `supervisor`. Falta que confirme que ya ve la tarjeta «Software».
+- 21 dic: el usuario que tenía `jefe` pasó a `supervisor`. Confirmado: ya ve la tarjeta «Software».
 
 ### Generar reportes por chat
 Se trabaja en otra sesión. No duplicarlo en la sesión de la app.
