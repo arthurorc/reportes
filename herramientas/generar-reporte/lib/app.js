@@ -5,6 +5,9 @@ const fs = require("fs"), path = require("path"), { chromium } = require("playwr
 const { execFileSync } = require("child_process");
 const RAIZ = path.resolve(__dirname, "../../..");
 
+// Arturo pidió su nombre con «ING» en el PDF; el perfil de la app no se toca.
+const conTitulo = n => /^ING\b/i.test(n || "") ? n : "ING " + (n || "");
+
 class App {
   constructor(C) { this.C = C; this.html = fs.readFileSync(path.join(RAIZ, "index.html")); }
   async abrir() { this.nav = await chromium.launch(); return this; }
@@ -15,7 +18,7 @@ class App {
     const user = { id: perfil.id, email: perfil.email, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
     const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
     const sesion = { access_token: `${b64({ alg: "none" })}.${b64({ sub: user.id, exp })}.local`, refresh_token: "local", token_type: "bearer", expires_in: 86400, expires_at: exp, user };
-    const pf = { email: perfil.email, nombre: perfil.nombre, no_empleado: perfil.no_empleado, sucursal: perfil.sucursal, zona: perfil.zona || "", rol: perfil.rol || "" };
+    const pf = { email: perfil.email, nombre: conTitulo(perfil.nombre), no_empleado: perfil.no_empleado, sucursal: perfil.sucursal, zona: perfil.zona || "", rol: perfil.rol || "" };
     const ls = { "nb-auth": sesion, nb_perfil: pf, nb_base: base, nb_base_t: Date.now(), nb_camb: cambios, nb_camb_t: Date.now(), ...extra };
     const ctx = await this.nav.newContext({ serviceWorkers: "block", timezoneId: "America/Mexico_City", locale: "es-MX", viewport: { width: 430, height: 900 } });
     await ctx.addInitScript(o => {

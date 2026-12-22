@@ -60,3 +60,13 @@ Estado al 22 dic 2026:
 - XP-300, solo si se cambió el kit: `03166562001` x1 `FITTING NO. 9-A (44234608)` y `12214873001` x1 `SCS-1000 HAEMATOLOGY CALIBRATOR`; si cambió el calibrador, agregar `SE REALIZA CALIBRACIÓN`.
 - Las listas y kits son un punto de partida: el PDF debe quedar con lo que de verdad se hizo.
 - Ese proyecto fecha los vencidos con el último día hábil de su mes. Aquí NO: va el día real, o esa fecha con nota de que el reporte se elaboró después.
+
+## Flujo aprobado por Arturo (simulado con datos inventados, 21 dic 2026)
+1. Arturo dice el hospital (él decide cuál y en qué orden; no proponerlo). Mostrar la lista corta: equipo, serie, mes que le tocaba, fecha y folio.
+2. Preguntar **equipo por equipo, en una tarjeta (AskUserQuestion)** y solo lo que falte; si no falta nada, no preguntar.
+   - Con kit: sí completo / solo una parte / no se cambió / omitir. Sin confirmar, no se pone.
+   - Vencido: «sé el día» (sin nota) / «no sé el día» (último día hábil del mes con la nota) / «se hace hoy» / «aún no se hace».
+3. Generar y enviar los PDF en un solo archivo, y preguntar en tarjeta si están bien.
+4. Firman en papel. Solo con «ya están firmados, regístralos» y su OK del lote se insertan y se verifican.
+- La fecha de hoy es la de México (`TZ=America/Mexico_City date +%F`), no la del contenedor.
+- El nombre sale con «ING» al inicio en el PDF; lo pone la herramienta, sin cambiar el perfil de la app.
