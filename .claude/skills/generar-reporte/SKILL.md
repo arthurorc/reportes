@@ -51,3 +51,12 @@ Estado al 22 dic 2026:
 - Solo generación, sin reporte real con qué comparar: Biodist instalación y capacitación; Dicipa en los demás tipos.
 - Pendiente: la primera inserción real con esta herramienta.
 - Lo registrado así no entra en «Por cerrar» (foto de la hoja y correo de evidencias).
+
+## Datos del proyecto «preventivos» de Arturo (21 dic 2026)
+- Buscar aquí y en la app antes de preguntar; preguntar solo lo que no esté en ningún lado, de una en una.
+- Preventivos: `"reportadoPor":""` y `"recibe":""` (se llenan en papel); horas solo si las da.
+- Folios consecutivos: proponer el siguiente al último registrado y confirmarlo con Arturo.
+- CM 250, CM 260 y CM 320 (lista aprobada por Arturo): `SE REALIZA MANTENIMIENTO PREVENTIVO CONFORME A MANUAL DE SERVICIO`, `SE REALIZAN PRUEBAS`, `EL EQUIPO QUEDA FUNCIONANDO CORRECTAMENTE`.
+- XP-300, solo si se cambió el kit: `03166562001` x1 `FITTING NO. 9-A (44234608)` y `12214873001` x1 `SCS-1000 HAEMATOLOGY CALIBRATOR`; si cambió el calibrador, agregar `SE REALIZA CALIBRACIÓN`.
+- Las listas y kits son un punto de partida: el PDF debe quedar con lo que de verdad se hizo.
+- Ese proyecto fecha los vencidos con el último día hábil de su mes. Aquí NO: va el día real, o esa fecha con nota de que el reporte se elaboró después.
