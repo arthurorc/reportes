@@ -1470,6 +1470,7 @@ body:not(.rdm) .rdpaste{display:none}
 .rdvf{border-top:1px solid var(--ln);padding:10px 16px 0;background:var(--bg)}
 .rdvb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
 .rdvb button{width:100%;min-height:50px;margin:0;font-size:16px}
+.rdvb button.rdvd{grid-column:1/-1}
 .rdvb button.pri{background:#1553b3;border-color:#1553b3;color:#fff}
 .rdvs{margin:0 0 8px;font-size:14px;color:var(--er);text-align:center}.rdvs:empty{display:none}
 .rdvn{margin:0;padding:8px 16px calc(10px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--mu);text-align:center}
@@ -1777,6 +1778,9 @@ function canSh(D){try{var fl=new File([D.d],D.fn,{type:"application/pdf"});retur
 /* 30 nov: al compartir, el nombre del PDF se copia para pegarlo en el Asunto (el menú de compartir no tiene campo de asunto, ni en iPhone ni en Android) */
 var AVNM="Al compartir se copia el nombre del PDF: en el correo, pégalo en Asunto.";
 function cpNm(fn){var t=String(fn).replace(/\.pdf$/i,"");try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){})}catch(e){}return t}
+/* 22 dic: en Android el menú de compartir no ofrece Descargas ni la USB; se agrega la descarga normal */
+var ANDR=/Android/i.test(navigator.userAgent),DLF={},DLM="Guardado en Descargas.";
+function dlNow(fn,data){var u=URL.createObjectURL(new Blob([data],{type:"application/pdf"})),a=document.createElement("a");a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}
 async function reSave(D){var dl=null;if(window.claude){try{dl=await window.claude.use("downloads")}catch(e){dl=null}}
   if(dl){await dl.save({filename:D.fn,data:D.d});return "PDF guardado de nuevo."}
   if(canSh(D)){try{var t=cpNm(D.fn);await navigator.share({files:[new File([D.d],D.fn,{type:"application/pdf"})],title:t});return ""}catch(e){if(e&&e.name==="AbortError")return ""}}
@@ -1805,10 +1809,11 @@ window.rdOut=function(f,fn,data){CAP={d:data,t:Date.now()};return new Promise(fu
   tt.append(el("b",null,"Revisa el reporte"),el("small",null,fn));h.append(tt);drawPdf(w,data);
   var fix=el("button",null,"Corregir"),sv=el("button","pri",window.claude?"Guardar PDF":(function(){try{return navigator.canShare&&navigator.canShare({files:[new File([data],fn,{type:"application/pdf"})]})}catch(e){return false}})()?"Guardar o compartir":"Guardar PDF");fix.type=sv.type="button";
   fix.onclick=function(){end();CANC[f]=1;var e=new Error("Corregir");e.code="declined";ko(e)};
-  sv.onclick=async function(){sv.disabled=fix.disabled=true;st.textContent="";
-    try{await saveNow(fn,data);try{if(window.rdSaved)window.rdSaved(f,fn,snap(f))}catch(_){}end();ok()}
-    catch(e){sv.disabled=fix.disabled=false;if(e&&(e.name==="AbortError"||e.code==="declined")){st.textContent="No se guardó. Toca «"+sv.textContent+"» otra vez o «Corregir»."}else st.textContent="No se pudo guardar: "+((e&&e.message)||e)}};
-  bb.append(fix,sv);ft.append(st,bb);if(sv.textContent==="Guardar o compartir")ft.append(el("p","rdvn",AVNM));ft.append(el("p","rdvn","Toca el reporte para ampliarlo."));
+  var dw=ANDR&&sv.textContent==="Guardar o compartir"?el("button","rdvd","Descargar PDF"):null;
+  sv.onclick=async function(e){var solo=!!dw&&e&&e.currentTarget===dw,lk=function(v){sv.disabled=fix.disabled=v;if(dw)dw.disabled=v};lk(true);st.textContent="";
+    try{if(solo)dlNow(fn,data);else await saveNow(fn,data);DLF[f]=solo?fn:"";try{if(window.rdSaved)window.rdSaved(f,fn,snap(f))}catch(_){}end();ok()}
+    catch(e){lk(false);if(e&&(e.name==="AbortError"||e.code==="declined")){st.textContent="No se guardó. Toca «"+sv.textContent+"» otra vez o «Corregir»."}else st.textContent="No se pudo guardar: "+((e&&e.message)||e)}};
+  bb.append(fix,sv);if(dw){dw.type="button";dw.onclick=sv.onclick;bb.append(dw)}ft.append(st,bb);if(sv.textContent==="Guardar o compartir")ft.append(el("p","rdvn",AVNM));ft.append(el("p","rdvn","Toca el reporte para ampliarlo."));
   o.append(h,w,ft);document.body.append(o);document.body.style.overflow="hidden"})};
 function doneOpen(f){var D=DONE[f];if(!D)return;doneClose();D.bar=0;var c=FS[f],I=D.i||[];
   var o=el("div","rdz"),p=el("div","rdzp"),b=el("div","rdzb"),hd=el("div","rdzh"),ic=el("div","rdzi","✓"),tt=el("div"),st=el("p","rdzs");o.id="rd_done";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Reporte generado");
@@ -1817,7 +1822,7 @@ function doneOpen(f){var D=DONE[f];if(!D)return;doneClose();D.bar=0;var c=FS[f],
   var mk=function(l,fn,cls){var x=el("button",cls||null,l);x.type="button";x.onclick=fn;return x};
   var after=function(){DONE[f]=null;doneClose()};
   b.append(hd,sm);
-  if(D.d){var sv=mk(window.claude||!canSh(D)?"Guardar PDF de nuevo":"Compartir PDF",async function(){sv.disabled=true;st.textContent="";try{st.textContent=await reSave(D)}catch(e){st.textContent=e&&e.code==="declined"?"Descarga cancelada.":"No se pudo guardar: "+((e&&e.message)||e)}sv.disabled=false});b.append(sv);if(!window.claude&&canSh(D))b.append(el("p","rdcm",AVNM))}
+  if(D.d){var sv=mk(window.claude||!canSh(D)?"Guardar PDF de nuevo":"Compartir PDF",async function(){sv.disabled=true;st.textContent="";try{st.textContent=await reSave(D)}catch(e){st.textContent=e&&e.code==="declined"?"Descarga cancelada.":"No se pudo guardar: "+((e&&e.message)||e)}sv.disabled=false});b.append(sv);if(!window.claude&&canSh(D)){if(ANDR){var ds=el("p","rdcm",DLF[f]===D.fn?DLM:"");ds.setAttribute("role","status");b.append(mk("Descargar PDF",function(){try{dlNow(D.fn,D.d);ds.textContent=DLM}catch(e){ds.textContent="No se pudo descargar: "+((e&&e.message)||e)}}),ds)}b.append(el("p","rdcm",AVNM))}}
   var nx=[].slice.call(document.querySelectorAll("#"+c.p+"sis button"));
   if(nx.length)b.append(mk(nx.length===1?nx[0].textContent.replace(/^Reporte del s/,"S"):"Siguiente módulo",function(){after();if(view()!==f)go(f);if(nx.length===1)nx[0].click();else setTimeout(function(){G(c.p+"sis").scrollIntoView({behavior:"smooth",block:"center"})},200)}));
   var g2=el("div","rdz2"),h=I[2],H=MAIN&&h?hosp():{};
