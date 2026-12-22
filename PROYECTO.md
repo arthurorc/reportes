@@ -17,7 +17,8 @@ App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 - Captura manual (A, B y D): si ya hay serie, equipo y hospital, se confirma sola al pasar a otra sección o al tocar «Generar PDF»; no borra el contacto escrito si el hospital no tiene uno registrado.
 - Base de equipos (22 dic): se agregaron a `base_datos` (`db_a` y `db_b`) 156 equipos del programa de preventivos que faltaban (158 renglones). No se quitaron los viejos. Quedan 8 equipos con serie dudosa sin agregar.
 - Pendiente (pospuesto por el usuario): código de alta para crear cuenta; hoy basta con que el correo esté autorizado.
-- Último commit publicado: `1114f07` (anterior, para regresar: `34c8f7c`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
+- Captura manual (A y D): también pide dirección, ciudad y C.P. (y en D ubicación y teléfono); se llenan solos si el hospital está en la base. La barra avisa cuáles van vacíos, sin bloquear. Al reabrir un borrador ya no se borran.
+- Último commit publicado: `50dea90` (anterior, para regresar: `1114f07`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
 
 ### Roles (columna `rol` de `perfiles`)
 - `admin`: todo. `supervisor`: Panel del supervisor (tablero, ficha del equipo, reportes, preventivos, software y por cerrar de todo el equipo), sin Técnicos, autorizar equipos ni Deshacer. Vacío: técnico.
