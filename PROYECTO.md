@@ -13,7 +13,8 @@ App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 - Tablero gerencial y Ficha del equipo (solo admin y supervisores).
 - Pegar correo IMSS: botón de portapapeles, confirmación corta, pendientes como tarjeta del Inicio.
 - Panel (admin y supervisor): tarjeta «Software» con la lista de actualizaciones de software (Exias): hospital, serie, ingeniero y estatus. Solo consulta. Sale de `preventivos` con `tipo='software'`.
-- Último commit publicado: `572b7a6` (anterior, para regresar: `0ed3466`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
+- Preventivos también para químicos: columna `preventivos.quim_email` (solo `tipo='prev'`). Cada preventivo tiene ingeniero (`email`) y químico; si uno lo cierra, se cierra para ambos. El avance del panel se cuenta por ingeniero. Reparto por hospital tomado del Excel de guardias 2026 (hoja «Clientes Asignados», Bienestar/Laboratorio); Alto Lucero no venía y se asignó con el químico de Xalapa. Si se cargan preventivos nuevos, hay que llenar también `quim_email`.
+- Último commit publicado: `34c8f7c` (anterior, para regresar: `572b7a6`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
 
 ### Roles (columna `rol` de `perfiles`)
 - `admin`: todo. `supervisor`: Panel del supervisor (tablero, ficha del equipo, reportes, preventivos, software y por cerrar de todo el equipo), sin Técnicos, autorizar equipos ni Deshacer. Vacío: técnico.
