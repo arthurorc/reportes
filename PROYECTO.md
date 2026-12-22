@@ -19,7 +19,8 @@ App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 - Pendiente (pospuesto por el usuario): código de alta para crear cuenta; hoy basta con que el correo esté autorizado.
 - Captura manual (A y D): también pide dirección, ciudad y C.P. (y en D ubicación y teléfono); se llenan solos si el hospital está en la base. La barra avisa cuáles van vacíos, sin bloquear. Al reabrir un borrador ya no se borran.
 - Base de equipos en los teléfonos: al abrir o volver a la app (`checkBase`) se compara `base_datos.actualizado` y se baja solo si cambió; en Inicio se usa sola, llenando un reporte solo avisa. Al cambiar `base_datos` hay que actualizar también `actualizado`, o los teléfonos no se enteran.
-- Último commit publicado: `c37391f` (anterior, para regresar: `50dea90`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
+- «Corregir datos» (bajo la placa, en A, B, D y E): equipo, hospital, área/sección se cambian aunque vengan de la base; vale solo para ese reporte (PDF, registro y borrador, campo `fx`), la base no cambia. La serie no se corrige ahí. Campos nuevos: `a_ub`, `a_te`, `d_es`.
+- Último commit publicado: `028866f` (anterior, para regresar: `c37391f`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
 
 ### Roles (columna `rol` de `perfiles`)
 - `admin`: todo. `supervisor`: Panel del supervisor (tablero, ficha del equipo, reportes, preventivos, software y por cerrar de todo el equipo), sin Técnicos, autorizar equipos ni Deshacer. Vacío: técnico.
