@@ -5,14 +5,23 @@ Reglas: probar con Playwright → commit en la rama `claude/app-modifications-je
 
 App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 
-## Estado (20 dic 2026)
+## Estado (21 dic 2026)
 
 ### Terminado y publicado
 - Rediseño completo: Inicio, menú, Nuevo reporte (busca por serie, equipo u hospital), Preventivos, Por cerrar, Mis reportes, Panel admin, Técnicos, Respaldo, íconos.
 - Formatos: frases rápidas vacías (cada quien las suyas) y «Más opciones» para campos poco usados.
 - Tablero gerencial y Ficha del equipo (solo admin y supervisores).
 - Pegar correo IMSS: botón de portapapeles, confirmación corta, pendientes como tarjeta del Inicio.
-- Último commit publicado: `0ed3466`.
+- Panel (admin y supervisor): tarjeta «Software» con la lista de actualizaciones de software (Exias): hospital, serie, ingeniero y estatus. Solo consulta. Sale de `preventivos` con `tipo='software'`.
+- Último commit publicado: `572b7a6` (anterior, para regresar: `0ed3466`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
+
+### Roles (columna `rol` de `perfiles`)
+- `admin`: todo. `supervisor`: Panel del supervisor (tablero, ficha del equipo, reportes, preventivos, software y por cerrar de todo el equipo), sin Técnicos, autorizar equipos ni Deshacer. Vacío: técnico.
+- `jefe`: rol viejo; la app no le muestra panel. En la base, `es_jefe()` todavía protege `prev_bitacora`, `prev_catalogo` y `prev_visitas`, que la app no usa. Se decidió no tocarlo.
+- 21 dic: el usuario que tenía `jefe` pasó a `supervisor`. Falta que confirme que ya ve la tarjeta «Software».
+
+### Generar reportes por chat
+Se trabaja en otra sesión. No duplicarlo en la sesión de la app.
 
 ### Esperando a otros (no avanzar sin respuesta)
 - **Power Automate**: ¿tengo permiso para crear flujos? ¿licencia premium (disparador HTTP)? Pregunta a TI/jefe enviada: pendiente de respuesta.
