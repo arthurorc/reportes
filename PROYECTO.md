@@ -25,6 +25,10 @@ Diseño propuesto: al firmar un reporte con folio IMSS, la app manda los datos; 
 Pasos: 1) permisos y licencia → 2) flujo de prueba sobre una copia de la lista → 3) la app manda datos → 4) piloto con 2 técnicos → 5) todos.
 Duda abierta: qué hace hoy el robot al «Aprobar» (no se revisaron los flujos).
 
+### Widgets de iPhone (rama `claude/widgets`, pausado)
+- `widget-preventivos/`: «Preventivos del mes», solo datos de ejemplo.
+- Arturo prefiere el anterior «Mis preventivos» (artefacto J1HSq2WYnLqTRHYi4Ca8MX, usa conector Supabase). Pendiente: por qué no aparece al agregarlo en el iPhone.
+
 ### Descartado
 Agenda semanal, avisos al teléfono, inventario de refacciones, mejoras de Mi perfil/inicio de sesión.
 
