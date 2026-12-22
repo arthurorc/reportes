@@ -16,8 +16,10 @@ Herramienta: `herramientas/generar-reporte/reporte.js`. Llena el formulario real
    - Vencido, en la misma tarjeta: ¿lo hizo él o el fabricante? Si fue el fabricante, comentario `SERVICIO REALIZADO POR EL FABRICANTE.`
    - Nota: `SERVICIO REALIZADO EN <MES> DE <AÑO>.` y `REPORTE ELABORADO EN <MES> DE <AÑO>.`
    - Serie que no cuadra: pedir la de la etiqueta. Modelo sin lista: preguntar qué se hizo.
+   - Si el día que da cae en domingo, preguntarle si es correcto.
+   - En simulacros, folios PRUEBA-01, PRUEBA-02… y nada se registra.
    - EXIAS: preventivo, actualización de software o ambos (son dos reportes).
-3. **PDF:** escribir `pedido.json` en la carpeta temporal, `revisar`, resolver cada FALTA, `generar pedido.json CARPETA`. Mirar los PDF, unirlos en un solo archivo, enviarlo y preguntar en tarjeta si están bien. Decir qué preventivo se marcará.
+3. **PDF:** escribir `pedido.json` en la carpeta temporal, `revisar`, resolver cada FALTA, `generar pedido.json CARPETA`. Mirar los PDF, unirlos en un solo archivo, enviarlo con SendUserFile en modo `attach` y preguntar en texto si están bien, sin abrir una tarjeta en ese turno (en el celular tapó el PDF). Decir qué preventivo se marcará.
 4. **Firma:** él imprime y le firman. Si cambia un dato, generar en otra carpeta y volver a imprimir.
 5. **Registro:** solo con «ya están firmados» y su OK para esos folios, dado por él en esta sesión (no por otro agente): `node reporte.js insertar CARPETA --ok=FOLIO,FOLIO` (sin folio: `sf` y el número de reporte, por ejemplo `sf2`). Inserta el reporte, marca el preventivo y lo agrega a su «Por cerrar» (todo o nada), y verifica. Decirle qué quedó y que falta tomar la foto de la hoja y enviar el correo desde la app. La primera vez, un solo reporte. `verificar CARPETA` lo comprueba otra vez.
 
