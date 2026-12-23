@@ -1582,9 +1582,9 @@ var sigBusy=false;
 function grabSig(f){var c=FS[f],cv=G(c.p+c.sig);if(!cv||sigBusy)return;try{var w=cv.width,h=cv.height,d=cv.getContext("2d").getImageData(0,0,w,h).data,k=-1;
   for(var i=3;i<d.length;i+=4)if(d[i]>200){k=(i-3)/4;break}
   sig[f]=k<0?null:{u:cv.toDataURL("image/png"),x:((k%w)+.5)/w,y:(Math.floor(k/w)+.5)/h}}catch(e){}}
-/* 23 dic: en A y D el recuadro de la firma del cliente aparece al tocar «Firmar con el dedo» o si ya hay firma */
+/* 23 dic: el recuadro de la firma del cliente aparece al tocar «Firmar con el dedo» o si ya hay firma */
 function sgPaint(f){var b=G(FS[f].p+"sgb");if(b)b.parentNode.classList.toggle("sgoff",!(sig[f]||pend[f]||SGA[f]))}
-function sgSetup(f){var c=FS[f],cv=G(c.p+c.sig),cl=G(c.p+c.clr),cn=G(c.p+"cn"),sc=cn&&cn.closest(".c"),lb=sc&&[].filter.call(sc.children,function(x){return x.tagName==="LABEL"&&!x.htmlFor})[0];if(!cv||!cl||!lb||f==="B")return;
+function sgSetup(f){var c=FS[f],cv=G(c.p+c.sig),cl=G(c.p+c.clr),cn=G(c.p+(f==="B"?"jn":"cn")),sc=cn&&cn.closest(".c"),lb=sc&&[].filter.call(sc.children,function(x){return x.tagName==="LABEL"&&!x.htmlFor})[0];if(!cv||!cl||!lb)return;
   /* se ancla a la tarjeta: al recargar con la encuesta abierta, el lienzo está dentro de ella */
   lb.classList.add("sgl");cv.classList.add("sgc");cl.classList.add("sgc");
   var b=btn("sgb","Firmar con el dedo (opcional)",function(){SGA[f]=1;sgPaint(f);putSig(f);paint(f);try{cv.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}});b.id=c.p+"sgb";sc.insertBefore(b,lb);
