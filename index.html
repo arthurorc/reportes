@@ -2317,7 +2317,8 @@ body.nbin-on{overflow:hidden}
 .nbt.er{background:#8e1c1c}
 .nbdel{background:none!important;border:1.5px solid var(--ln)!important;color:#c62828!important}
 .nbdel.on{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
-:root:not([data-theme="light"]) .nbdel:not(.on){color:#ff8a80!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nbdel:not(.on){color:#ff8a80!important}}
+:root[data-theme="dark"] .nbdel:not(.on){color:#ff8a80!important}
 .rdpb5{flex-wrap:wrap}
 .nbfull{flex-basis:100%;margin:2px 0 0}
 /* paneles desde arriba (26 nov) */
