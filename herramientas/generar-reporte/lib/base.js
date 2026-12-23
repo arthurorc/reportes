@@ -18,6 +18,8 @@ const leer = q => pedir(API + "/read-only", q);
 const escribir = q => pedir(API, q);
 const lit = v => v == null ? "null" : "'" + String(v).replace(/'/g, "''") + "'";
 const norm = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); // igual que public.norm_serie
+// 03474 y 3474 son el mismo equipo: el calendario y la app no escriben igual los ceros iniciales.
+const mismaSerie = (a, b) => { const c = s => norm(s).replace(/^0+/, ""); return !!c(a) && c(a) === c(b); };
 
 function cargar() {
   const base = {};
@@ -28,4 +30,4 @@ function cargar() {
   if (!base.db_a || !base.cont) throw new Error("Falta db_a o cont en base_datos");
   return { base, cambios, perfil: adm[0] };
 }
-module.exports = { leer, escribir, lit, norm, cargar };
+module.exports = { leer, escribir, lit, norm, mismaSerie, cargar };

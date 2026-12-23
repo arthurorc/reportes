@@ -1,16 +1,18 @@
 "use strict";
 // Traduce un pedido simple a los campos del formulario y lo valida contra la base.
-const { leer, lit, norm } = require("./base");
+const { leer, lit, norm, mismaSerie } = require("./base");
 const TIPOS = ["MANTENIMIENTO PREVENTIVO", "MANTENIMIENTO CORRECTIVO", "INSTALACION", "DESINSTALACION", "CORTESIA", "CAPACITACION", "SEGUIMIENTO"];
 const ALIAS = { BIODIST: "A", IMSS: "B", DICIPA: "D", A: "A", B: "B", D: "D" };
 const NOMBRE = { A: "Biodist", B: "Correctivo IMSS", D: "Dicipa" };
-const CLAVES = ["formato", "serie", "equipo", "area", "hospital", "hospitalActual", "fecha", "folio", "tipo", "procedimiento", "refacciones", "motivo", "reportadoPor", "recibe", "comentarios", "horas", "falla", "horaReporte", "fechaAtencion", "fechaCierre", "campos", "preventivo", "software", "folioRepetidoOk", "duplicadoOk"];
+const CLAVES = ["formato", "serie", "equipo", "area", "hospital", "hospitalActual", "fecha", "folio", "tipo", "procedimiento", "refacciones", "motivo", "reportadoPor", "recibe", "comentarios", "horas", "falla", "horaReporte", "fechaAtencion", "fechaCierre", "campos", "preventivo", "software", "folioRepetidoOk", "duplicadoOk", "fechaReal"];
 const sinAcento = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
 const nz = s => String(s).toUpperCase().replace(/\s+/g, ""); // como busca la serie el formulario
 const hoyMx = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City" }).format(new Date());
 const esFecha = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "") && !isNaN(Date.parse(s)) && new Date(s + "T00:00:00Z").toISOString().slice(0, 10) === s;
 const masUnMes = f => { // to_char(fecha + interval '1 month','YYYY-MM')
   let [a, m] = f.split("-").map(Number); m++; if (m > 12) { m = 1; a++; } return a + "-" + String(m).padStart(2, "0"); };
+// último día hábil (lunes a viernes) de un mes AAAA-MM
+const ultimoHabil = mes => { const [a, m] = mes.split("-").map(Number), d = new Date(Date.UTC(a, m, 0)); while ([0, 6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); };
 
 function resolver(p, i, C) {
   const E = [], A = [], r = { n: i + 1, pedido: p, errores: E, avisos: A };
@@ -28,11 +30,12 @@ function resolver(p, i, C) {
   // equipo
   const D = C.base["db_" + f.toLowerCase()] || { e: [], h: {} };
   let L = D.e.filter(x => nz(x[3]) === nz(p.serie));
+  if (!L.length) { L = D.e.filter(x => mismaSerie(x[3], p.serie)); if (L.length) A.push(`La app escribe la serie como ${L[0][3]}`); }
   if (p.hospital) { const h = sinAcento(p.hospital), ex = L.filter(x => sinAcento(x[0]) === h); L = ex.length ? ex : L.filter(x => sinAcento(x[0]).includes(h)); }
   if (p.equipo) { const e = norm(p.equipo), m = L.filter(x => norm(x[2]) === e); if (m.length) L = m; else if (L.length) E.push(`La serie ${p.serie} está en la base como ${L[0][2]}, no como ${p.equipo}`); }
   if (L.length > 1) E.push("La serie está en varios lugares, indica hospital y equipo: " + L.map(x => x[0] + " · " + x[2]).join(" | "));
   else if (L.length === 1) r.eq = L[0];
-  else if (p.equipo && p.hospital && !D.e.some(x => nz(x[3]) === nz(p.serie))) { r.eq = [p.hospital.toUpperCase(), (p.area || "").toUpperCase(), p.equipo.toUpperCase(), p.serie.toUpperCase()]; r.manual = true; A.push("La serie no está en la base de este formato: se captura a mano"); }
+  else if (p.equipo && p.hospital && !D.e.some(x => mismaSerie(x[3], p.serie))) { r.eq = [p.hospital.toUpperCase(), (p.area || "").toUpperCase(), p.equipo.toUpperCase(), p.serie.toUpperCase()]; r.manual = true; A.push("La serie no está en la base de este formato: se captura a mano"); }
   else {
     const cerca = D.e.filter(x => norm(x[3]).includes(norm(p.serie)) || (norm(x[3]).length > 4 && norm(p.serie).includes(norm(x[3])))).slice(0, 5);
     E.push("No encontré esa serie" + (p.hospital ? " en ese hospital" : "") + (cerca.length ? "; parecidas: " + cerca.map(x => `${x[3]} (${x[2]}, ${x[0]})`).join(" | ") : ""));
@@ -48,6 +51,8 @@ function resolver(p, i, C) {
   // campos del formulario
   const x = f.toLowerCase() + "_", v = {}, lineas = t => Array.isArray(t) ? t.join("\n") : t;
   const pon = (k, val) => { if (val !== undefined && val !== null) v[x + k] = String(val); };
+  if (tipo === "MANTENIMIENTO PREVENTIVO" && esFecha(p.fecha) && p.fecha.slice(0, 7) < hoyMx().slice(0, 7) && p.fecha === ultimoHabil(p.fecha.slice(0, 7)) && !p.fechaReal && !/ELABORADO/.test(sinAcento([].concat(p.comentarios || "").join(" "))))
+    E.push("La fecha es el último día hábil de un mes pasado: pon «fechaReal»: true si Arturo dijo que se hizo ese día, o la nota de REPORTE ELABORADO en «comentarios»");
   pon("q", r.eq ? r.eq[3] : p.serie); pon("fe", p.fecha);
   if (f === "B") {
     if (!p.falla) E.push("Falta la descripción de la falla y lo que se hizo («falla»)");
@@ -128,7 +133,7 @@ function repetidos(R) {
       if (m.length) (r.pedido.folioRepetidoOk ? r.avisos : r.errores).push(`Folio ${r.folio}: ` + m.join("; "));
     } else if (r.pedido.folio === "") r.avisos.push("Va sin folio");
     if (!r.eq || !esFecha(r.fecha) || !r.tipo) return;
-    const d = leer(`select folio,fecha from public.reportes where borrado is null and public.norm_serie(serie)=${lit(norm(r.eq[3]))} and tipo_servicio=${lit(r.tipo)} and fecha between date ${lit(r.fecha)}-3 and date ${lit(r.fecha)}+3`);
+    const d = leer(`select folio,fecha from public.reportes where borrado is null and ltrim(public.norm_serie(serie),'0')=ltrim(${lit(norm(r.eq[3]))},'0') and tipo_servicio=${lit(r.tipo)} and fecha between date ${lit(r.fecha)}-3 and date ${lit(r.fecha)}+3`);
     if (d.length) (r.pedido.duplicadoOk ? r.avisos : r.errores).push("Ya hay un reporte del mismo equipo y tipo en esas fechas: " + d.map(x => `folio ${x.folio || "s/f"} del ${x.fecha}`).join(", "));
     if (R.some((x, j) => j < i && x.eq && norm(x.eq[3]) === norm(r.eq[3]) && x.tipo === r.tipo && x.fecha === r.fecha)) r.errores.push("El mismo servicio viene dos veces en el lote");
   });
@@ -138,4 +143,4 @@ function preparar(lista, C) {
   const R = lista.map((p, i) => resolver(p, i, C));
   repetidos(R); preventivos(R); return R;
 }
-module.exports = { preparar, resolver, NOMBRE, hoyMx };
+module.exports = { preparar, resolver, NOMBRE, hoyMx, sinAcento, ultimoHabil };
