@@ -2951,6 +2951,9 @@ function openAdm(){if(!isSup())return;var old=document.querySelector(".nbo");if(
       el("p","nbn","«Último» es el día en que se subió, no la fecha del reporte."),btn("lk","Ver por tipo de servicio ›",function(){go("res")}));box.append(c)}
   /* 23 dic · reportes por día, por formato, hospitales y equipos (venían del tablero de Claude) */
   var FMT=[["A","Biodist","1"],["B","IMSS Bienestar","2"],["D","Dicipa","3"],["E","Instalación","4"],["?","Otro","5"]];
+  /* mismo hospital escrito de dos formas: solo se junta en las listas del Tablero, el reporte guardado no cambia */
+  var HMIS={"HRAE VERACRUZ":"HOSPITAL DE ALTA ESPECIALIDAD DE VERACRUZ"};
+  function hosU(h){h=str(h).replace(/\s+/g," ").trim();return HMIS[nz(h)]||h}
   function plu(n,a){return n+" "+a+(n===1?"":"s")}
   function masCorta(c,L,n,pinta){var h=el("div"),b;c.append(h);pinta(h,L.slice(0,n));if(L.length>n){b=btn("lk","Ver todos ("+L.length+") ›",function(){h.textContent="";pinta(h,L);b.remove()});c.append(b)}}
   function tabGraf(){var R=ADM.rep;if(!R.length)return;
@@ -2972,7 +2975,7 @@ function openAdm(){if(!isSup())return;var old=document.querySelector(".nbo");if(
     var dt=el("details"),con=ds.filter(function(d){return D[d]}).reverse();dt.append(el("summary",null,"Ver los números"));var dw=el("div");dw.style.overflowX="auto";dt.append(dw);if(con.length)dw.append(tabla(["Día"].concat(F.map(function(f){return f[1].split(" ")[0]}),["Total"]),con.map(function(d){return {c:[fCorta(d)].concat(F.map(function(f){return D[d][f[0]]||0}),[D[d].t])}})));
     c.append(pl,lee,el("p","nbn","Últimos "+N+" días. Toca un día para ver cuántos fueron. Cuenta el día en que se subió, no la fecha del reporte."),dt);box.append(c);
     var c2=card();c2.classList.add("tbg");c2.append(el("h4","tbh","Reportes por formato"));F.slice().sort(function(a,b){return hay[b[0]]-hay[a[0]]}).forEach(function(f){var n=hay[f[0]],r=el("div","tbr"),t=el("div","tbt"),b=el("b"),q=el("i"),tr=el("div","tbtr"),w=el("i");q.style.background=w.style.background="var(--s"+f[2]+")";w.style.width=Math.max(1,100*n/R.length)+"%";b.append(q,document.createTextNode(f[1]));t.append(b,el("span",null,n+" de "+R.length+" · "+Math.round(100*n/R.length)+"%"));tr.append(w);r.append(t,tr);c2.append(r)});box.append(c2);
-    function junta(campo){var M={};R.forEach(function(r){var n=str(r[campo]).replace(/\s+/g," ")||"Sin dato",k=nz(n),x=M[k]||(M[k]={n:n,t:0,s:{},u:""}),q=sk(r.serie);x.t++;if(q)x.s[q]=1;if(str(r.fecha)>x.u)x.u=str(r.fecha)});return Object.keys(M).map(function(k){var x=M[k];x.q=Object.keys(x.s).length;return x}).sort(function(a,b){return b.t-a.t||a.n.localeCompare(b.n)})}
+    function junta(campo){var M={};R.forEach(function(r){var n=(campo==="hospital"?hosU(r[campo]):str(r[campo]).replace(/\s+/g," "))||"Sin dato",k=nz(n),x=M[k]||(M[k]={n:n,t:0,s:{},u:""}),q=sk(r.serie);x.t++;if(q)x.s[q]=1;if(str(r.fecha)>x.u)x.u=str(r.fecha)});return Object.keys(M).map(function(k){var x=M[k];x.q=Object.keys(x.s).length;return x}).sort(function(a,b){return b.t-a.t||a.n.localeCompare(b.n)})}
     var c3=card();c3.append(el("h4","tbh","Hospitales con más reportes"));masCorta(c3,junta("hospital"),8,function(h,L){h.append(tabla(["Hospital","Reportes","Equipos","Último"],L.map(function(x){return {c:[x.n,x.t,x.q,fCorta(x.u)]}})))});c3.append(el("p","nbn","«Último» es la fecha del servicio."));box.append(c3);
     var c4=card(),E=junta("equipo");c4.append(el("h4","tbh","Equipos más atendidos"));masCorta(c4,E,8,function(h,L){h.append(tabla(["Modelo","Reportes","Equipos","Último"],L.map(function(x){return {c:[x.n,x.t,x.q,fCorta(x.u)]}})))});c4.append(el("p","nbn","«Equipos» son las series distintas de ese modelo."));box.append(c4)}
   function viewTab(){var PV=(PREV||[]).filter(function(x){return (x.tipo||"prev")==="prev"});if(!PV.length){box.append(el("p","nbn","Todavía no hay preventivos cargados."));return}
@@ -2992,9 +2995,9 @@ function openAdm(){if(!isSup())return;var old=document.querySelector(".nbo");if(
     var FL=Object.keys(FR).map(function(q){return FR[q]}).filter(function(g){return g.n>=2}).sort(function(a,b){return b.n-a.n}).slice(0,6);
     var c4=card();c4.append(el("h4","tbh","Fallas repetidas (últimos 30 días)"));if(!FL.length)c4.append(el("div","nbn","Ningún equipo con 2 o más correctivos."));
     FL.forEach(function(g){var b=btn("tbl",null,function(){FK=(eqList().filter(function(x){return x.sr===sk(g.s)})[0]||{}).k||"";go("fic")});b.append(el("b",null,(g.e||"Equipo")+" · "+g.s),el("small",null,(g.hospital||g.h||"")),pillN(g.n+" correctivos","r"));c4.append(b)});box.append(c4);
-    var d60=haceD(60),vis={};ADM.rep.forEach(function(r){var q=nz(r.hospital);if(q&&(!vis[q]||r.fecha>vis[q]))vis[q]=r.fecha});
+    var d60=haceD(60),vis={};ADM.rep.forEach(function(r){var q=nz(hosU(r.hospital));if(q&&(!vis[q]||r.fecha>vis[q]))vis[q]=r.fecha});
     var HS={};L.forEach(function(x){if(!x.hecho_fecha&&x.hospital&&x.mes<=cm)HS[x.hospital]=(HS[x.hospital]||0)+1});
-    var HL=Object.keys(HS).map(function(h){return {h:h,n:HS[h],f:vis[nz(h)]||""}}).filter(function(x){return !x.f||x.f<d60}).sort(function(a,b){return (a.f||"").localeCompare(b.f||"")}).slice(0,6);
+    var HL=Object.keys(HS).map(function(h){return {h:h,n:HS[h],f:vis[nz(hosU(h))]||""}}).filter(function(x){return !x.f||x.f<d60}).sort(function(a,b){return (a.f||"").localeCompare(b.f||"")}).slice(0,6);
     var c5=card();c5.append(el("h4","tbh","Hospitales sin visita en 60 días"));if(!HL.length)c5.append(el("div","nbn","Todos los hospitales con pendientes tuvieron visita reciente."));
     HL.forEach(function(x){var r=el("div","tbl2");r.append(el("b",null,x.h),el("small",null,(x.f?"Última visita hace "+diasDe(x.f)+" días":"Sin reportes en la app")+" · "+x.n+" preventivos pendientes"));c5.append(r)});box.append(c5);if(!TZ)tabGraf();
     box.append(el("p","nbn","Los números salen de los preventivos y reportes guardados en la nube."))}
