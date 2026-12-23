@@ -46,6 +46,13 @@ Duda abierta: qué hace hoy el robot al «Aprobar» (no se revisaron los flujos)
 - `widget-preventivos/`: «Preventivos del mes», solo datos de ejemplo.
 - Arturo prefiere el anterior «Mis preventivos». Pendiente: por qué no aparece al agregarlo en el iPhone.
 
+### Pendientes de datos (22 dic 2026)
+- Tonalapan: hay reportes preventivos repetidos de GEM PREMIER 3500 y COBAS U 411, y un preventivo (COBAS B101) con fecha de cierre distinta a la de su reporte. Falta confirmar cuál vale antes de corregir.
+- Encuesta y archivo .txt: falta el correo de destino y confirmar los valores que aceptan.
+
+### Etiquetas QR y manuales (repo `manuales`)
+- Hay cambios listos sin publicar: Claude no tiene acceso de escritura al repo de la cuenta `biodistmanuales`. Falta instalar ahí la app de Claude o subir el archivo a mano. Mientras tanto el trabajo solo existe en esa sesión.
+
 ### Descartado
 Agenda semanal, avisos al teléfono, inventario de refacciones, mejoras de Mi perfil/inicio de sesión.
 
@@ -87,5 +94,6 @@ El control oficial vive en la app (tabla `preventivos`).
 ### Generar reportes por chat (22 dic 2026)
 Sesión «Generar Reporte», rama `claude/generar-reporte`. Se piden por chat, salen en el PDF de la app para firmar en papel y se registran solo con el OK de Arturo. No duplicarlo en otras sesiones. Instrucciones: [.claude/skills/generar-reporte/SKILL.md](.claude/skills/generar-reporte/SKILL.md). Herramienta: `herramientas/generar-reporte/`.
 - Pendiente: primera prueba real en un hospital, registrando un solo reporte antes que los demás.
-- Pendiente: 8 de los 28 preventivos pendientes de Arturo tienen serie distinta en la base de equipos (5) o no están en ella (3). Manda la etiqueta del equipo; corregir la lista equivocada con OK de Arturo.
-- Límite: lo registrado así no entra en «Por cerrar» (foto de la hoja y correo de evidencias).
+- Pendiente: quedan 8 equipos con serie dudosa entre `preventivos` y la base. Manda la etiqueta; corregir con OK de Arturo.
+- Lo registrado así entra también a «Por cerrar» (probado con datos inventados); la foto y el correo los hace Arturo desde la app.
+- Los PDF ya se imprimen bien (confirmado 22 dic).
