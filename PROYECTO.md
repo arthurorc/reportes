@@ -22,7 +22,9 @@ App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 - «Corregir datos» (bajo la placa, en A, B, D y E): equipo, hospital, área/sección se cambian aunque vengan de la base; vale solo para ese reporte (PDF, registro y borrador, campo `fx`), la base no cambia. La serie no se corrige ahí. Campos nuevos: `a_ub`, `a_te`, `d_es`.
 - Revisión del llenado (22 dic): cambiar hospital o corregir la serie conserva lo escrito por el técnico (`AUV/KEP`, compara contra lo que la app llenó sola). En instalación/desinstalación: otra serie quita el equipo anterior, pregunta por fotos y por reportes en curso, y pasa al reporte los equipos a mano. Campos nuevos: `a_su`, `b_en`, `e_xm`.
 - Android (22 dic): botón «Descargar PDF» en la revisión y en «Reporte generado» (`ANDR`, `dlNow`), porque el menú de compartir no ofrece Descargas ni USB. Cuenta como guardado igual que compartir. El PDF firmado de «Por cerrar» sigue solo con compartir.
-- Último commit publicado: `2d774bc` (anterior, para regresar: `f4eda4e`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
+- Encuesta de satisfacción (23 dic, Biodist y Dicipa; IMSS Bienestar no la lleva en su formato): la contesta el cliente en pantalla aparte (`encOpen`), antes de generar el PDF. Se guarda en `a_enc`/`d_enc` (JSON: cal 1-5, q S/N/X, com). El especialista la ve y la puede borrar, no editar. Llena `ENC_*` y `CLI_COM` del .txt (valores EXCELENTE…, SI/NO/NA: sin confirmar con quien lo recibe). Si la app se cierra, vuelve a la encuesta (`rd_encw`).
+- PDF Biodist: «Regalo» corregido a «Regular» a petición del usuario; avisar a Calidad (PNO-SGC-048-A).
+- Último commit publicado: `5f4f3fd` (anterior, para regresar: `2d774bc`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
 
 ### Roles (columna `rol` de `perfiles`)
 - `admin`: todo. `supervisor`: Panel del supervisor (tablero, ficha del equipo, reportes, preventivos, software y por cerrar de todo el equipo), sin Técnicos, autorizar equipos ni Deshacer. Vacío: técnico.
