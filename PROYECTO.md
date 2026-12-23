@@ -25,7 +25,7 @@ App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 - Encuesta de satisfacción (23 dic, Biodist y Dicipa; IMSS Bienestar no la lleva en su formato): la contesta el cliente en pantalla aparte (`encOpen`), antes de generar el PDF. Se guarda en `a_enc`/`d_enc` (JSON: cal 1-5, q S/N/X, com). El especialista la ve y la puede borrar, no editar. Llena `ENC_*` y `CLI_COM` del .txt (valores EXCELENTE…, SI/NO/NA: sin confirmar con quien lo recibe). Si la app se cierra, vuelve a la encuesta (`rd_encw`).
 - PDF Biodist: «Regalo» corregido a «Regular» a petición del usuario; avisar a Calidad (PNO-SGC-048-A).
 - «Por cerrar», botón Quitar (publicado 23 dic): pregunta «¿Por qué lo quitas?»: «Está bien, ya lo entregué» solo quita la ficha; «Salió mal, lo voy a rehacer» también borra el reporte (`askQuitar`, `NBrep`; la ficha guarda `reps[].ids`). Si no se identifica con certeza pide borrarlo en Mis reportes; si el reporte tiene otra ficha no lo borra.
-- EN ESPERA DE OK, SIN APLICAR: `sql/marcar_preventivo.sql` (la fecha del preventivo sigue a la del reporte y, al borrar un reporte, el rehecho ocupa su lugar); regreso en `sql/marcar_preventivo_regreso.sql`.
+- Aplicado en la base el 23 dic: `sql/marcar_preventivo.sql` (la fecha del preventivo sigue a la del reporte y, al borrar un reporte, el rehecho ocupa su lugar); regreso en `sql/marcar_preventivo_regreso.sql`.
 - Último commit publicado: `5050fc4` (anterior, para regresar: `5f4f3fd`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
 
 ### Roles (columna `rol` de `perfiles`)

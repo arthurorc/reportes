@@ -1,4 +1,4 @@
--- PROPUESTA (23 dic 2026), NO APLICADA. Fecha del preventivo sigue a la del reporte; al borrar un reporte, el rehecho ocupa su lugar. Regreso: marcar_preventivo_regreso.sql
+-- APLICADA el 23 dic 2026 (migración preventivo_sigue_fecha_del_reporte). Fecha del preventivo sigue a la del reporte; al borrar un reporte, el rehecho ocupa su lugar. Regreso: marcar_preventivo_regreso.sql
 CREATE OR REPLACE FUNCTION public.marcar_preventivo()
  RETURNS trigger
  LANGUAGE plpgsql
