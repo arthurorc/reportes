@@ -1530,7 +1530,7 @@ document.addEventListener("focusin",function(e){var t=e.target;if(!t||!/^(INPUT|
   [].forEach.call(document.querySelectorAll(".gh.ghon"),function(x){if(x!==g)x.classList.remove("ghon")});if(g)g.classList.add("ghon")});
 
 /* ---------- 2. borrador automático ---------- */
-var SKIP=/_(un|ue|us|np|hp|oh|hh|xe|xa|xh)$/,lock=0,sig={},pend={},DEF={},tm={};
+var SKIP=/_(un|ue|us|np|hp|oh|hh|xe|xa|xh)$/,lock=0,sig={},pend={},SGA={},DEF={},tm={};
 function fields(f){return [].filter.call(G(f).querySelectorAll("input[id],select[id],textarea[id]"),function(e){return e.type!=="file"&&e.type!=="radio"&&!SKIP.test(e.id)})}
 function radios(f){var o={};[].forEach.call(G(f).querySelectorAll("input[type=radio]:checked"),function(r){if(r.name)o[r.name]=r.value});return o}
 function rowsOf(f){var c=FS[f];return c.rows&&G(c.p+c.rows)?[].slice.call(G(c.p+c.rows).children):[]}
@@ -1582,7 +1582,14 @@ var sigBusy=false;
 function grabSig(f){var c=FS[f],cv=G(c.p+c.sig);if(!cv||sigBusy)return;try{var w=cv.width,h=cv.height,d=cv.getContext("2d").getImageData(0,0,w,h).data,k=-1;
   for(var i=3;i<d.length;i+=4)if(d[i]>200){k=(i-3)/4;break}
   sig[f]=k<0?null:{u:cv.toDataURL("image/png"),x:((k%w)+.5)/w,y:(Math.floor(k/w)+.5)/h}}catch(e){}}
-function putSig(f){var c=FS[f],cv=G(c.p+c.sig),d=pend[f];if(!d||!cv||!cv.getBoundingClientRect().width)return;pend[f]=null;
+/* 23 dic: en A y D el recuadro de la firma del cliente aparece al tocar «Firmar con el dedo» o si ya hay firma */
+function sgPaint(f){var b=G(FS[f].p+"sgb");if(b)b.parentNode.classList.toggle("sgoff",!(sig[f]||pend[f]||SGA[f]))}
+function sgSetup(f){var c=FS[f],cv=G(c.p+c.sig),cl=G(c.p+c.clr),cn=G(c.p+"cn"),sc=cn&&cn.closest(".c"),lb=sc&&[].filter.call(sc.children,function(x){return x.tagName==="LABEL"&&!x.htmlFor})[0];if(!cv||!cl||!lb||f==="B")return;
+  /* se ancla a la tarjeta: al recargar con la encuesta abierta, el lienzo está dentro de ella */
+  lb.classList.add("sgl");cv.classList.add("sgc");cl.classList.add("sgc");
+  var b=btn("sgb","Firmar con el dedo (opcional)",function(){SGA[f]=1;sgPaint(f);putSig(f);paint(f);try{cv.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}});b.id=c.p+"sgb";sc.insertBefore(b,lb);
+  cl.addEventListener("click",function(){SGA[f]=lock?0:1;setTimeout(function(){sgPaint(f)},0)});sgPaint(f)}
+function putSig(f){sgPaint(f);var c=FS[f],cv=G(c.p+c.sig),d=pend[f];if(!d||!cv||!cv.getBoundingClientRect().width)return;pend[f]=null;
   var im=new Image();im.onload=function(){var r=cv.getBoundingClientRect(),o={bubbles:true,cancelable:true,clientX:r.left+d.x*r.width,clientY:r.top+d.y*r.height,pointerId:1,pointerType:"touch",isPrimary:true};
     sigBusy=true;try{cv.dispatchEvent(new PointerEvent("pointerdown",o));cv.dispatchEvent(new PointerEvent("pointerup",o));cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);sig[f]=d}catch(e){}sigBusy=false};im.src=d.u}
 
@@ -1679,7 +1686,7 @@ function summ(f,sec){var c=FS[f],p=c.p,has=function(id){var e=G(id);return e&&se
   if(un&&un.value.trim())L.push(un.value.trim());if(ck)L.push(ck.checked?"con firma":"sin firma");if(rd&&rd.parentNode)L.push(rd.parentNode.textContent.trim());
   return L.join(" · ")||(un?"Escribe tu nombre":"")}
 function paint(f){var B=sbarB(f);secs(f).forEach(function(sec,i){var h=sec.querySelector("h2");if(!h||!h.dataset.rz)return;var b=B[i],ok=!!(b&&b.classList.contains("ok")),op=!!(b&&b.classList.contains("op")),z=sec.classList.contains("rz"),bd=h.querySelector(".rzb"),ac=h.querySelector(".rza"),sm=sec.querySelector(".rzsum");
-    bd.className="rzb"+(ok?" ok":op?" op":"");bd.textContent=ok?"✓":String(i+1);ac.textContent=z?(ok?"Editar":"Abrir"):"";sm.textContent=summ(f,sec);sec.classList.toggle("rzo",!z);h.setAttribute("aria-expanded",z?"false":"true")});encPaint(f);bar(f)}
+    bd.className="rzb"+(ok?" ok":op?" op":"");bd.textContent=ok?"✓":String(i+1);ac.textContent=z?(ok?"Editar":"Abrir"):"";sm.textContent=summ(f,sec);sec.classList.toggle("rzo",!z);h.setAttribute("aria-expanded",z?"false":"true")});sgPaint(f);encPaint(f);bar(f)}
 function setZ(f,sec,z){sec.classList.toggle("rz",z);paint(f);if(!z)putSig(f)}
 function auto(f){var B=sbarB(f),c=FS[f],cv=G(c.p+c.sig);secs(f).forEach(function(sec,i){var b=B[i],done=!!(b&&(b.classList.contains("ok")||b.classList.contains("op")));if(pend[f]&&cv&&sec.contains(cv))done=false;sec.classList.toggle("rz",done)});paint(f)}
 var NEED={A:[["fe","Fecha"],["ti","Tipo de servicio"],["mo","Motivo de visita"],["rp","Reportado por"],["pr","Procedimiento"],["un","Nombre del especialista"],["ue","Número de empleado"]],
@@ -1804,14 +1811,26 @@ function encPaint(f){var c=G(FS[f].p+"ecc");if(!c||!ENQ[f])return;var E=encGet(f
 function encHold(t,fn){var b=el("button","enh"),tm=0,off=function(){clearTimeout(tm);tm=0;b.classList.remove("on")},on=function(){if(tm)return;b.classList.add("on");tm=setTimeout(function(){off();fn()},2000)};b.type="button";b.append(el("span",null,t));
   b.addEventListener("pointerdown",function(e){if(!e.button)on()});["pointerup","pointercancel","pointerleave","blur"].forEach(function(n){b.addEventListener(n,off)});b.addEventListener("contextmenu",function(e){e.preventDefault()});
   b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!e.repeat)on()}});b.addEventListener("keyup",off);return b}
+/* 23 dic: la encuesta no debe cambiar el reporte. Al abrirla se guarda una copia (X.sn) y al salir se repone lo que tenía dato y ya no lo tiene.
+   Solo pueden cambiar la encuesta, el nombre del cliente y la firma. */
+function encFalta(f,S){var p=FS[f].p,N=snap(f),L=[],no=new RegExp("^"+p+"(enc|cn|mq|mh|ma)$"),t=function(v){return String(v==null?"":v).trim()};
+  Object.keys(S.v||{}).forEach(function(id){if(!no.test(id)&&t(S.v[id])&&!t(N.v[id]))L.push(id)});
+  Object.keys(S.c||{}).forEach(function(id){if(S.c[id]!==N.c[id])L.push(id)});Object.keys(S.r||{}).forEach(function(k){if(S.r[k]!==N.r[k])L.push(k)});
+  var fil=function(R){return (R||[]).filter(function(x){return x.some(t)}).length};if(fil(S.rows)>fil(N.rows))L.push("rows");
+  if((S.i||[])[1]&&!N.i[1])L.push(p+"q");return L}
+function encRepon(f,S,n){if(!S||!S.v)return;if((lock||bPull[f])&&(n||0)<20){setTimeout(function(){encRepon(f,S,(n||0)+1)},150);return}
+  var L=encFalta(f,S);if(!L.length){save(f);return}
+  var p=FS[f].p,d=JSON.parse(JSON.stringify(S)),nm=val(p+"cn"),g=sig[f]||pend[f];d.v[p+"enc"]=val(p+"enc");if(nm)d.v[p+"cn"]=nm;if(g)d.sig=g;d.t=Date.now();LS.set(NS+f,d);restore(f,d);
+  setTimeout(function(){save(f);paint(f);var q=L.map(function(id){if(id==="rows")return "refacciones";var l=document.querySelector('label[for="'+id+'"]');var t=l&&[].filter.call(l.childNodes,function(n){return n.nodeType===3&&n.textContent.trim()})[0];return t?t.textContent.replace(/\s*[(*].*$/,"").trim().toLowerCase():""}).filter(function(x,i,a){return x&&a.indexOf(x)===i});
+    showToast(f,"Se recuperaron datos del reporte"+(q.length?": "+q.slice(0,4).join(", ")+(q.length>4?" y más":""):"")+". Revísalos antes de generar el PDF.","er")},260)}
 function encOpen(f,R){if(G("enc_ov")||!ENQ[f])return;var p=FS[f].p,I=ident(f),X=R||{f:f,s:I[0],e:I[1],h:I[2],nm:val(p+"cn"),cal:0,q:["","","","","",""],com:"",fin:0};
-  flush();hideToast();try{document.activeElement&&document.activeElement.blur()}catch(e){}
-  var o=el("div","enco"),b=el("div","encp"),cv=G(p+"cc"),cb=G(p+"cb"),mk=document.createComment("firma"),had=!!(sig[f]||pend[f]),y=window.scrollY;
+  flush();if(!R){X.sn=snap(f);delete X.sn.sig;X.had=!!(sig[f]||pend[f])}hideToast();try{document.activeElement&&document.activeElement.blur()}catch(e){}
+  var o=el("div","enco"),b=el("div","encp"),cv=G(p+"cc"),cb=G(p+"cb"),mk=document.createComment("firma"),had=R?R.had!==false:!!(sig[f]||pend[f]),y=window.scrollY;/* al recargar, la firma del borrador aún no se repone: se usa lo guardado */
   o.id="enc_ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Encuesta de satisfacción");o.append(b);
   function keep(){X.t=Date.now();LS.set(ENK,X)}
   function firma(on){if(on){cv.parentNode.insertBefore(mk,cv);return}if(mk.parentNode){mk.parentNode.insertBefore(cv,mk);mk.parentNode.insertBefore(cb,mk);mk.remove()}}
   function cerrar(){firma(false);o.remove();LS.del(ENK);[].forEach.call(document.body.children,function(n){if(n.dataset&&n.dataset.enc){n.inert=false;delete n.dataset.enc}});document.body.style.overflow="";
-    if(view()!==f)go(f);encPaint(f);paint(f);setTimeout(function(){if(R){var c=G(p+"ecc");if(c)c.scrollIntoView({block:"center"})}else window.scrollTo(0,y)},60)}
+    if(view()!==f)go(f);encPaint(f);paint(f);encRepon(f,X.sn);setTimeout(function(){if(R){var c=G(p+"ecc");if(c)c.scrollIntoView({block:"center"})}else window.scrollTo(0,y)},60)}
   function grupo(cls,ops,sel,set,lb){var g=el("div","encg "+cls);g.setAttribute("role","radiogroup");g.setAttribute("aria-label",lb);var bs=ops.map(function(a,i){var x=btn(null,a[1],function(){pon(a[0]);set(a[0]);keep();ms.textContent="";avis=0;var pa=g.closest(".encfa");if(pa)pa.classList.remove("encfa")});x.setAttribute("role","radio");
       x.addEventListener("keydown",function(e){var d=/^Arrow(Right|Down)$/.test(e.key)?1:/^Arrow(Left|Up)$/.test(e.key)?-1:0;if(d){e.preventDefault();var n=bs[(i+d+bs.length)%bs.length];n.focus();n.click()}});g.append(x);return x});
     function pon(v){bs.forEach(function(x,i){var y=ops[i][0]===v;x.setAttribute("aria-checked",y?"true":"false");x.tabIndex=y||(!v&&!i)?0:-1})}pon(sel);return g}
@@ -1925,6 +1944,7 @@ FK.forEach(function(f){var c=FS[f],p=c.p,F=G(f),m=G(p+"m"),lastTxt="";
   var cv=G(p+c.sig),cl=G(p+c.clr);
   if(cv)["pointerup","pointercancel"].forEach(function(t){cv.addEventListener(t,function(){if(sigBusy)return;setTimeout(function(){grabSig(f);later(f)},0)})});
   if(cl)cl.addEventListener("click",function(){sig[f]=null;pend[f]=null;later(f)});
+  sgSetup(f);
   if(m)new MutationObserver(function(){var txt=m.textContent.trim();if(txt===lastTxt)return;lastTxt=txt;if(lock||view()!==f)return;
     if(!txt){hideToast();return}
     showToast(f,txt,m.classList.contains("ok")?"ok":m.classList.contains("er")?"er":"");
@@ -2125,7 +2145,7 @@ async function bSync(){var N=bNB();if(!N||!navigator.onLine)return;if(bBusy){bAg
   try{var sb=N.sb,uid=N.uid(),r=await sb.from("borradores").select("formato,datos,t");if(r.error)throw r.error;var S={};(r.data||[]).forEach(function(x){S[x.formato]=x});
     for(var i=0;i<FK.length;i++){var f=FK[i],L=LS.get(NS+f),lt=L&&L.v?(L.t||0):(BP[f]||0),sv=S[f],st=sv?+sv.t||0:0;
       if(lt>st&&(BP[f]||L&&L.v)){r=await sb.from("borradores").upsert({tecnico:uid,formato:f,datos:L&&L.v?L:null,t:lt,actualizado:new Date().toISOString()},{onConflict:"tecnico,formato"});if(r.error)throw r.error;delete BP[f];LS.set("rd_bpend",BP)}
-      else if(st>lt){if(view()===f)continue;delete BP[f];LS.set("rd_bpend",BP);if(sv.datos&&sv.datos.v)bApply(f,sv.datos);else if(L&&L.v)bApply(f,null)}
+      else if(st>lt){if(view()===f||G("enc_ov"))continue;/* 23 dic: con la encuesta abierta (tras recargar, la vista es Inicio) la nube no reemplaza el borrador */delete BP[f];LS.set("rd_bpend",BP);if(sv.datos&&sv.datos.v)bApply(f,sv.datos);else if(L&&L.v)bApply(f,null)}
       else if(BP[f]){delete BP[f];LS.set("rd_bpend",BP)}}}
   catch(e){}finally{bBusy=false;if(bAgain){bAgain=false;setTimeout(bSync,800)}}}
 window.rdBorSync=bSync;
@@ -2626,7 +2646,7 @@ var BCK=0;
 async function checkBase(){if(!NB_BASE.ok)return loadBase(true);if(!sb||!USER||!navigator.onLine||Date.now()-BCK<3e4)return;BCK=Date.now();
   try{var r=await sb.from("base_datos").select("clave,actualizado").order("clave",{ascending:true});if(r.error||!(r.data||[]).length)return;
     var v=hsh(JSON.stringify(r.data));if(v===LS.get("nb_base_v"))return;var x=await loadBase(false,true);if(x==="nueva"||x==="igual")LS.set("nb_base_v",v);if(x==="nueva")usarBase()}catch(e){}}
-function libre(){var h=G("home"),a=document.activeElement;return !!(h&&!h.classList.contains("hide")&&h.offsetParent!==null&&!document.querySelector(".nbo,#nb_in,#rd_rev")&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))}
+function libre(){var h=G("home"),a=document.activeElement;return !!(h&&!h.classList.contains("hide")&&h.offsetParent!==null&&!document.querySelector(".nbo,#nb_in,#rd_rev,#enc_ov")&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))}
 /* no recarga a media subida de un reporte: espera a que termine (máximo 20 s) */
 function abrirBase(si){var n=0;(function f(){if(busy&&n++<40)return setTimeout(f,500);if(busy||(si&&!si()))return baseMsg("Hay una base nueva de hospitales y equipos.",function(){location.reload()});location.reload()})()}
 function usarBase(){if(libre()){baseMsg("Equipos nuevos en la base. Actualizando…");setTimeout(function(){abrirBase(libre)},700)}
@@ -2637,7 +2657,7 @@ async function loadBase(fresh,force){if(NB_BASE.ok&&!force&&Date.now()-(LS.get("
     LS.set("nb_base_t",Date.now());var s=JSON.stringify(o),h=hsh(s);if(h===LS.get("nb_base_h")&&NB_BASE.ok)return "igual";
     try{localStorage.setItem("nb_base",s)}catch(e){baseMsg("No hay espacio en el teléfono para guardar la base.");return}LS.set("nb_base_h",h);
     var tried=false;try{tried=sessionStorage.getItem("nb_rl")==="1"}catch(e){}
-    if(!NB_BASE.ok&&!tried){try{sessionStorage.setItem("nb_rl","1")}catch(e){}baseMsg("Base descargada. Abriendo…");setTimeout(function(){location.reload()},400);return}
+    if(!NB_BASE.ok&&!tried&&!G("enc_ov")){try{sessionStorage.setItem("nb_rl","1")}catch(e){}baseMsg("Base descargada. Abriendo…");setTimeout(function(){location.reload()},400);return}
     baseMsg("Hay una base nueva de hospitales y equipos.",function(){location.reload()});return "nueva"}
   catch(e){if(!NB_BASE.ok)baseMsg(isNet(e)?"Sin señal: la base se baja cuando haya internet.":"No se pudo bajar la base: "+((e&&e.message)||e))}}
 function baseMsg(t,act){var c=G("nb_base");if(!c){var home=G("home");if(!home)return;c=el("div","c nbb");c.id="nb_base";home.insertBefore(c,home.firstChild)}c.textContent="";c.append(el("p",null,t));if(act)c.append(btn("pri","Usarla ahora",act))}
@@ -3913,6 +3933,9 @@ body.rdm[data-v=home] .w,body.rdm[data-v=C] .w{padding-bottom:calc(28px + env(sa
 .nadm .nv-rep{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.nadm .nv-rep>*{grid-column:1/-1}.nadm .nv-rep>select{grid-column:auto}
 .nadm .nv-tec.una,.nadm .nv-fic,.nadm .nv-bk,.rdpb.nadm .nadh:has(+.nv-tec.una,+.nv-fic,+.nv-bk){max-width:640px;margin-left:auto;margin-right:auto}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nadm .tbb .cur:not(.vac) em{background:#2f6fc4}}
+/* 23 dic: firma del cliente plegada */
+.sgb.sgb{display:none}.sgoff>.sgb.sgb{display:block;width:100%;min-height:48px;margin:14px 0 0;padding:0 14px;font-size:16px;font-weight:600;background:var(--card);border:1.5px solid var(--ac);color:var(--ac);border-radius:12px}
+.rz.sgoff>.sgb.sgb{display:none}.sgoff>.sgl,.sgoff>.sgc.sgc{display:none!important}
 </style>
 <script id="visIjs">
 (function(){"use strict";
