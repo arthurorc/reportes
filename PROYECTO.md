@@ -26,8 +26,8 @@ App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 - PDF Biodist: «Regalo» corregido a «Regular» a petición del usuario; avisar a Calidad (PNO-SGC-048-A).
 - «Por cerrar», botón Quitar (publicado 23 dic): pregunta «¿Por qué lo quitas?»: «Está bien, ya lo entregué» solo quita la ficha; «Salió mal, lo voy a rehacer» también borra el reporte (`askQuitar`, `NBrep`; la ficha guarda `reps[].ids`). Si no se identifica con certeza pide borrarlo en Mis reportes; si el reporte tiene otra ficha no lo borra.
 - Aplicado en la base el 23 dic: `sql/marcar_preventivo.sql` (la fecha del preventivo sigue a la del reporte y, al borrar un reporte, el rehecho ocupa su lugar); regreso en `sql/marcar_preventivo_regreso.sql`.
-- EN ESPERA DE OK (23 dic): dos tablas en Panel › Tablero, solo admin y supervisor. `tabPersonas` (preventivos por quien los registró, `hecho_email`, se pide solo en `admLoad`) y `tabReportes` (reportes por técnico, por `creado`). Bajas: el admin las excluye con `lista_tecnicos`; el supervisor no puede leerla, así que a él le saldrían (hoy no hay ninguna).
-- Último commit publicado: `5050fc4` (anterior, para regresar: `5f4f3fd`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
+- Publicadas el 23 dic: dos tablas en Panel › Tablero, solo admin y supervisor. `tabPersonas` (preventivos por quien los registró, `hecho_email`, se pide solo en `admLoad`) y `tabReportes` (reportes por técnico, por `creado`). Bajas: el admin las excluye con `lista_tecnicos`; el supervisor no puede leerla, así que a él le saldrían (hoy no hay ninguna).
+- Último commit publicado: `e3b1064` (anterior, para regresar: `5050fc4`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
 
 ### Roles (columna `rol` de `perfiles`)
 - `admin`: todo. `supervisor`: Panel del supervisor (tablero, ficha del equipo, reportes, preventivos, software y por cerrar de todo el equipo), sin Técnicos, autorizar equipos ni Deshacer. Vacío: técnico.
