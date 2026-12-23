@@ -28,8 +28,8 @@ App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 - Aplicado en la base el 23 dic: `sql/marcar_preventivo.sql` (la fecha del preventivo sigue a la del reporte y, al borrar un reporte, el rehecho ocupa su lugar); regreso en `sql/marcar_preventivo_regreso.sql`.
 - Publicadas el 23 dic: dos tablas en Panel › Tablero, solo admin y supervisor. `tabPersonas` (preventivos por quien los registró, `hecho_email`, se pide solo en `admLoad`) y `tabReportes` (reportes por técnico, por `creado`). Bajas: el admin las excluye con `lista_tecnicos`; el supervisor no puede leerla, así que a él le saldrían (hoy no hay ninguna).
 - Publicado el 23 dic: `tabGraf` al final del Tablero (solo admin y supervisor, sin filtro de zona): reportes por día (30 a 60 días, por `creado`, hora de México), por formato, hospitales y equipos con más reportes. Sale de `ADM.rep`; no pide nada nuevo a la base.
-- En la rama, sin publicar (23 dic): `HMIS`/`hosU` juntan nombres de un mismo hospital solo en las listas del Tablero (HRAE Veracruz = Hospital de Alta Especialidad de Veracruz, confirmado por el usuario).
-- Último commit publicado: `fe6bcc8` (anterior, para regresar: `e3b1064`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
+- Publicado el 23 dic: `HMIS`/`hosU` juntan nombres de un mismo hospital solo en las listas del Tablero (HRAE Veracruz = Hospital de Alta Especialidad de Veracruz, confirmado por el usuario).
+- Último commit publicado: `092f97a` (anterior, para regresar: `fe6bcc8`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
 
 ### Roles (columna `rol` de `perfiles`)
 - `admin`: todo. `supervisor`: Panel del supervisor (tablero, ficha del equipo, reportes, preventivos, software y por cerrar de todo el equipo), sin Técnicos, autorizar equipos ni Deshacer. Vacío: técnico.
