@@ -13,7 +13,18 @@ App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 - Tablero gerencial y Ficha del equipo (solo admin y supervisores).
 - Pegar correo IMSS: botón de portapapeles, confirmación corta, pendientes como tarjeta del Inicio.
 - Panel (admin y supervisor): tarjeta «Software» con la lista de actualizaciones de software (Exias): hospital, serie, ingeniero y estatus. Solo consulta. Sale de `preventivos` con `tipo='software'`.
-- Último commit publicado: `572b7a6` (anterior, para regresar: `0ed3466`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
+- Preventivos también para químicos: columna `preventivos.quim_email` (solo `tipo='prev'`). Cada preventivo tiene ingeniero (`email`) y químico; si uno lo cierra, se cierra para ambos. El avance del panel se cuenta por ingeniero. Reparto por hospital tomado del Excel de guardias 2026 (hoja «Clientes Asignados», Bienestar/Laboratorio); Alto Lucero no venía y se asignó con el químico de Xalapa. Si se cargan preventivos nuevos, hay que llenar también `quim_email`.
+- Captura manual (A, B y D): si ya hay serie, equipo y hospital, se confirma sola al pasar a otra sección o al tocar «Generar PDF»; no borra el contacto escrito si el hospital no tiene uno registrado.
+- Base de equipos (22 dic): se agregaron a `base_datos` (`db_a` y `db_b`) 156 equipos del programa de preventivos que faltaban (158 renglones). No se quitaron los viejos. Quedan 8 equipos con serie dudosa sin agregar.
+- Pendiente (pospuesto por el usuario): código de alta para crear cuenta; hoy basta con que el correo esté autorizado.
+- Captura manual (A y D): también pide dirección, ciudad y C.P. (y en D ubicación y teléfono); se llenan solos si el hospital está en la base. La barra avisa cuáles van vacíos, sin bloquear. Al reabrir un borrador ya no se borran.
+- Base de equipos en los teléfonos: al abrir o volver a la app (`checkBase`) se compara `base_datos.actualizado` y se baja solo si cambió; en Inicio se usa sola, llenando un reporte solo avisa. Al cambiar `base_datos` hay que actualizar también `actualizado`, o los teléfonos no se enteran.
+- «Corregir datos» (bajo la placa, en A, B, D y E): equipo, hospital, área/sección se cambian aunque vengan de la base; vale solo para ese reporte (PDF, registro y borrador, campo `fx`), la base no cambia. La serie no se corrige ahí. Campos nuevos: `a_ub`, `a_te`, `d_es`.
+- Revisión del llenado (22 dic): cambiar hospital o corregir la serie conserva lo escrito por el técnico (`AUV/KEP`, compara contra lo que la app llenó sola). En instalación/desinstalación: otra serie quita el equipo anterior, pregunta por fotos y por reportes en curso, y pasa al reporte los equipos a mano. Campos nuevos: `a_su`, `b_en`, `e_xm`.
+- Android (22 dic): botón «Descargar PDF» en la revisión y en «Reporte generado» (`ANDR`, `dlNow`), porque el menú de compartir no ofrece Descargas ni USB. Cuenta como guardado igual que compartir. El PDF firmado de «Por cerrar» sigue solo con compartir.
+- Encuesta de satisfacción (23 dic, Biodist y Dicipa; IMSS Bienestar no la lleva en su formato): la contesta el cliente en pantalla aparte (`encOpen`), antes de generar el PDF. Se guarda en `a_enc`/`d_enc` (JSON: cal 1-5, q S/N/X, com). El especialista la ve y la puede borrar, no editar. Llena `ENC_*` y `CLI_COM` del .txt (valores EXCELENTE…, SI/NO/NA: sin confirmar con quien lo recibe). Si la app se cierra, vuelve a la encuesta (`rd_encw`).
+- PDF Biodist: «Regalo» corregido a «Regular» a petición del usuario; avisar a Calidad (PNO-SGC-048-A).
+- Último commit publicado: `5f4f3fd` (anterior, para regresar: `2d774bc`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
 
 ### Roles (columna `rol` de `perfiles`)
 - `admin`: todo. `supervisor`: Panel del supervisor (tablero, ficha del equipo, reportes, preventivos, software y por cerrar de todo el equipo), sin Técnicos, autorizar equipos ni Deshacer. Vacío: técnico.
@@ -40,7 +51,7 @@ Agenda semanal, avisos al teléfono, inventario de refacciones, mejoras de Mi pe
 
 ### Ideas menores pendientes
 - Ficha del equipo: agregar refacciones cambiadas (casi no se capturan hoy: 3 de 59 reportes).
-- La base de equipos se refresca cada 6 h (se dejó así).
+- La base de equipos ya no espera 6 h: se revisa al abrir o volver a la app (22 dic).
 - Dudas: si el expediente de Evidencias incluye el reporte de servicio.
 
 ## Cómo usar este archivo
