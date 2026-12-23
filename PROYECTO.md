@@ -24,6 +24,7 @@ App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 - Android (22 dic): botón «Descargar PDF» en la revisión y en «Reporte generado» (`ANDR`, `dlNow`), porque el menú de compartir no ofrece Descargas ni USB. Cuenta como guardado igual que compartir. El PDF firmado de «Por cerrar» sigue solo con compartir.
 - Encuesta de satisfacción (23 dic, Biodist y Dicipa; IMSS Bienestar no la lleva en su formato): la contesta el cliente en pantalla aparte (`encOpen`), antes de generar el PDF. Se guarda en `a_enc`/`d_enc` (JSON: cal 1-5, q S/N/X, com). El especialista la ve y la puede borrar, no editar. Llena `ENC_*` y `CLI_COM` del .txt (valores EXCELENTE…, SI/NO/NA: sin confirmar con quien lo recibe). Si la app se cierra, vuelve a la encuesta (`rd_encw`).
 - PDF Biodist: «Regalo» corregido a «Regular» a petición del usuario; avisar a Calidad (PNO-SGC-048-A).
+- EN ESPERA DE OK (23 dic, nada publicado ni aplicado): (1) al quitar una ficha de «Por cerrar» se pregunta si también se borra el reporte (`askQuitar`, `NBrep`; la ficha guarda `reps[].ids`; si no se identifica con certeza, o el reporte tiene otra ficha, no lo ofrece). (2) `sql/marcar_preventivo.sql`: la fecha del preventivo sigue a la del reporte y, al borrar un reporte, el rehecho ocupa su lugar; regreso en `sql/marcar_preventivo_regreso.sql`.
 - Último commit publicado: `5f4f3fd` (anterior, para regresar: `2d774bc`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
 
 ### Roles (columna `rol` de `perfiles`)
