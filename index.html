@@ -1812,24 +1812,24 @@ function encOpen(f,R){if(G("enc_ov")||!ENQ[f])return;var p=FS[f].p,I=ident(f),X=
   function firma(on){if(on){cv.parentNode.insertBefore(mk,cv);return}if(mk.parentNode){mk.parentNode.insertBefore(cv,mk);mk.parentNode.insertBefore(cb,mk);mk.remove()}}
   function cerrar(){firma(false);o.remove();LS.del(ENK);[].forEach.call(document.body.children,function(n){if(n.dataset&&n.dataset.enc){n.inert=false;delete n.dataset.enc}});document.body.style.overflow="";
     if(view()!==f)go(f);encPaint(f);paint(f);setTimeout(function(){if(R){var c=G(p+"ecc");if(c)c.scrollIntoView({block:"center"})}else window.scrollTo(0,y)},60)}
-  function grupo(cls,ops,sel,set,lb){var g=el("div","encg "+cls);g.setAttribute("role","radiogroup");g.setAttribute("aria-label",lb);var bs=ops.map(function(a,i){var x=btn(null,a[1],function(){pon(a[0]);set(a[0]);keep();ms.textContent="";avis=0});x.setAttribute("role","radio");
+  function grupo(cls,ops,sel,set,lb){var g=el("div","encg "+cls);g.setAttribute("role","radiogroup");g.setAttribute("aria-label",lb);var bs=ops.map(function(a,i){var x=btn(null,a[1],function(){pon(a[0]);set(a[0]);keep();ms.textContent="";avis=0;var pa=g.closest(".encfa");if(pa)pa.classList.remove("encfa")});x.setAttribute("role","radio");
       x.addEventListener("keydown",function(e){var d=/^Arrow(Right|Down)$/.test(e.key)?1:/^Arrow(Left|Up)$/.test(e.key)?-1:0;if(d){e.preventDefault();var n=bs[(i+d+bs.length)%bs.length];n.focus();n.click()}});g.append(x);return x});
     function pon(v){bs.forEach(function(x,i){var y=ops[i][0]===v;x.setAttribute("aria-checked",y?"true":"false");x.tabIndex=y||(!v&&!i)?0:-1})}pon(sel);return g}
   var ms=el("p","enm"),avis=0;ms.setAttribute("role","status");
   function gracias(){firma(false);b.textContent="";b.className="encp enct";b.append(el("div","enok","✓"),el("h2",null,"¡Gracias!"),el("p",null,"Su opinión quedó registrada. Por favor devuelva el teléfono al especialista."),encHold("Especialista: mantén presionado para regresar",cerrar),el("small",null,"2 segundos"));o.scrollTop=0}
-  function fin(){if(!X.cal){ms.textContent="Elija una calificación para terminar.";g0.scrollIntoView({block:"center",behavior:"smooth"});return}
-    var n=X.q.filter(function(v){return !v}).length;if(n&&!avis){avis=1;ms.textContent=(n===1?"Falta 1 pregunta.":"Faltan "+n+" preguntas.")+" Toque «Terminar» otra vez para enviarla así.";return}
+  function fin(){if(!X.cal){ms.textContent="Elija una calificación para terminar.";d0.classList.add("encfa");g0.scrollIntoView({block:"center",behavior:"smooth"});return}
+    var n=X.q.filter(function(v){return !v}).length;if(n&&!avis){avis=1;[].forEach.call(b.querySelectorAll(".encf.enq6"),function(d,i){d.classList.toggle("encfa",!X.q[i])});ms.textContent=(n===1?"Falta 1 pregunta, marcada en rojo.":"Faltan "+n+" preguntas, marcadas en rojo.")+" Toque «Terminar» otra vez para enviarla así.";return}
     var lim=function(v){return String(v||"").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/[^\x20-\x7E\u00A0-\u00FF]+/g," ").replace(/\s+/g," ").trim()},nm=lim(nom.value).toUpperCase();
     setv(p+"enc",JSON.stringify({cal:X.cal,q:X.q,com:lim(com.value).slice(0,160),t:Date.now(),s:X.s,e:X.e,h:X.h}));if(nm)setv(p+"cn",nm);X.fin=1;keep();gracias();save(f)}
   if(X.fin){firma(true);gracias()}
   else{firma(true);
     b.append(el("div","enk",FS[f].n),el("h2",null,"Encuesta de satisfacción"),el("p","enq",X.e?"Servicio al equipo "+X.e:"Su opinión nos ayuda a mejorar."));
-    var g0=grupo("c5",ENR.map(function(t,i){return [i+1,t]}),X.cal,function(v){X.cal=v},"Calificación del servicio");b.append(el("h3",null,"¿Cómo califica el servicio?"),g0);
-    ENQ[f].forEach(function(q,i){var d=el("div","encf");d.append(el("p","ent",q),grupo("c3",ENA,X.q[i],function(v){X.q[i]=v},q));b.append(d)});
+    var g0=grupo("c5",ENR.map(function(t,i){return [i+1,t]}),X.cal,function(v){X.cal=v},"Calificación del servicio");var d0=el("div","encf enq0");d0.append(el("h3",null,"¿Cómo califica el servicio?"),el("p","enfa","Elija una calificación para terminar."),g0);b.append(d0);
+    ENQ[f].forEach(function(q,i){var d=el("div","encf enq6");d.append(el("p","ent",q),grupo("c3",ENA,X.q[i],function(v){X.q[i]=v},q));b.append(d)});
     var com=el("textarea"),nom=el("input"),l1=el("label","enl","Comentarios (opcional)"),l2=el("label","enl","Su nombre (opcional)"),dt=el("details","ensg");
     com.id="enc_com";l1.htmlFor=com.id;com.maxLength=160;com.value=X.com;nom.id="enc_nom";l2.htmlFor=nom.id;nom.maxLength=60;nom.autocomplete="off";nom.autocapitalize="words";nom.value=X.nm;
     com.oninput=function(){X.com=com.value;keep()};nom.oninput=function(){X.nm=nom.value;keep()};
-    dt.append(el("summary",null,"Firmar aquí con el dedo (opcional)"),cv,cb);dt.addEventListener("toggle",function(){if(dt.open)putSig(f)});
+    dt.append(el("summary","ensum","Firmar aquí con el dedo (opcional)"),cv,cb);dt.addEventListener("toggle",function(){if(dt.open)putSig(f)});
     var sal=el("div","ene");sal.append(encHold("Especialista: mantén presionado para salir sin calificar",function(){if(!had&&(sig[f]||pend[f]))cb.click();cerrar()}));
     b.append(l1,com,l2,nom,dt,ms,btn("enz","Terminar",fin),sal);keep()}
   [].forEach.call(document.body.children,function(n){if(!n.inert&&n.dataset&&!/^(SCRIPT|STYLE)$/.test(n.tagName)){n.inert=true;n.dataset.enc="1"}});
@@ -3869,6 +3869,21 @@ body.rdm[data-v=home] .w,body.rdm[data-v=C] .w{padding-bottom:calc(28px + env(sa
 #rd_done .rdcm{margin:0 2px;line-height:1.35}#rd_done .rdcm:empty{display:none}
 #rd_done .rdzb button{border-radius:12px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #rd_rev .rdvb .pri,:root:not([data-theme="light"]) #rd_done .pri{background:#2f6fc4;border-color:#2f6fc4}}
+/* 23 dic: encuesta de satisfacción, estilo conservador */
+.enco{--enb:#1d4ed8;--enl:#8a94a6}
+.enco .encp.encp h2{font-size:23px;margin:0 0 2px}.enco .encp .enq{margin:0 0 14px}
+.enco .encf.encf{margin:0 0 14px}.enco .encf .ent{margin:0 0 6px}.enco .enq0.enq0{margin-bottom:20px}.enco .encg.c5.c5{margin-bottom:0}
+.enco .encp .encg.encg button{border-color:var(--enl);min-height:48px}.enco .encp .encg.c5.c5 button{min-height:58px}
+.enco .encp .encg.encg button[aria-checked=true],.enco .encp .enz.enz{background:var(--enb);border-color:var(--enb);color:#fff}
+.enco .encg button[role=radio]:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.enco .enfa{display:none;margin:0 0 8px;font-size:15px;font-weight:600;color:var(--er)}.enco .encfa .enfa{display:block}
+.enco .encfa .ent,.enco .encfa h3{color:var(--er)}.enco .encp .encfa .encg.encg button{border-color:var(--er)}
+.enco .encp textarea,.enco .encp input{border-color:var(--enl)}
+.enco .encp .ensg>summary.ensum{display:flex;justify-content:space-between;min-height:50px;padding:0 14px;background:var(--card);border:1.5px solid var(--enl);border-radius:12px;list-style:none}
+.enco .ensum::-webkit-details-marker{display:none}.enco .ensum::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 10px;flex:none}.enco details[open]>.ensum::after{transform:rotate(-135deg);margin-top:5px}
+.enco details[open]>.ensum{margin-bottom:10px}.enco .ensg canvas{box-sizing:border-box;max-width:100%;border-color:var(--enl)!important}
+.enco .encp .enm{min-height:0;margin:14px 0 10px}.enco .encp .ene{margin-top:26px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .enco{--enb:#2f6fc4;--enl:#5b6880}}
 </style>
 <script id="visIjs">
 (function(){"use strict";
