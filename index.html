@@ -2531,19 +2531,20 @@ function openPrimer(){var old=document.querySelector(".nbo");if(old)old.remove()
       next.onclick=function(){if(!pad.has()){msg.textContent="Firma en el recuadro o toma una foto.";return}var ok=FIRMA.set(pad.url());if(!ok){msg.textContent="No se pudo guardar la firma.";return}try{FIRMA.pinta()}catch(e){}V.close();toast("Firma guardada. ¡Listo!","ok")}}
     b.append(msg,next);if(back)b.append(back)}
   draw()}
-function openPerfil(first){if(first&&(!str((PERF||{}).nombre)||!str((PERF||{}).sucursal)))return openPrimer();var old=document.querySelector(".nbo");if(old)old.remove();var P=PERF||{},V=ovl("Mi perfil","Listo",function(){/* «Listo» también guarda lo que se cambió */try{if(nm&&str(nm.value)&&(str(nm.value).toUpperCase()!==str(P.nombre)||str(ne.value)!==str(P.no_empleado)||str(su.value).toUpperCase()!==str(P.sucursal))){sv.onclick();toast("Perfil guardado.")}}catch(e){}if(!str((PERF||{}).nombre)&&USER)toast("Falta tu nombre en Mi perfil: el PDF saldría sin él.","er",4500);else if(!str((PERF||{}).sucursal)&&USER)toast("Falta tu sucursal en Mi perfil: sin ella no ves tus preventivos ni tus hospitales primero.","er",5000)}),b=V.b;
+function openPerfil(first){if(first&&(!str((PERF||{}).nombre)||!str((PERF||{}).sucursal)))return openPrimer();var old=document.querySelector(".nbo");if(old)old.remove();var P=PERF||{},V=ovl("Mi perfil","Listo",function(){/* «Listo» también guarda lo que se cambió */try{var Q=PERF||P;if(nm&&(str(nm.value).toUpperCase()!==str(Q.nombre).toUpperCase()||str(ne.value)!==str(Q.no_empleado)||str(su.value).toUpperCase()!==str(Q.sucursal).toUpperCase())){if(str(nm.value)&&str(su.value)){sv.onclick();toast("Perfil guardado.")}else if(str(Q.nombre)&&str(Q.sucursal))toast("No se guardaron los cambios: falta "+(str(nm.value)?"la sucursal.":"tu nombre."),"er",5000)}}catch(e){}if(!str((PERF||{}).nombre)&&USER)toast("Falta tu nombre en Mi perfil: el PDF saldría sin él.","er",4500);else if(!str((PERF||{}).sucursal)&&USER)toast("Falta tu sucursal en Mi perfil: sin ella no ves tus preventivos ni tus hospitales primero.","er",5000)}),b=V.b;
   if(first)b.append(el("p","nbn","Completa tus datos una vez: salen en todos tus reportes y se guardan en tu cuenta (si cambias de iPhone, se recuperan)."));
-  var f=function(lab,val,o){var l=el("label",null,lab),i=el("input");i.value=val||"";Object.keys(o||{}).forEach(function(k){i[k]=o[k]});b.append(l,i);return i};
-  var em=f("Correo",(USER&&USER.email)||P.email,{readOnly:true});em.className="nbro";
+  b.classList.add("npf");var nf=0,par=function(l,i,d){l.htmlFor=i.id="npf_"+(++nf);(d||b).append(l,i)};
+  var f=function(lab,val,o,d){var l=el("label",null,lab),i=el("input");i.value=val||"";Object.keys(o||{}).forEach(function(k){i[k]=o[k]});par(l,i,d);return i};
+  var em={value:(USER&&USER.email)||P.email||""},cta=el("div","npfc"),dato=function(t,v){var x=el("div");x.append(el("small",null,t),el("b",null,v));cta.append(x)};dato("Correo",em.value);if(P.zona)dato("Zona",P.zona);b.append(cta);
   var nm=f("Nombre como sale en el reporte",P.nombre,{autocapitalize:"characters",placeholder:"ING. NOMBRE APELLIDO"});
-  var ne=f("Número de empleado",P.no_empleado,{inputMode:"numeric"});
-  var su=el("select"),sl=["VERACRUZ","MONTERREY","CHIHUAHUA"];try{Object.keys(NB_BASE.db_d.h).forEach(function(k){var x=str((NB_BASE.db_d.h[k]||[])[4]).toUpperCase();if(x&&sl.indexOf(x)<0)sl.push(x)})}catch(e){}var ps=str(P.sucursal).toUpperCase();if(ps&&sl.indexOf(ps)<0)sl.push(ps);su.add(new Option("Elige tu sucursal…",""));sl.forEach(function(x){su.add(new Option(x,x))});su.value=ps;b.append(el("label",null,"Sucursal (obligatoria: define qué hospitales y preventivos ves)"),su);
-  if(P.zona){var z=f("Zona",P.zona,{readOnly:true});z.className="nbro"}
-  b.append(el("label",null,"Tu firma"));var fp=el("div","nbfp");var fi=el("input");fi.type="file";fi.accept="image/png,image/jpeg";fi.className="hide";
+  var g2=el("div","npfg"),g2a=el("div"),g2b=el("div");g2.append(g2a,g2b);b.append(g2);
+  var ne=f("Número de empleado",P.no_empleado,{inputMode:"numeric"},g2a);
+  var su=el("select"),sl=["VERACRUZ","MONTERREY","CHIHUAHUA"];try{Object.keys(NB_BASE.db_d.h).forEach(function(k){var x=str((NB_BASE.db_d.h[k]||[])[4]).toUpperCase();if(x&&sl.indexOf(x)<0)sl.push(x)})}catch(e){}var ps=str(P.sucursal).toUpperCase();if(ps&&sl.indexOf(ps)<0)sl.push(ps);su.add(new Option("Elige tu sucursal…",""));sl.forEach(function(x){su.add(new Option(x,x))});su.value=ps;par(el("label",null,"Sucursal"),su,g2b);var sh=el("p","nbn","La sucursal es obligatoria: define qué hospitales y preventivos ves.");sh.id="npf_sh";su.setAttribute("aria-describedby","npf_sh");b.append(sh);
+  b.append(el("div","npft","Tu firma"));var ff=el("div","npff");var fp=el("div","nbfp");var fi=el("input");fi.type="file";fi.accept="image/png,image/jpeg";fi.className="hide";
   var fm=el("div","nbn");var pinta=function(t){fp.textContent="";var d=window.FIRMA&&FIRMA.get();if(d){var im=el("img");im.src=d;im.alt="Firma";fp.append(im)}else fp.append(el("span",null,"Sin firma"));fm.textContent=t||""};pinta();
   var fb=btn(null,(window.FIRMA&&FIRMA.get())?"Cambiar firma (foto)":"Cargar firma (foto)",function(){fi.click()});
   fi.onchange=function(){var x=fi.files&&fi.files[0];if(!x)return;var before=FIRMA.get();FIRMA.cargar(x,fm);var w=0,iv=setInterval(function(){if(FIRMA.get()!==before){clearInterval(iv);pinta("Firma guardada: sale en tus reportes y se sube a tu cuenta.");fb.textContent="Cambiar firma (foto)"}else if(++w>80||!/Procesando/.test(fm.textContent)){clearInterval(iv);pinta(fm.textContent)}},150);fi.value=""};
-  b.append(fp,fb,fi,fm,el("p","nbn","Foto de tu firma en papel blanco con buena luz; la app quita el fondo."));
+  ff.append(fp,fb);b.append(ff,fi,fm,el("p","nbn","Foto de tu firma en papel blanco con buena luz; la app quita el fondo."));
   var msg=el("p","nbm");var sv=btn("pri","Guardar perfil",async function(){var n={email:em.value,nombre:str(nm.value).toUpperCase(),no_empleado:str(ne.value),sucursal:str(su.value).toUpperCase(),zona:P.zona||""};
     if(!n.nombre){msg.textContent="Escribe tu nombre.";msg.className="nbm er";return}if(!n.sucursal){msg.textContent="Elige tu sucursal.";msg.className="nbm er";su.focus();return}
     PERF=n;LS.set("nb_perfil",PERF);dirty("datos");applyPerfil();sv.disabled=true;msg.className="nbm";msg.textContent="Guardando…";
@@ -2559,7 +2560,10 @@ function openPerfil(first){if(first&&(!str((PERF||{}).nombre)||!str((PERF||{}).s
     pb.disabled=true;pm.className="nbm";pm.textContent="Cambiando…";
     try{var r=await sb.auth.updateUser({password:a});if(r.error)throw r.error;pw1.value=pw2.value="";pm.textContent="Contraseña cambiada. Úsala la próxima vez que entres.";pm.className="nbm ok"}
     catch(e){pm.textContent=/same|different/i.test(String((e&&e.message)||e))?"Escribe una contraseña distinta a la actual.":"No se pudo: "+((e&&e.message)||e);pm.className="nbm er"}pb.disabled=false});
-  b.append(el("div","nbsp"),sv,msg,el("div","nbsp"),el("label",null,"Cambiar contraseña"),pw1,pw2,pb,pm,el("div","nbsp"),rb,el("div","nbsp"),out,el("p","nbn","Reportes guardados en la nube."))}
+  msg.setAttribute("role","status");pm.setAttribute("role","status");
+  var dp=el("details","npfd"),ver=el("label","nbchk"),vc=el("input");vc.type="checkbox";vc.onchange=function(){pw1.type=pw2.type=vc.checked?"text":"password"};ver.append(vc,document.createTextNode("Mostrar contraseña"));
+  pw1.placeholder="Mínimo 8 caracteres";pw2.placeholder="";dp.append(el("summary",null,"Cambiar contraseña"));par(el("label",null,"Contraseña nueva"),pw1,dp);par(el("label",null,"Repite la contraseña nueva"),pw2,dp);dp.append(ver,pb,pm);
+  b.append(sv,msg,dp,rb,out,el("p","nbn","Reportes guardados en la nube."))}
 
 async function salir(b){if(COLA&&!b.dataset.ok){b.dataset.ok="1";b.textContent="Tienes "+COLA+" sin subir. Toca otra vez para salir de todos modos";return}
   try{await sb.auth.signOut({scope:"local"})}catch(e){}LS.del(AUTHK);USER=null;PERF=null;LS.del("nb_prev");PREV=null;LS.del("nb_perfil");LS.del("nb_pf_dirty");PFD={};DEL=[];LS.del("nb_del");try{await IDB.clear("mis")}catch(e){}
@@ -3833,6 +3837,22 @@ body.rdm[data-v=home] .w,body.rdm[data-v=C] .w{padding-bottom:calc(28px + env(sa
 .nbch h3{margin:12px 0 6px}
 .nbex.nbex>button{min-height:48px;font-size:16px}
 @media (max-width:374px){.nbmis.nbmis{gap:5px}.nbmis.nbmis button{font-size:13.5px!important;padding:0 5px!important}.nbit.nbit .rdpb5{gap:6px}.nbit.nbit .rdpb5 button{font-size:14px;padding:0 8px!important}}
+/* 23 dic · Mi perfil: datos fijos en un renglón, etiquetas normales y contraseña plegada */
+.npf.npf label:not(.nbchk),.npf .npft{display:block;min-height:0;padding:0;border:0;margin:12px 0 5px;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--tx)}
+.npf .npfc{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--ln)}
+.npfc small{display:block;font-size:13px;color:var(--mu)}.npfc b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.npf .npfg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.npf .npfg>div{min-width:0}
+.npf input:not([type=checkbox]),.npf select{height:48px;min-height:48px;margin:0;border-color:var(--lf)}
+.npf>.nbn{margin:6px 0 0}.npf>.nbn:empty,.npf .nbm:empty{display:none}
+.npf .npff{display:flex;gap:10px;align-items:stretch}.npf .npff .nbfp{flex:1 1 0;min-width:0;box-sizing:border-box;min-height:60px;padding:4px;margin:0;justify-content:center}.npf .nbfp img{max-width:100%;max-height:52px}
+.npf .npff button{flex:1 1 0;min-width:0;width:auto;min-height:60px;margin:0;padding:0 10px;font-size:15px;border-radius:12px}
+.npf>.pri{margin:14px 0 0;min-height:52px}
+.npf .npfd{margin:18px 0 10px;border:1px solid var(--ln);border-radius:12px;background:var(--card);padding:0 12px}
+.npf.npf .npfd>summary{margin:0;padding:0;display:flex;align-items:center;min-height:48px;font-size:16px;font-weight:700;cursor:pointer;list-style:none;color:var(--tx)}.npfd summary::-webkit-details-marker{display:none}
+.npfd summary::after{content:"";margin:-4px 4px 0 auto;width:8px;height:8px;border:solid var(--mu);border-width:0 2px 2px 0;transform:rotate(45deg)}.npfd[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.npfd[open]{padding-bottom:12px}.npf .npfd label:not(.nbchk){margin-top:8px}.npf .npfd .nbchk{border:0;min-height:44px;margin:4px 0}
+.npf .npfd button{width:100%;min-height:48px;margin:0;font-size:16px;font-weight:700;border-radius:12px}
+.npf.npf.npf>button:not(.pri){min-height:48px!important;margin:0 0 10px;border-radius:12px}
 </style>
 <script id="visIjs">
 (function(){"use strict";
