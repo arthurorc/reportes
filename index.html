@@ -1453,6 +1453,7 @@ body:not(.rdm) .rdpaste{display:none}
 .rdzb button{width:100%;min-height:48px;margin:0;font-size:16px}
 .rdzb button.pri{background:#1553b3;border-color:#1553b3;color:#fff}
 .rdzh{display:flex;align-items:center;gap:12px}
+.rdqt p{margin:0;font-size:16px;line-height:1.4}.rdqt .rdqh{font-size:19px}.rdqt p.rdcm{font-size:14px;margin:-4px 2px 8px}.rdqt p.rdzm{font-size:15px}
 .rdzi{flex:none;width:44px;height:44px;border-radius:50%;background:#17803d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
 .rdzh b{display:block;font-size:19px}.rdzh small{display:block;color:var(--mu);font-size:14px;margin-top:2px}
 .rdzm{background:var(--card);border:1.5px solid var(--ln);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
@@ -2316,7 +2317,8 @@ body.nbin-on{overflow:hidden}
 .nbt.er{background:#8e1c1c}
 .nbdel{background:none!important;border:1.5px solid var(--ln)!important;color:#c62828!important}
 .nbdel.on{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
-:root:not([data-theme="light"]) .nbdel:not(.on){color:#ff8a80!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nbdel:not(.on){color:#ff8a80!important}}
+:root[data-theme="dark"] .nbdel:not(.on){color:#ff8a80!important}
 .rdpb5{flex-wrap:wrap}
 .nbfull{flex-basis:100%;margin:2px 0 0}
 /* paneles desde arriba (26 nov) */
@@ -2401,10 +2403,21 @@ async function syncDel(){if(!DEL.length)return;var L=DEL.slice();
     if(r.error){DELERR=String(r.error.message||r.error);if(/borrado/i.test(DELERR))NOCOL=true;if(isNet(r.error))break;continue}
     DELERR="";DEL=DEL.filter(function(x){return x!==L[i]});LS.set("nb_del",DEL)}}
 
+/* 23 dic: para «Por cerrar». find: id del reporte de una ficha sin id guardado, solo si hay uno y nada más uno que coincida
+   (misma serie y formato, guardado en ese mismo momento); si hay duda regresa null. del: el mismo borrado de Mis reportes. */
+window.NBrep={find:async function(q){if(!USER)return null;var M={},ns=function(s){return str(s).toUpperCase().replace(/[^A-Z0-9]/g,"")},S=ns(q.s);if(!S||!q.t)return null;
+    var pon=function(x,t,c){if(x&&x.formato===q.f&&ns(x.serie)===S&&!x.borrado)M[x.id]={t:+t||0,c:+new Date(c||0)||0}};
+    try{(await IDB.all("mis")).forEach(function(x){if(x.uid===USER.id)pon(x,(x.datos||{}).t,x.creado)});(await IDB.all("cola")).forEach(function(x){if(x.uid===USER.id)pon(x.row,((x.row||{}).datos||{}).t,x.t)})}catch(e){}
+    if(sb&&navigator.onLine){var r=null;try{r=await Promise.race([sb.from("reportes").select("id,formato,serie,creado,borrado,t:datos->t").eq("tecnico",USER.id).eq("formato",q.f).gte("creado",new Date(q.t-3e5).toISOString()).is("borrado",null),new Promise(function(ok){setTimeout(ok,6000)})])}catch(e){}
+      if(r&&!r.error)(r.data||[]).forEach(function(x){pon(x,x.t,x.creado)})}
+    var K=Object.keys(M).filter(function(k){return !isDel(k)}),a=K.filter(function(k){return Math.abs(M[k].t-q.t)<1e4}),c=K.filter(function(k){return Math.abs(M[k].c-q.t)<12e4});
+    return a.length===1?a[0]:!a.length&&c.length===1?c[0]:null},
+  del:function(ids){ids.forEach(function(id){borrar({id:id})})}};
+
 /* ---------- subir la cola ---------- */
 var busy=false,COLA=0;
 async function sync(){if(busy||!sb||!USER)return;busy=true;
-  try{try{await syncPerfil()}catch(e){}var L=(await IDB.all("cola")).filter(function(x){return x.uid===USER.id}).sort(function(a,b){return a.t-b.t});
+  try{try{await syncPerfil()}catch(e){}/* 23 dic: primero lo borrado, así el preventivo queda libre para el reporte rehecho */try{await syncDel()}catch(e){}var L=(await IDB.all("cola")).filter(function(x){return x.uid===USER.id}).sort(function(a,b){return a.t-b.t});
     for(var i=0;i<L.length;i++){var it=L[i],r;
       try{r=await sb.from("reportes").upsert(it.row,{onConflict:"id"})}catch(e){r={error:e}}
       if(r.error){it.err=String(r.error.message||r.error.code||r.error);it.n=(it.n||0)+1;await IDB.put("cola",it);if(isNet(r.error))break;continue}
@@ -3229,9 +3242,12 @@ function tdat(f,I){var suc=String(window.NB_SUC||"").toUpperCase(),ck=function(i
   if(!t.UNI_JEF&&(f==="A"||f==="B"))t.UNI_JEF=val(f==="A"?"a_rp":"b_rp");
   ["SRV_FEC","INC_CIE"].forEach(function(k){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(t[k]||"");if(m)t[k]=m[3]+"-"+m[2]+"-"+m[1]});
   var dr=LS.get((window.REFD?"rd_":"rdm_")+f)||{};if(!t.UNI_AREA&&dr.i&&dr.i[3])t.UNI_AREA=String(dr.i[3]).trim();try{var id0=rdApi.snap(f).i;if(id0[1])t.EQ_MOD=id0[1];if(id0[3])t.UNI_AREA=id0[3]}catch(e){}if(f==="A"&&!t.UNI_TEL)t.UNI_TEL=val("a_te");t.UNI_NOM=I.h||"";if(!t.REP_FOL)t.REP_FOL=I.folio||"";if(!t.EQ_SER)t.EQ_SER=I.s||"";if(!t.EQ_MOD)t.EQ_MOD=I.eq||"";if(t.DOC_TIPO)t.DOC_TIPO=sA(t.DOC_TIPO).replace(/^MANTENIMIENTO\s+/,"");return t}
-function add(f,fn){try{var RR=(LS.get("nb_rid")||{})[f];if(RR&&RR.re)return}catch(e){}var I=LAST[f]&&LAST[f].fn===fn?LAST[f]:{fn:fn,f:f,h:"",s:"",eq:"",folio:"",fecha:""},L=list();
-  if(L.some(function(x){return x.reps.some(function(r){return r.fn===fn})}))return;
-  var sk=window.SIS&&I.h&&I.s?window.SIS[I.h+"|"+I.s.replace(/\s+/g,"")]:null,key=sk?f+"|"+I.h+"|"+sk+"|"+I.fecha:null,g=key?L.filter(function(x){return x.key===key})[0]:null,rep={fn:fn,eq:I.eq,s:I.s,folio:I.folio,x:info(f,I)};
+function add(f,fn){var RR=null;try{RR=(LS.get("nb_rid")||{})[f];if(RR&&RR.re)return}catch(e){}var I=LAST[f]&&LAST[f].fn===fn?LAST[f]:{fn:fn,f:f,h:"",s:"",eq:"",folio:"",fecha:""},L=list();
+  /* 23 dic: la ficha guarda el id de su reporte (ids), para poder borrarlo junto con ella */
+  var rid=RR&&RR.id&&(!I.s||cl(RR.serie)===cl(I.s))?RR.id:null,ya=null;
+  L.forEach(function(x){x.reps.forEach(function(r){if(r.fn===fn&&!ya)ya={x:x,r:r}})});
+  if(ya){if(rid&&ya.r.ids&&ya.r.ids.indexOf(rid)<0){ya.r.ids.push(rid);ya.x.v=Date.now();store(L);mark(ya.x.id)}return}
+  var sk=window.SIS&&I.h&&I.s?window.SIS[I.h+"|"+I.s.replace(/\s+/g,"")]:null,key=sk?f+"|"+I.h+"|"+sk+"|"+I.fecha:null,g=key?L.filter(function(x){return x.key===key})[0]:null,rep={fn:fn,eq:I.eq,s:I.s,folio:I.folio,x:info(f,I)};if(rid)rep.ids=[rid];
   var nid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   if(g){g.reps.push(rep);g.n=g.reps.length;g.v=Date.now()}
   else L.push({id:nid,v:Date.now(),t:Date.now(),f:f,fn:fn,h:I.h,eq:sk||I.eq,s:I.s,folio:I.folio,fecha:I.fecha,key:key,reps:[rep],n:1,fotos:[]});
@@ -3265,7 +3281,7 @@ function draw(){var home=G("home");if(!home)return;var L=list(),pc=G("rd_pc");
     if(nf){var fs=el("div","rdcf");it.fotos.forEach(function(ph,i){var s=el("span");s.style.backgroundImage="url("+ph.th+")";s.append(el("b",null,String(i+1)));var x=btn(null,"×");x.setAttribute("aria-label","Quitar hoja "+(i+1));
       x.onclick=function(){arm(x,function(){var L2=list(),t=L2.filter(function(y){return y.id===it.id})[0];if(!t)return;var g=t.fotos.splice(i,1)[0];store(L2);if(g)del(g.k).catch(function(){});draw()},"?")};s.append(x);fs.append(s)});k.append(fs)}
     var bt=el("div","rdpb5"),q=btn("sec","Quitar"),mas=el("div","rdmas hide");
-    q.onclick=function(){arm(q,function(){drop(it.id);draw()},"¿Quitar? Toca otra vez")};
+    q.onclick=function(){quitar(it.id,q)};
     if(falta)bt.append(btn("pri",nf?"Foto · "+lbl(it,nf):"Tomar foto"+(it.n>1?" · "+lbl(it,0):""),function(){shoot(it.id)}));
     else{var se=btn("pri","Guardar o compartir");se.onclick=function(){send(it.id,se)};bt.append(se)}
     var mb=btn("sec mbtn","Más",function(){var h=mas.classList.toggle("hide");mb.textContent=h?"Más":"Menos"});bt.append(mb);
@@ -3277,6 +3293,26 @@ function draw(){var home=G("home");if(!home)return;var L=list(),pc=G("rd_pc");
     xr.append(btn("sec","+ Agregar extra",function(){extra(it.id)}));mas.append(xr,q);
     k.append(bt,mas);pc.append(k)})}
 function drop(id,mot){var L=list(),t=L.filter(function(y){return y.id===id})[0];store(L.filter(function(y){return y.id!==id}));if(t)markC(id,mot);if(t)t.fotos.concat(t.extras||[]).forEach(function(p){delL(p.k)})}
+/* ---------- 3b. quitar una ficha (23 dic) ----------
+   Pregunta si también se borra el reporte del registro. Solo lo ofrece si se sabe con certeza cuál es:
+   por el id guardado en la ficha o, en las fichas anteriores, por la hora exacta en que se guardó (NBrep.find). */
+async function idsDe(it){var o=[];for(var i=0;i<it.reps.length;i++){var r=it.reps[i],a=r.ids&&r.ids.length?r.ids:null;
+    if(!a&&it.reps.length===1&&window.NBrep){var x=null;try{x=await NBrep.find({f:it.f,s:r.s||it.s,t:it.t})}catch(e){}a=x?[x]:null}
+    if(!a)return null;a.forEach(function(z){if(o.indexOf(z)<0)o.push(z)})}return o}
+async function quitar(id,b){var L=list(),it=L.filter(function(y){return y.id===id})[0];if(!it||b.disabled)return;var t0=b.textContent;b.disabled=true;b.textContent="Un momento…";var ids=null,otra=false;
+  try{ids=await idsDe(it);
+    if(ids)for(var i=0;i<L.length;i++){var y=L[i];if(y.id===id||y.f!==it.f||!y.reps.some(function(r){return r.ids||cl(r.s)===cl(it.s)}))continue;var h=await idsDe(y);if(h&&h.some(function(z){return ids.indexOf(z)>=0}))otra=true}}catch(e){ids=null}
+  b.disabled=false;b.textContent=t0;askQuitar(it,ids,otra)}
+function askQuitar(it,ids,otra){if(G("rd_qt"))return;var o=el("div","rdz"),p=el("div","rdzp"),b=el("div","rdzb rdqt"),n=ids?ids.length:0,ov0=document.body.style.overflow,close=function(){o.remove();document.body.style.overflow=ov0},
+    solo=function(){close();drop(it.id);draw()},caja=el("p","rdzm",[it.folio?"Folio "+it.folio:"",it.eq,it.reps.length===1?it.s:"",it.fecha].filter(Boolean).join(" · "));
+  o.id="rd_qt";o.style.zIndex="9600";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Quitar de Por cerrar");
+  if(otra)b.append(el("b","rdqh","Este reporte está dos veces en la lista"),caja,btn("pri","Quitar solo este",solo));
+  else b.append(el("b","rdqh","¿Por qué lo quitas?"),caja,btn("pri","Está bien, ya lo entregué",solo),
+    btn("nbdel","Salió mal, lo voy a rehacer",function(){if(n){close();drop(it.id);NBrep.del(ids);draw();return}
+      /* no se sabe con certeza cuál reporte es: se borra a mano */
+      b.textContent="";b.append(el("b","rdqh","Falta un paso"),caja,el("p",null,"Borra este reporte en «Mis reportes» para que no salga repetido."),btn("pri","Entendido",solo),btn(null,"Cancelar",close))}),
+    el("p","rdcm",n>1?"Se borran los "+n+" reportes de este equipo, para que no salgan repetidos.":n?"Se borra, para que no salga repetido.":""));
+  b.append(btn(null,"Cancelar",close));p.append(b);o.append(p);document.body.append(o);document.body.style.overflow="hidden"}
 setInterval(function(){try{if(G("home")&&!G("home").classList.contains("hide"))draw()}catch(e){}},800);setTimeout(draw,600);
 
 /* ---------- 4. foto de la hoja: recorte de 4 esquinas, enderezado y filtro "escáner" ---------- */
