@@ -3723,6 +3723,23 @@ body.rdm[data-v=home] .w,body.rdm[data-v=C] .w{padding-bottom:calc(28px + env(sa
 .npa{display:flex;gap:10px;align-items:center;margin-top:12px}.npa .pri{flex:1;padding:12px;border-radius:10px}.npa .lk{width:auto;flex:none;color:var(--mu)}
 .npft{display:flex;flex-direction:column;align-items:center;gap:2px;margin:16px 0 4px}.npft .lk{width:auto}.npbk{width:auto;margin:6px 0}
 .npvac{text-align:center;padding:18px 0}
+/* 23 dic · Nuevo reporte: «Continuar» siempre a la vista, abajo */
+.rdp:has(>.nrx){max-height:96vh!important;max-height:96dvh!important}
+@media (max-width:700px){.rdp:has(>.nrx){height:96vh;height:96dvh}}
+.nrx{flex:1 1 auto;min-height:0}
+.nrpie{flex:none;padding:10px 16px 12px;border-top:1px solid var(--ln);background:var(--bg)}
+.nrpie .nrgo2.nrgo2{margin:0!important;min-height:52px;padding:0 16px!important;border-radius:12px!important}
+.nrfa{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--mu);text-align:center}.nrfa:empty{display:none}
+.nrx .nrwho>i{width:22px!important;height:22px!important;font-size:10px!important;line-height:22px!important}
+.nrx .nrwho>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;min-width:0}.nrx .nrwho small{font-size:13px!important}
+.nrx .nrl{margin:12px 0 6px}
+.nrx .nrq::placeholder{font-size:17px;font-weight:500;letter-spacing:0}.nrx .nrq.lar{font-size:17px!important;letter-spacing:0}
+.nrx .nrr{padding:10px 12px;margin-top:8px;overflow-wrap:anywhere}
+.nrx .nrr.on.on{background:var(--acs)!important;color:var(--tx)!important;border-color:var(--ac)!important}.nrx .nrr.on .nrf{background:var(--card)}
+.nrx .nrsg .nrsb small{font-size:13px}
+.nrx .nrch button{min-height:48px;font-size:15px!important}
+.nrx .nrch button.on.on{background:#1d4ed8!important;border-color:#1d4ed8!important;color:#fff!important}.nrx .nrch button.on small{color:inherit!important}
+.nrx .nrfq .nrch button{font-size:14px!important}.nrft.hide{display:none}.nrx .nrft{margin-top:8px}.nrx .nrft .lk{min-height:44px}
 /* 23 dic · Preventivos: filtros en un renglón y botones de 44 px sin que crezca la tarjeta */
 .rdp:has(.npv){max-height:96vh!important}
 .npv .nbat.nbpvs{margin-bottom:8px}.npv .nbat.nbpvs button{min-height:44px;font-size:13px!important;border-radius:22px}
@@ -3806,11 +3823,11 @@ function evid(serie,proc,x){var he=G("he");if(!he)return;he.click();setTimeout(f
 function nrn(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase()}
 function NRopen(serie,tipo,hosp){var A=API();if(!A.ovl)return;var old=document.querySelector(".nbo");if(old)old.remove();
   var V=A.ovl("Nuevo reporte","Cerrar"),b=V.b,S={x:null,t:tipo||"",f:null,man:false},R=rows();
-  var q=el("input","nrq");q.autocapitalize="characters";q.autocomplete="off";q.placeholder="Serie, equipo u hospital (ej. 24U1-07 o Acayucan)";q.setAttribute("aria-label","Número de serie");q.value=serie||"";
-  var res=el("div"),tip=el("div","nrch"),fq=el("div"),go=btn("pri nrgo2","Continuar →"),ft=el("div","nrft"),msg=el("p","nbm er");
+  var q=el("input","nrq");q.autocapitalize="characters";q.autocomplete="off";q.placeholder="Serie, equipo u hospital";q.setAttribute("aria-label","Serie, equipo u hospital");q.value=serie||"";
+  var res=el("div"),tip=el("div","nrch"),fq=el("div"),go=btn("pri nrgo2","Continuar →"),ft=el("div","nrft"),msg=el("p","nrfa"),pie=el("div","nrpie");msg.setAttribute("role","status");b.classList.add("nrx");
   var PF={};try{PF=JSON.parse(localStorage.getItem("nb_perfil")||"{}")||{}}catch(e){}var nmx=String(PF.nombre||"").trim();
   if(nmx){var wh=el("div","nrwho"),ini=nmx.split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0]}).join("").toUpperCase(),tx=el("div");tx.append(el("b",null,nmx),el("small",null,"Especialista"+(PF.sucursal?" · "+PF.sucursal:"")));wh.append(el("i",null,ini),tx);b.append(wh)}
-  b.append(el("div","nrl","1. Equipo"),q,res,el("div","nrl","2. ¿Qué vas a hacer?"),tip,fq,msg,go,ft);
+  b.append(el("div","nrl","1. Equipo"),q,res,el("div","nrl","2. ¿Qué vas a hacer?"),tip,fq,ft);pie.append(msg,go);b.after(pie);/* «Continuar» fijo abajo, con lo que falta */
   var mo=el("div");b.insertBefore(mo,fq);S.modo="full";
   function pintaM(){vacio(mo);if(S.man||(S.t!=="INSTALACION"&&S.t!=="DESINSTALACION"))return;var c=el("div","nrfq"),ch=el("div","nrch"),ins=S.t==="INSTALACION";c.append(el("p",null,"¿Qué quieres hacer?"));
     [["full","Proceso completo","Check lists, fotos y expediente PDF del"+(ins?" alta":" retiro")+" del equipo"],["rep","Solo el reporte","El reporte de servicio normal, sin check lists ni fotos"]].forEach(function(o){var x=btn(S.modo===o[0]?"on":null,null,function(){S.modo=o[0];pintaM()});x.append(el("b",null,o[1]),el("small",null,o[2]));x.querySelector("small").style.cssText="display:block;font-weight:400;color:var(--mu);margin-top:2px";ch.append(x)});c.append(ch);mo.append(c)}
@@ -3819,9 +3836,10 @@ function NRopen(serie,tipo,hosp){var A=API();if(!A.ovl)return;var old=document.q
     var c=el("div","nrfq"),ch=el("div","nrch");c.append(el("p",null,S.man?"¿En qué formato?":"Este equipo es de IMSS Bienestar. ¿En qué formato va el correctivo?"));
     (S.man?[["A","Biodist"],["B","Correctivo IMSS Bienestar (folio del correo)"],["D","Dicipa (ISSSTE)"]]:[["B","Correctivo IMSS Bienestar (folio del correo)"],["A","Biodist"]]).forEach(function(o){ch.append(btn(S.f===o[0]?"on":null,o[1],function(){S.f=o[0];pintaF();estado()}))});c.append(ch);fq.append(c)}
   function esFull(){return !S.man&&S.modo==="full"&&(S.t==="INSTALACION"||S.t==="DESINSTALACION")}
-  function estado(){var f=esFull()?"E":formato();go.disabled=!((f&&S.t)||(esFull()&&(S.x||q.value.trim())));msg.textContent=""}
+  function estado(){var f=esFull()?"E":formato();go.disabled=!((f&&S.t)||(esFull()&&(S.x||q.value.trim())));msg.textContent=!go.disabled?"":!S.x&&!S.man?"Falta: el equipo"+(S.t?"":" y qué vas a hacer"):!S.t?"Falta: qué vas a hacer"+(S.man&&!S.f?" y el formato":""):"Falta: el formato";
+    if(S.x)b.append(ft);else res.after(ft);ft.classList.toggle("hide",S.man);q.classList.toggle("lar",q.value.length>16)}
   function pintaT(){vacio(tip);var L=S.man&&S.f==="B"?TI.filter(function(t){return t[0]==="MANTENIMIENTO CORRECTIVO"}):TI;
-    L.forEach(function(t){var tb=btn(S.t===t[0]?"on":null,t[1],function(){S.t=t[0];if(!S.man)S.f=null;pintaT();pintaF();pintaM();estado()});tb.insertAdjacentHTML("afterbegin",ICO(t[2],16));tip.append(tb)})}
+    L.forEach(function(t){var tb=btn(S.t===t[0]?"on":null,t[1],function(){S.t=t[0];if(!S.man)S.f=null;pintaT();pintaF();pintaM();estado();var pq=mo.firstChild||fq.firstChild;if(pq)pq.scrollIntoView({block:"nearest"})});tb.insertAdjacentHTML("afterbegin",ICO(t[2],16));tip.append(tb)})}
   function buscar(){vacio(res);S.x=null;S.man=false;var k=cp(q.value);
     if(k.length<2){pintaF();estado();return}
     var ex=R.filter(function(x){return cp(x.r[3])===k}).sort(function(a,b){return mia(a.r[0])-mia(b.r[0])});
@@ -3831,9 +3849,9 @@ function NRopen(serie,tipo,hosp){var A=API();if(!A.ovl)return;var old=document.q
         c.append(el("span","nrf","✓ "+etq(x)),el("b",null,x.r[2]),el("small",null,x.r[0]+(x.r[1]?" · "+x.r[1]:"")));res.append(c);if(i===0&&ex.length===1){S.x=x;c.classList.add("on")}})}
     else if(k.length>=3){var tk=nrn(q.value).split(/\s+/).filter(function(t){return t.length>1}),sgA=R.filter(function(x){if(cp(x.r[3]).indexOf(k)>=0)return true;var h=nrn(x.r.join(" "));return tk.length&&tk.every(function(t){return h.indexOf(t)>=0})}).sort(function(a,b){return mia(a.r[0])-mia(b.r[0])}),sg=sgA.slice(0,8);
       if(sg.length){res.append(el("p","nbn",sgA.length>8?"Hay "+sgA.length+" equipos; escribe más (hospital, equipo o serie) para afinar:":"No hay una serie igual. ¿Es alguna de estas?"));var w=el("div","nrsg");sg.forEach(function(x){var sb=btn("nrsb",null,function(){q.value=x.r[3];buscar()});sb.append(el("b",null,x.r[3]+" · "+x.r[2]),el("small",null,x.r[0]+(x.r[1]?" · "+x.r[1]:"")));w.append(sb)});res.append(w)}
-      else res.append(el("p","nbn","No está en la base. Revísala o captura el equipo a mano (abajo)."))}
+      else res.append(el("p","nbn","No está en la base. Revísala o captura el equipo a mano."))}
     pintaF();estado()}
-  ft.append(btn("lk","¿No está la serie? Capturar equipo a mano",function(){S.man=true;S.x=null;S.f=null;vacio(res);res.append(el("p","nbn","Captura a mano: elige el formato y lo que vas a hacer; los datos del equipo los escribes en el formato."));pintaF();pintaT();estado()}));
+  ft.append(btn("lk","¿No está la serie? Capturar equipo a mano",function(){S.man=true;S.x=null;S.f=null;vacio(res);res.append(el("p","nbn","Captura a mano: elige el formato y lo que vas a hacer; los datos del equipo los escribes en el formato."));pintaF();pintaT();estado();if(fq.firstChild)fq.firstChild.scrollIntoView({block:"nearest"})}));
   go.onclick=function(){if(esFull()){var sr=S.x?S.x.r[3]:q.value.trim();if(!sr){msg.textContent="Escribe una serie de la base.";return}V.close();evid(sr,S.t==="INSTALACION"?"I":"D",S.x);return}var f=formato();if(!f||!S.t){msg.textContent=!S.t?"Elige qué vas a hacer.":!S.x&&!S.man?"Escribe una serie de la base o captura a mano.":"Elige el formato.";return}
     V.close();if(S.man)aMano(f,S.t,q.value.trim());else abrir(f,S.x,f==="B"?"":S.t)};
   q.addEventListener("input",buscar);pintaT();buscar();if(!serie)setTimeout(function(){try{q.focus()}catch(e){}},120)}
