@@ -1489,7 +1489,7 @@ body:not(.rdm) .rdpaste{display:none}
 .encp .encg.c5 button{min-height:60px;min-width:0;font-size:clamp(12px,3.6vw,16px)}
 .encp .encg button[aria-checked=true]{background:#1553b3;border-color:#1553b3;color:#fff}
 .encp label.enl{display:block;font-size:16px;font-weight:600;color:var(--tx);margin:16px 0 6px}.encp textarea{min-height:84px}
-.encp .ensg{margin-top:16px}.encp .ensg>summary{font-size:16px;font-weight:600;color:var(--ac);min-height:44px;display:flex;align-items:center;cursor:pointer}
+
 .encp .enm{min-height:22px;margin:16px 0 8px;font-size:15px;font-weight:600;color:var(--er);text-align:center}
 .encp .enz{width:100%;min-height:56px;margin:0;font-size:18px;font-weight:700;background:#1553b3;border:1px solid #1553b3;color:#fff}
 .encp .enh{position:relative;overflow:hidden;width:100%;min-height:56px;margin:0;font-size:16px;font-weight:600;background:var(--card);color:var(--tx);border:1.5px solid var(--ln);border-radius:14px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -1530,7 +1530,7 @@ document.addEventListener("focusin",function(e){var t=e.target;if(!t||!/^(INPUT|
   [].forEach.call(document.querySelectorAll(".gh.ghon"),function(x){if(x!==g)x.classList.remove("ghon")});if(g)g.classList.add("ghon")});
 
 /* ---------- 2. borrador automático ---------- */
-var SKIP=/_(un|ue|us|np|hp|oh|hh|xe|xa|xh)$/,lock=0,sig={},pend={},SGA={},DEF={},tm={};
+var SKIP=/_(un|ue|us|np|hp|oh|hh|xe|xa|xh)$/,lock=0,sig={},pend={},SGA={},SGL={},DEF={},tm={};
 function fields(f){return [].filter.call(G(f).querySelectorAll("input[id],select[id],textarea[id]"),function(e){return e.type!=="file"&&e.type!=="radio"&&!SKIP.test(e.id)})}
 function radios(f){var o={};[].forEach.call(G(f).querySelectorAll("input[type=radio]:checked"),function(r){if(r.name)o[r.name]=r.value});return o}
 function rowsOf(f){var c=FS[f];return c.rows&&G(c.p+c.rows)?[].slice.call(G(c.p+c.rows).children):[]}
@@ -1582,16 +1582,19 @@ var sigBusy=false;
 function grabSig(f){var c=FS[f],cv=G(c.p+c.sig);if(!cv||sigBusy)return;try{var w=cv.width,h=cv.height,d=cv.getContext("2d").getImageData(0,0,w,h).data,k=-1;
   for(var i=3;i<d.length;i+=4)if(d[i]>200){k=(i-3)/4;break}
   sig[f]=k<0?null:{u:cv.toDataURL("image/png"),x:((k%w)+.5)/w,y:(Math.floor(k/w)+.5)/h}}catch(e){}}
-/* 23 dic: el recuadro de la firma del cliente aparece al tocar «Firmar con el dedo» o si ya hay firma */
-function sgPaint(f){var b=G(FS[f].p+"sgb");if(b)b.parentNode.classList.toggle("sgoff",!(sig[f]||pend[f]||SGA[f]))}
-function sgSetup(f){var c=FS[f],cv=G(c.p+c.sig),cl=G(c.p+c.clr),cn=G(c.p+(f==="B"?"jn":"cn")),sc=cn&&cn.closest(".c"),lb=sc&&[].filter.call(sc.children,function(x){return x.tagName==="LABEL"&&!x.htmlFor})[0];if(!cv||!cl||!lb)return;
-  /* se ancla a la tarjeta: al recargar con la encuesta abierta, el lienzo está dentro de ella */
-  lb.classList.add("sgl");cv.classList.add("sgc");cl.classList.add("sgc");
-  var b=btn("sgb","Firmar con el dedo (opcional)",function(){SGA[f]=1;sgPaint(f);putSig(f);paint(f);try{cv.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}});b.id=c.p+"sgb";sc.insertBefore(b,lb);
+/* 23 dic: la firma del cliente va en un renglón que se abre y se cierra (el mismo control que tenía la encuesta). Es el único lugar para firmar.
+   SGA: 1 abierta por el técnico, -1 cerrada por el técnico, 0 automática (abierta si ya hay firma). Cerrar no borra la firma.
+   Con una firma recuperada sin pintar (pend, SGL) no se cierra: si no, no saldría en el PDF. */
+function sgOpen(f){return !!(pend[f]||SGL[f]||SGA[f]===1||(sig[f]&&SGA[f]!==-1))}
+function sgPaint(f){var b=G(FS[f].p+"sgb");if(!b)return;var o=sgOpen(f),t=sig[f]||pend[f]||SGL[f]?(f==="B"?"Firma del jefe o encargado ✓":"Firma del cliente ✓"):"Firmar aquí con el dedo (opcional)";
+  b.parentNode.classList.toggle("sgoff",!o);b.setAttribute("aria-expanded",o?"true":"false");if(b.textContent!==t)b.textContent=t}
+function sgSetup(f){var c=FS[f],cv=G(c.p+c.sig),cl=G(c.p+c.clr),lb=cv&&cv.previousElementSibling;if(!cv||!cl)return;
+  if(lb&&lb.tagName==="LABEL"&&!lb.htmlFor)lb.classList.add("sgl");cv.classList.add("sgc");cl.classList.add("sgc");cv.setAttribute("aria-label","Recuadro para firmar con el dedo");
+  var b=btn("sgb","",function(){SGA[f]=sgOpen(f)?-1:1;sgPaint(f);paint(f);if(SGA[f]===1){putSig(f);try{cv.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}}});b.id=c.p+"sgb";cv.parentNode.insertBefore(b,cv);
   cl.addEventListener("click",function(){SGA[f]=lock?0:1;setTimeout(function(){sgPaint(f)},0)});sgPaint(f)}
-function putSig(f){sgPaint(f);var c=FS[f],cv=G(c.p+c.sig),d=pend[f];if(!d||!cv||!cv.getBoundingClientRect().width)return;pend[f]=null;
-  var im=new Image();im.onload=function(){var r=cv.getBoundingClientRect(),o={bubbles:true,cancelable:true,clientX:r.left+d.x*r.width,clientY:r.top+d.y*r.height,pointerId:1,pointerType:"touch",isPrimary:true};
-    sigBusy=true;try{cv.dispatchEvent(new PointerEvent("pointerdown",o));cv.dispatchEvent(new PointerEvent("pointerup",o));cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);sig[f]=d}catch(e){}sigBusy=false};im.src=d.u}
+function putSig(f){sgPaint(f);var c=FS[f],cv=G(c.p+c.sig),d=pend[f];if(!d||!cv||!cv.getBoundingClientRect().width)return;pend[f]=null;SGL[f]=1;
+  var im=new Image();im.onerror=function(){SGL[f]=0;sgPaint(f)};im.onload=function(){var r=cv.getBoundingClientRect(),o={bubbles:true,cancelable:true,clientX:r.left+d.x*r.width,clientY:r.top+d.y*r.height,pointerId:1,pointerType:"touch",isPrimary:true};
+    sigBusy=true;try{cv.dispatchEvent(new PointerEvent("pointerdown",o));cv.dispatchEvent(new PointerEvent("pointerup",o));cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);sig[f]=d}catch(e){}sigBusy=false;SGL[f]=0;sgPaint(f)};im.src=d.u}
 
 /* ---------- 3. vistas, historial y regreso ---------- */
 var VIEWS=["home","A","B","C","D","E"].filter(G);
@@ -1601,7 +1604,7 @@ var curV=view(),stack=["home"],depth=0,ign=false,histOK=true,lastY={},BK={A:"bka
 Object.keys(BK).forEach(function(f){var b=G(BK[f]);if(b)BK0[f]=b.textContent});
 window.addEventListener("scroll",function(){lastY[curV]=window.scrollY},{passive:true});
 function entered(v,back){hideToast();document.body.dataset.v=v;tabs();if(v==="home")drawHome();
-  if(FS[v]){auto(v);setTimeout(function(){if(view()===v){auto(v);putSig(v)}},130);putSig(v);var b=G(BK[v]);if(b)b.textContent=stack[depth-1]==="C"?"‹ Buscar equipos":BK0[v]}
+  if(FS[v]){SGA[v]=0;auto(v);setTimeout(function(){if(view()===v){auto(v);putSig(v)}},130);putSig(v);var b=G(BK[v]);if(b)b.textContent=stack[depth-1]==="C"?"‹ Buscar equipos":BK0[v]}
   if(back&&v==="C"&&lastY.C){var y=lastY.C;setTimeout(function(){window.scrollTo(0,y)},0)}}
 function onView(){var v=view();if(v===curV)return;curV=v;var i=stack.lastIndexOf(v);
   if(i>=0&&i<=depth){var n=depth-i;depth=i;stack=stack.slice(0,i+1);if(n>0&&histOK){ign=true;setTimeout(function(){ign=false},700);try{history.go(-n)}catch(e){ign=false}}entered(v,true);return}
@@ -1812,7 +1815,7 @@ function encHold(t,fn){var b=el("button","enh"),tm=0,off=function(){clearTimeout
   b.addEventListener("pointerdown",function(e){if(!e.button)on()});["pointerup","pointercancel","pointerleave","blur"].forEach(function(n){b.addEventListener(n,off)});b.addEventListener("contextmenu",function(e){e.preventDefault()});
   b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!e.repeat)on()}});b.addEventListener("keyup",off);return b}
 /* 23 dic: la encuesta no debe cambiar el reporte. Al abrirla se guarda una copia (X.sn) y al salir se repone lo que tenía dato y ya no lo tiene.
-   Solo pueden cambiar la encuesta, el nombre del cliente y la firma. */
+   Solo pueden cambiar la encuesta y el nombre del cliente. */
 function encFalta(f,S){var p=FS[f].p,N=snap(f),L=[],no=new RegExp("^"+p+"(enc|cn|mq|mh|ma)$"),t=function(v){return String(v==null?"":v).trim()};
   Object.keys(S.v||{}).forEach(function(id){if(!no.test(id)&&t(S.v[id])&&!t(N.v[id]))L.push(id)});
   Object.keys(S.c||{}).forEach(function(id){if(S.c[id]!==N.c[id])L.push(id)});Object.keys(S.r||{}).forEach(function(k){if(S.r[k]!==N.r[k])L.push(k)});
@@ -1824,33 +1827,31 @@ function encRepon(f,S,n){if(!S||!S.v)return;if((lock||bPull[f])&&(n||0)<20){setT
   setTimeout(function(){save(f);paint(f);var q=L.map(function(id){if(id==="rows")return "refacciones";var l=document.querySelector('label[for="'+id+'"]');var t=l&&[].filter.call(l.childNodes,function(n){return n.nodeType===3&&n.textContent.trim()})[0];return t?t.textContent.replace(/\s*[(*].*$/,"").trim().toLowerCase():""}).filter(function(x,i,a){return x&&a.indexOf(x)===i});
     showToast(f,"Se recuperaron datos del reporte"+(q.length?": "+q.slice(0,4).join(", ")+(q.length>4?" y más":""):"")+". Revísalos antes de generar el PDF.","er")},260)}
 function encOpen(f,R){if(G("enc_ov")||!ENQ[f])return;var p=FS[f].p,I=ident(f),X=R||{f:f,s:I[0],e:I[1],h:I[2],nm:val(p+"cn"),cal:0,q:["","","","","",""],com:"",fin:0};
-  flush();if(!R){X.sn=snap(f);delete X.sn.sig;X.had=!!(sig[f]||pend[f])}hideToast();try{document.activeElement&&document.activeElement.blur()}catch(e){}
-  var o=el("div","enco"),b=el("div","encp"),cv=G(p+"cc"),cb=G(p+"cb"),mk=document.createComment("firma"),had=R?R.had!==false:!!(sig[f]||pend[f]),y=window.scrollY;/* al recargar, la firma del borrador aún no se repone: se usa lo guardado */
+  flush();if(!R){X.sn=snap(f);delete X.sn.sig}hideToast();try{document.activeElement&&document.activeElement.blur()}catch(e){}
+  var o=el("div","enco"),b=el("div","encp"),y=window.scrollY;
   o.id="enc_ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Encuesta de satisfacción");o.append(b);
   function keep(){X.t=Date.now();LS.set(ENK,X)}
-  function firma(on){if(on){cv.parentNode.insertBefore(mk,cv);return}if(mk.parentNode){mk.parentNode.insertBefore(cv,mk);mk.parentNode.insertBefore(cb,mk);mk.remove()}}
-  function cerrar(){firma(false);o.remove();LS.del(ENK);[].forEach.call(document.body.children,function(n){if(n.dataset&&n.dataset.enc){n.inert=false;delete n.dataset.enc}});document.body.style.overflow="";
+  function cerrar(){o.remove();LS.del(ENK);[].forEach.call(document.body.children,function(n){if(n.dataset&&n.dataset.enc){n.inert=false;delete n.dataset.enc}});document.body.style.overflow="";
     if(view()!==f)go(f);encPaint(f);paint(f);encRepon(f,X.sn);setTimeout(function(){if(R){var c=G(p+"ecc");if(c)c.scrollIntoView({block:"center"})}else window.scrollTo(0,y)},60)}
   function grupo(cls,ops,sel,set,lb){var g=el("div","encg "+cls);g.setAttribute("role","radiogroup");g.setAttribute("aria-label",lb);var bs=ops.map(function(a,i){var x=btn(null,a[1],function(){pon(a[0]);set(a[0]);keep();ms.textContent="";avis=0;var pa=g.closest(".encfa");if(pa)pa.classList.remove("encfa")});x.setAttribute("role","radio");
       x.addEventListener("keydown",function(e){var d=/^Arrow(Right|Down)$/.test(e.key)?1:/^Arrow(Left|Up)$/.test(e.key)?-1:0;if(d){e.preventDefault();var n=bs[(i+d+bs.length)%bs.length];n.focus();n.click()}});g.append(x);return x});
     function pon(v){bs.forEach(function(x,i){var y=ops[i][0]===v;x.setAttribute("aria-checked",y?"true":"false");x.tabIndex=y||(!v&&!i)?0:-1})}pon(sel);return g}
   var ms=el("p","enm"),avis=0;ms.setAttribute("role","status");
-  function gracias(){firma(false);b.textContent="";b.className="encp enct";b.append(el("div","enok","✓"),el("h2",null,"¡Gracias!"),el("p",null,"Su opinión quedó registrada. Por favor devuelva el teléfono al especialista."),encHold("Especialista: mantén presionado para regresar",cerrar),el("small",null,"2 segundos"));o.scrollTop=0}
+  function gracias(){b.textContent="";b.className="encp enct";b.append(el("div","enok","✓"),el("h2",null,"¡Gracias!"),el("p",null,"Su opinión quedó registrada. Por favor devuelva el teléfono al especialista."),encHold("Especialista: mantén presionado para regresar",cerrar),el("small",null,"2 segundos"));o.scrollTop=0}
   function fin(){if(!X.cal){ms.textContent="Elija una calificación para terminar.";d0.classList.add("encfa");g0.scrollIntoView({block:"center",behavior:"smooth"});return}
     var n=X.q.filter(function(v){return !v}).length;if(n&&!avis){avis=1;[].forEach.call(b.querySelectorAll(".encf.enq6"),function(d,i){d.classList.toggle("encfa",!X.q[i])});ms.textContent=(n===1?"Falta 1 pregunta, marcada en rojo.":"Faltan "+n+" preguntas, marcadas en rojo.")+" Toque «Terminar» otra vez para enviarla así.";return}
     var lim=function(v){return String(v||"").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/[^\x20-\x7E\u00A0-\u00FF]+/g," ").replace(/\s+/g," ").trim()},nm=lim(nom.value).toUpperCase();
     setv(p+"enc",JSON.stringify({cal:X.cal,q:X.q,com:lim(com.value).slice(0,160),t:Date.now(),s:X.s,e:X.e,h:X.h}));if(nm)setv(p+"cn",nm);X.fin=1;keep();gracias();save(f)}
-  if(X.fin){firma(true);gracias()}
-  else{firma(true);
+  if(X.fin)gracias();
+  else{
     b.append(el("div","enk",FS[f].n),el("h2",null,"Encuesta de satisfacción"),el("p","enq",X.e?"Servicio al equipo "+X.e:"Su opinión nos ayuda a mejorar."));
     var g0=grupo("c5",ENR.map(function(t,i){return [i+1,t]}),X.cal,function(v){X.cal=v},"Calificación del servicio");var d0=el("div","encf enq0");d0.append(el("h3",null,"¿Cómo califica el servicio?"),el("p","enfa","Elija una calificación para terminar."),g0);b.append(d0);
     ENQ[f].forEach(function(q,i){var d=el("div","encf enq6");d.append(el("p","ent",q),grupo("c3",ENA,X.q[i],function(v){X.q[i]=v},q));b.append(d)});
-    var com=el("textarea"),nom=el("input"),l1=el("label","enl","Comentarios (opcional)"),l2=el("label","enl","Su nombre (opcional)"),dt=el("details","ensg");
+    var com=el("textarea"),nom=el("input"),l1=el("label","enl","Comentarios (opcional)"),l2=el("label","enl","Su nombre (opcional)");
     com.id="enc_com";l1.htmlFor=com.id;com.maxLength=160;com.value=X.com;nom.id="enc_nom";l2.htmlFor=nom.id;nom.maxLength=60;nom.autocomplete="off";nom.autocapitalize="words";nom.value=X.nm;
     com.oninput=function(){X.com=com.value;keep()};nom.oninput=function(){X.nm=nom.value;keep()};
-    dt.append(el("summary","ensum","Firmar aquí con el dedo (opcional)"),cv,cb);dt.addEventListener("toggle",function(){if(dt.open)putSig(f)});
-    var sal=el("div","ene");sal.append(encHold("Especialista: mantén presionado para salir sin calificar",function(){if(!had&&(sig[f]||pend[f]))cb.click();cerrar()}));
-    b.append(l1,com,l2,nom,dt,ms,btn("enz","Terminar",fin),sal);keep()}
+    var sal=el("div","ene");sal.append(encHold("Especialista: mantén presionado para salir sin calificar",cerrar));
+    b.append(l1,com,l2,nom,ms,btn("enz","Terminar",fin),sal);keep()}
   [].forEach.call(document.body.children,function(n){if(!n.inert&&n.dataset&&!/^(SCRIPT|STYLE)$/.test(n.tagName)){n.inert=true;n.dataset.enc="1"}});
   document.body.append(o);document.body.style.overflow="hidden";o.tabIndex=-1;try{o.focus({preventScroll:true})}catch(e){}}
 (function(){var R=LS.get(ENK);if(!R)return;if(!ENQ[R.f]||Date.now()-R.t>432e5||!Array.isArray(R.q)){LS.del(ENK);return}encOpen(R.f,R)})();
@@ -1942,7 +1943,7 @@ FK.forEach(function(f){var c=FS[f],p=c.p,F=G(f),m=G(p+"m"),lastTxt="";
   DEF[f]=vals(f);
   ["input","change","click"].forEach(function(t){F.addEventListener(t,function(e){later(f);if(t!=="click"&&DONE[f]&&DONE[f].bar){DONE[f]=null;bar(f)}if(t==="input"&&toast&&toast.classList.contains("er"))hideToast()},true)});
   var cv=G(p+c.sig),cl=G(p+c.clr);
-  if(cv)["pointerup","pointercancel"].forEach(function(t){cv.addEventListener(t,function(){if(sigBusy)return;setTimeout(function(){grabSig(f);later(f)},0)})});
+  if(cv)["pointerup","pointercancel"].forEach(function(t){cv.addEventListener(t,function(){if(sigBusy)return;setTimeout(function(){grabSig(f);later(f);sgPaint(f)},0)})});
   if(cl)cl.addEventListener("click",function(){sig[f]=null;pend[f]=null;later(f)});
   sgSetup(f);
   if(m)new MutationObserver(function(){var txt=m.textContent.trim();if(txt===lastTxt)return;lastTxt=txt;if(lock||view()!==f)return;
@@ -3899,9 +3900,7 @@ body.rdm[data-v=home] .w,body.rdm[data-v=C] .w{padding-bottom:calc(28px + env(sa
 .enco .enfa{display:none;margin:0 0 8px;font-size:15px;font-weight:600;color:var(--er)}.enco .encfa .enfa{display:block}
 .enco .encfa .ent,.enco .encfa h3{color:var(--er)}.enco .encp .encfa .encg.encg button{border-color:var(--er)}
 .enco .encp textarea,.enco .encp input{border-color:var(--enl)}
-.enco .encp .ensg>summary.ensum{display:flex;justify-content:space-between;min-height:50px;padding:0 14px;background:var(--card);border:1.5px solid var(--enl);border-radius:12px;list-style:none}
-.enco .ensum::-webkit-details-marker{display:none}.enco .ensum::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 10px;flex:none}.enco details[open]>.ensum::after{transform:rotate(-135deg);margin-top:5px}
-.enco details[open]>.ensum{margin-bottom:10px}.enco .ensg canvas{box-sizing:border-box;max-width:100%;border-color:var(--enl)!important}
+
 .enco .encp .enm{min-height:0;margin:14px 0 10px}.enco .encp .ene{margin-top:26px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .enco{--enb:#2f6fc4;--enl:#5b6880}}
 /* 23 dic: panel del administrador y supervisor, estilo conservador */
@@ -3933,9 +3932,12 @@ body.rdm[data-v=home] .w,body.rdm[data-v=C] .w{padding-bottom:calc(28px + env(sa
 .nadm .nv-rep{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.nadm .nv-rep>*{grid-column:1/-1}.nadm .nv-rep>select{grid-column:auto}
 .nadm .nv-tec.una,.nadm .nv-fic,.nadm .nv-bk,.rdpb.nadm .nadh:has(+.nv-tec.una,+.nv-fic,+.nv-bk){max-width:640px;margin-left:auto;margin-right:auto}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nadm .tbb .cur:not(.vac) em{background:#2f6fc4}}
-/* 23 dic: firma del cliente plegada */
-.sgb.sgb{display:none}.sgoff>.sgb.sgb{display:block;width:100%;min-height:48px;margin:14px 0 0;padding:0 14px;font-size:16px;font-weight:600;background:var(--card);border:1.5px solid var(--ac);color:var(--ac);border-radius:12px}
-.rz.sgoff>.sgb.sgb{display:none}.sgoff>.sgl,.sgoff>.sgc.sgc{display:none!important}
+/* 23 dic: firma del cliente en un renglón que se abre y se cierra */
+.sgb.sgb.sgb{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;margin:16px 0 10px;padding:0 14px;text-align:left;font-size:16px;font-weight:600;background:var(--card);border:1.5px solid #8a94a6;color:var(--ac);border-radius:12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sgb.sgb.sgb{border-color:#5b6880}}
+.sgb.sgb::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-135deg);margin:5px 4px 0 10px;flex:none}
+.sgoff>.sgb.sgb.sgb{margin-bottom:0}.sgoff>.sgb.sgb::after{transform:rotate(45deg);margin-top:-4px}
+.rz>.sgb.sgb.sgb,.sgl.sgl,.sgoff>.sgc.sgc{display:none!important}.sgc.sgc{box-sizing:border-box;max-width:100%}
 </style>
 <script id="visIjs">
 (function(){"use strict";
