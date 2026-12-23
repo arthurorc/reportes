@@ -47,7 +47,8 @@ Duda abierta: qué hace hoy el robot al «Aprobar» (no se revisaron los flujos)
 - Arturo prefiere el anterior «Mis preventivos». Pendiente: por qué no aparece al agregarlo en el iPhone.
 
 ### Pendientes de datos (22 dic 2026)
-- Tonalapan: hay reportes preventivos repetidos de GEM PREMIER 3500 y COBAS U 411, y un preventivo (COBAS B101) con fecha de cierre distinta a la de su reporte. Falta confirmar cuál vale antes de corregir.
+- Tonalapan: corregidos el 22 dic los reportes repetidos (GEM PREMIER 3500, COBAS U 411) y las fechas de cierre (COBAS U 411, COBAS B101).
+- Por arreglar en la app: quitar una ficha de «Por cerrar» no da de baja el reporte, y corregir la fecha de un reporte no cambia la fecha del preventivo (`marcar_preventivo` solo actúa al insertar).
 - Encuesta y archivo .txt: falta el correo de destino y confirmar los valores que aceptan.
 
 ### Etiquetas QR y manuales (repo `manuales`)
