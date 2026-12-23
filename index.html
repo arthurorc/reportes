@@ -2671,17 +2671,19 @@ function openMis(){var old=document.querySelector(".nbo");if(old)old.remove();
     var byId={};M.forEach(function(r){byId[r.id]=r});(SRV||[]).forEach(function(r){if(!isDel(r.id))byId[r.id]=Object.assign({},byId[r.id]||{},r)});C.forEach(function(it){delete byId[it.id]});
     var all=Object.keys(byId).map(function(k){return byId[k]}).sort(function(a,b){return (b.fecha||"").localeCompare(a.fecha||"")||String(b.creado||"").localeCompare(String(a.creado||""))});
     var t=N(q.value).split(/\s+/).filter(Boolean),F=all.filter(function(r){if(MF==="P"&&tipoK(r.tipo_servicio)!=="P")return false;if(MF==="C"&&tipoK(r.tipo_servicio)!=="C")return false;if(MF==="O"&&(tipoK(r.tipo_servicio)==="P"||tipoK(r.tipo_servicio)==="C"))return false;var s=N([r.serie,r.hospital,r.folio,r.equipo,r.tipo_servicio,r.fecha,fmtF(r.fecha),FN[r.formato]].join(" "));return t.every(function(w){return s.indexOf(w)>=0})});
-    st.textContent=SRV?(all.length?(t.length?F.length+" de "+all.length+" reportes":(all.length===1?"1 reporte en tu cuenta":all.length+" reportes en tu cuenta")):"Todavía no tienes reportes guardados en la nube."):(navigator.onLine?"Cargando…":"Sin señal: se muestran los guardados en este teléfono.");
+    st.textContent=SRV?(all.length?(t.length||MF?F.length+" de "+all.length+" reportes":(all.length===1?"1 reporte en tu cuenta":all.length+" reportes en tu cuenta")):"Todavía no tienes reportes guardados en la nube."):(navigator.onLine?"Cargando…":"Sin señal: se muestran los guardados en este teléfono.");
     if(NOCOL)st.textContent+=" · Falta correr en Supabase el SQL de borrar (columna borrado): los borrados todavía no se ocultan en la nube.";else if(DELERR&&DEL.length)st.textContent+=" · "+DEL.length+" por borrar en la nube.";
     list.textContent="";var mAnt="",MC={};F.forEach(function(r){var m=str(r.fecha).slice(0,7);MC[m]=(MC[m]||0)+1});F.slice(0,100).forEach(function(r){var m=str(r.fecha).slice(0,7);if(m!==mAnt){mAnt=m;list.append(el("div","nph",(m?PML[+m.slice(5)-1].replace(/^./,function(c){return c.toUpperCase()})+" "+m.slice(0,4):"Sin fecha")+" · "+MC[m]))}list.append(item(r,false))});if(!F.length&&all.length)list.append(el("p","nbn","Nada coincide con ese filtro."));if(F.length>100)list.append(el("p","nbn","Mostrando 100 de "+F.length+". Escribe más para filtrar."))}};
-  function item(r,enCola){var d=el("div","rdpi nbit"),a=el("div","rdpi1");a.append(el("b",null,fmtF(r.fecha)),el("span","rdpc"+(enCola?" u":""),enCola?"Por subir":FN[r.formato]||r.formato));if(r.folio)a.append(el("span",null,"Folio "+r.folio));
-    d.append(a,el("div","rdpi2",[r.equipo,r.serie].filter(Boolean).join(" · ")||"Equipo sin capturar"),el("div","rdpi3",r.hospital||""),el("div","rdpi3",tipoN(r.tipo_servicio)));
+  function item(r,enCola){var d=el("div","rdpi nbit"),a=el("div","rdpi1");d.tabIndex=0;d.setAttribute("aria-expanded","false");d.setAttribute("role","group");a.append(el("b",null,fmtF(r.fecha)),el("span","rdpc"+(enCola?" u":""),enCola?"Por subir":FN[r.formato]||r.formato));if(tipoN(r.tipo_servicio))a.append(el("span",null,tipoN(r.tipo_servicio)));if(r.folio)a.append(el("span",null,"Folio "+r.folio));
+    d.append(a,el("div","rdpi2",[r.equipo,r.serie].filter(Boolean).join(" · ")||"Equipo sin capturar"),el("div","rdpi3",r.hospital||""));
     var acts=el("div","rdpb5");acts.style.display="none";
     var ab=btn("pri","Abrir",function(){abrir(r,false,acts)}),ub=btn(null,"Copiar como nuevo",function(){abrir(r,true,acts)}),db=btn("nbdel","Borrar",function(){
       if(!db.dataset.ok){db.dataset.ok="1";db.textContent="Sí, borrar";db.classList.add("on");setTimeout(function(){db.dataset.ok="";db.textContent="Borrar";db.classList.remove("on")},4000);return}
       borrar(r)});
     acts.append(db,ub,ab);if(enCola)acts.append(el("p","nbn nbfull","Borrar un reporte \"Por subir\" lo quita del teléfono: no se sube."));else acts.append(el("p","nbn nbfull","Borrar lo quita de tu lista y del Excel; el administrador lo puede recuperar."));d.append(acts);
-    d.addEventListener("click",function(e){if(e.target.closest("button"))return;if(open&&open!==acts)open.style.display="none";acts.style.display=acts.style.display==="none"?"flex":"none";open=acts});return d}
+    var tog=function(){if(open&&open!==acts){open.style.display="none";if(open.parentNode){open.parentNode.classList.remove("ab");open.parentNode.setAttribute("aria-expanded","false")}}var v=acts.style.display==="none";acts.style.display=v?"flex":"none";d.classList.toggle("ab",v);d.setAttribute("aria-expanded",v?"true":"false");open=acts};
+    d.addEventListener("click",function(e){if(e.target.closest("button"))return;tog()});
+    d.addEventListener("keydown",function(e){if(e.target===d&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tog()}});return d}
   q.addEventListener("input",function(){MIS.draw()});MIS.draw();
   if(sb&&USER&&navigator.onLine){var cols="id,formato,folio,serie,equipo,hospital,tipo_servicio,fecha,version_formato,creado,actualizado",
       lee=function(sin){var q=sb.from("reportes").select(cols).eq("tecnico",USER.id);if(!sin)q=q.is("borrado",null);return q.order("fecha",{ascending:false}).order("id",{ascending:true})};
@@ -3814,6 +3816,23 @@ body.rdm[data-v=home] .w,body.rdm[data-v=C] .w{padding-bottom:calc(28px + env(sa
 .rdcvf .rdcvb:last-child button{white-space:nowrap;min-height:52px;height:52px;padding:0 6px;font-size:15px;flex:1 1 0;min-width:0}.rdcvf .rdcvb:last-child .pri{flex:1.55 1 0;font-size:16px}
 #rd_pc .rdcf span button{width:28px;height:28px;font-size:16px}#rd_pc .rdcf span button::after{content:"";position:absolute;inset:-8px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #rd_pc .rdpi.old .rdpi1>span:last-child,:root:not([data-theme="light"]) #rd_pc#rd_pc p.rdcm{color:#ffd58a}:root:not([data-theme="light"]) #rd_pc .rdcf span button{background:#c62828;color:#fff}}
+/* 23 dic · Mis reportes: tarjetas compactas, filtros de 44 px y flecha para abrir */
+.nbmis.nbmis{margin:10px 0 0!important;gap:6px;overflow:visible}
+.nbmis.nbmis button{flex:1 1 auto;min-width:0;min-height:44px!important;height:44px;font-size:14px!important;padding:0 8px!important;border-radius:12px}
+.nbmis~.nbn{font-size:14px}
+.nbmis~div .nph{margin:12px 0 6px}
+.nbit.nbit{position:relative;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin:0 0 8px}
+.nbit .rdpi1{gap:3px 7px;margin-bottom:0}.nbit .rdpi1 .rdpc{font-size:13px;padding:2px 9px}
+.nbit .rdpi2{position:relative;margin-top:3px;padding-right:24px}
+.nbit .rdpi2::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;border:solid var(--mu);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.nbit.ab .rdpi2::after{top:9px;transform:rotate(225deg)}
+.nbit.nbit .rdpb5{margin-top:10px;gap:8px}
+.nbit.nbit .rdpb5 button{height:44px!important;min-height:44px!important;padding:0 10px!important;font-size:15px;border-radius:12px;flex:1 1 auto}
+.nbit.nbit .rdpb5 .pri{flex:2 1 auto!important}.nbit.nbit .rdpb5 .nbdel{flex:0 1 auto;margin-right:0!important}
+.nbit .nbfull{margin:0}
+.nbch h3{margin:12px 0 6px}
+.nbex.nbex>button{min-height:48px;font-size:16px}
+@media (max-width:374px){.nbmis.nbmis{gap:5px}.nbmis.nbmis button{font-size:13.5px!important;padding:0 5px!important}.nbit.nbit .rdpb5{gap:6px}.nbit.nbit .rdpb5 button{font-size:14px;padding:0 8px!important}}
 </style>
 <script id="visIjs">
 (function(){"use strict";
