@@ -3303,16 +3303,15 @@ async function quitar(id,b){var L=list(),it=L.filter(function(y){return y.id===i
   try{ids=await idsDe(it);
     if(ids)for(var i=0;i<L.length;i++){var y=L[i];if(y.id===id||y.f!==it.f||!y.reps.some(function(r){return r.ids||cl(r.s)===cl(it.s)}))continue;var h=await idsDe(y);if(h&&h.some(function(z){return ids.indexOf(z)>=0}))otra=true}}catch(e){ids=null}
   b.disabled=false;b.textContent=t0;askQuitar(it,ids,otra)}
-function askQuitar(it,ids,otra){if(G("rd_qt"))return;var o=el("div","rdz"),p=el("div","rdzp"),b=el("div","rdzb rdqt"),n=ids?ids.length:0,uno=n===1,ov0=document.body.style.overflow,close=function(){o.remove();document.body.style.overflow=ov0},puede=n>0&&!otra;
+function askQuitar(it,ids,otra){if(G("rd_qt"))return;var o=el("div","rdz"),p=el("div","rdzp"),b=el("div","rdzb rdqt"),n=ids?ids.length:0,ov0=document.body.style.overflow,close=function(){o.remove();document.body.style.overflow=ov0},
+    solo=function(){close();drop(it.id);draw()},caja=el("p","rdzm",[it.folio?"Folio "+it.folio:"",it.eq,it.reps.length===1?it.s:"",it.fecha].filter(Boolean).join(" · "));
   o.id="rd_qt";o.style.zIndex="9600";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Quitar de Por cerrar");
-  var prev=it.reps.some(function(r){return /PREVENTIVO/i.test(String((r.x||{}).proc||""))});
-  b.append(el("b","rdqh","Quitar de «Por cerrar»"),el("p","rdzm",[it.folio?"Folio "+it.folio:"",it.eq,it.reps.length===1?it.s:"",it.fecha].filter(Boolean).join(" · ")));
-  if(puede){b.append(el("p",null,uno?"¿También se borra el reporte del registro?":"¿También se borran los "+n+" reportes del registro?"),
-      btn("pri",uno?"No, el reporte sí vale":"No, los reportes sí valen",function(){close();drop(it.id);draw()}),el("p","rdcm","Solo quita la ficha. "+(uno?"El reporte sigue contando.":"Los reportes siguen contando.")),
-      btn("nbdel",uno?"Sí, borrar el reporte":"Sí, borrar los "+n+" reportes",function(){close();drop(it.id);NBrep.del(ids);draw()}),
-      el("p","rdcm","Úsalo si lo vas a rehacer, para que no salga repetido."+(prev?" Si cerró un preventivo, vuelve a quedar pendiente hasta que guardes el reporte nuevo.":"")))}
-  else b.append(el("p",null,otra?"El reporte no se borra: tiene otra ficha en «Por cerrar» y ahí sigue contando.":"El reporte sigue en el registro. "+(navigator.onLine?"No pude identificar con certeza cuál es":"Sin señal no puedo identificar cuál es")+"; si lo vas a rehacer, bórralo en «Mis reportes» para que no salga repetido."),
-      btn("pri","Quitar solo la ficha",function(){close();drop(it.id);draw()}));
+  if(otra)b.append(el("b","rdqh","Este reporte está dos veces en la lista"),caja,btn("pri","Quitar solo este",solo));
+  else b.append(el("b","rdqh","¿Por qué lo quitas?"),caja,btn("pri","Está bien, ya lo entregué",solo),
+    btn("nbdel","Salió mal, lo voy a rehacer",function(){if(n){close();drop(it.id);NBrep.del(ids);draw();return}
+      /* no se sabe con certeza cuál reporte es: se borra a mano */
+      b.textContent="";b.append(el("b","rdqh","Falta un paso"),caja,el("p",null,"Borra este reporte en «Mis reportes» para que no salga repetido."),btn("pri","Entendido",solo),btn(null,"Cancelar",close))}),
+    el("p","rdcm",n>1?"Se borran los "+n+" reportes de este equipo, para que no salgan repetidos.":n?"Se borra, para que no salga repetido.":""));
   b.append(btn(null,"Cancelar",close));p.append(b);o.append(p);document.body.append(o);document.body.style.overflow="hidden"}
 setInterval(function(){try{if(G("home")&&!G("home").classList.contains("hide"))draw()}catch(e){}},800);setTimeout(draw,600);
 
