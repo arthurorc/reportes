@@ -262,7 +262,7 @@ $("go").onclick=async()=>{$("go").disabled=true;msg("Generando…");
   const cen=(x0,x1,vc,t,sz=9)=>{t=U(t);if(!t)return;let s=sz;while(W(t,s)>x1-x0&&s>6)s-=.25;pg.drawText(t,{x:(x0+x1)/2-W(t,s)/2,y:H-(vc+.36*s),size:s,font,color:rgb(0,0,0)})};
   const d=$("fe").value.split("-"),r=cur,tipo=$("ti").value;
   cen(28.8,112.5,158.75,d[2]+"/"+M[+d[1]-1]+"/"+d[0],10);cen(112.9,317.1,158.75,$("rp").value.trim(),10);cen(317.6,583.2,158.75,$("nr").value.trim(),10);
-  cen(67,269,187.3,r[0]);cen(342,580,187.3,tipo);
+  {const t=U(r[0]).trim(),ws=t.split(/\s+/);if(W(t,6)<=202||ws.length<2)cen(67,269,187.3,r[0]);else{/* nombre que no cabe: dos renglones */let b=null;for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(" "),c=ws.slice(i).join(" "),m=Math.max(W(a,1),W(c,1));if(!b||m<b[0])b=[m,a,c]}let z=7;while(b[0]*z>202&&z>5)z-=.25;cen(67,269,187.3-z*.55,b[1],z);cen(67,269,187.3+z*.55,b[2],z)}}cen(342,580,187.3,tipo);
   const dir=U($("dr").value.trim()),ws=dir.split(/\s+/);let ls=[dir];
   if(W(dir,9)>198&&ws.length>1){let b=null;for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(" "),c=ws.slice(i).join(" "),m=Math.max(W(a,9),W(c,9));if(!b||m<b[0])b=[m,[a,c]]}ls=b[1]}
   ls.forEach((t,i)=>cen(71,269,210.9+(ls.length>1?(i-.5)*10.5:0),t));
