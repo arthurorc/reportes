@@ -5,7 +5,7 @@ Reglas: probar con Playwright → commit en la rama de cada sesión → mostrar 
 
 App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 
-## Estado (22 dic 2026)
+## Estado (23 dic 2026)
 
 ### Terminado y publicado
 - Rediseño completo: Inicio, menú, Nuevo reporte (busca por serie, equipo u hospital), Preventivos, Por cerrar, Mis reportes, Panel admin, Técnicos, Respaldo, íconos.
@@ -24,7 +24,9 @@ App: `index.html` único, publicada en https://arthurorc.github.io/reportes/
 - Android (22 dic): botón «Descargar PDF» en la revisión y en «Reporte generado» (`ANDR`, `dlNow`), porque el menú de compartir no ofrece Descargas ni USB. Cuenta como guardado igual que compartir. El PDF firmado de «Por cerrar» sigue solo con compartir.
 - Encuesta de satisfacción (23 dic, Biodist y Dicipa; IMSS Bienestar no la lleva en su formato): la contesta el cliente en pantalla aparte (`encOpen`), antes de generar el PDF. Se guarda en `a_enc`/`d_enc` (JSON: cal 1-5, q S/N/X, com). El especialista la ve y la puede borrar, no editar. Llena `ENC_*` y `CLI_COM` del .txt (valores EXCELENTE…, SI/NO/NA: sin confirmar con quien lo recibe). Si la app se cierra, vuelve a la encuesta (`rd_encw`).
 - PDF Biodist: «Regalo» corregido a «Regular» a petición del usuario; avisar a Calidad (PNO-SGC-048-A).
-- Último commit publicado: `5f4f3fd` (anterior, para regresar: `2d774bc`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
+- Revisión de diseño (23 dic, estilo conservador, solo apariencia y avisos): publicadas una por una Llenado, Preventivos, Nuevo reporte, Inicio, Por cerrar, Mis reportes, Mi perfil, Revisión/«Reporte generado», Encuesta y Panel (admin y supervisor, con dos columnas en computadora). Falta: primer ingreso (`openPrimer`), inicio de sesión y probar en iPhone real (cámara, firma con el dedo, compartir).
+- PDF Biodist (23 dic, aprobado por el usuario): el nombre del hospital que no cabe en su celda va en dos renglones; los que caben salen idénticos.
+- Último commit publicado: `02995eb` (anterior, para regresar: `822113f`). A `main` solo se sube `index.html`; este archivo se queda en las ramas.
 
 ### Roles (columna `rol` de `perfiles`)
 - `admin`: todo. `supervisor`: Panel del supervisor (tablero, ficha del equipo, reportes, preventivos, software y por cerrar de todo el equipo), sin Técnicos, autorizar equipos ni Deshacer. Vacío: técnico.
