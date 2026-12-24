@@ -1404,6 +1404,7 @@ body:not(.rdm) .rdpaste{display:none}
 .rdpc.u{background:#c62828;color:#fff}
 .rdpi2{font-size:16px;font-weight:700;margin-top:6px;overflow-wrap:anywhere}
 .rdpi3{font-size:14px;color:var(--mu);overflow-wrap:anywhere}
+.rdpi3.rdpt{color:var(--tx);font-weight:600}
 .rdpi4{font-size:14px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .rdpi5{font-size:13px;font-weight:700;color:#7a4300;margin-top:4px}
 .rdpb5{display:flex;gap:10px;margin-top:10px}
@@ -3089,12 +3090,13 @@ function openAdm(){if(!isSup())return;var old=document.querySelector(".nbo");if(
         saveBlob(xlsx([{n:"Reportes",rows:rows,w:[11,28,12,22,10,26,16,22,40,60,17]}]),"Reportes_todos_"+hoy()+".xlsx")}))}
     [sT,sY].forEach(function(e){e.onchange=function(){F.t=sT.value;F.y=sY.value;paint()}});q.oninput=function(){F.q=q.value;paint()};d1.onchange=d2.onchange=function(){F.d1=d1.value;F.d2=d2.value;paint()};paint()}
   function viewPc(){var L=ADM.pc.map(function(x){var it=x.item||{};return {t:it.t||Date.parse(x.creado)||Date.now(),tec:x.tecnico,it:it}}).sort(function(a,b){return a.t-b.t}),G2={},ord=[];
+    L.forEach(function(x){x.L=L.filter(function(y){return y.tec===x.tec}).map(function(y){return y.it})});
     var dias=function(t){var a=new Date(t),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((b-a)/864e5)};
     L.forEach(function(x){if(!G2[x.tec]){G2[x.tec]=[];ord.push(x.tec)}G2[x.tec].push(x)});
     var viejos=L.filter(function(x){return dias(x.t)>=3}).length;
     box.append(el("p","nbn",L.length?L.length+(L.length===1?" reporte":" reportes")+" sin cerrar de "+ord.length+(ord.length===1?" técnico":" técnicos")+(viejos?" · "+viejos+" con 3 días o más":"")+".":"Nadie tiene reportes sin cerrar."));
     ord.forEach(function(id){var h=el("h3",null,nm(id)+" · "+G2[id].length);box.append(h);G2[id].forEach(function(x){var it=x.it,d=dias(x.t),nf=(it.fotos||[]).length,n=it.n||1,falta=Math.max(0,n-nf),c=card();if(d>=3)c.style.borderLeft="4px solid #e0a100";
-      c.append(el("b",null,(it.folio?"Folio "+it.folio:"Sin número de reporte")+" · "+(it.eq||"Equipo")+(it.s?" · "+it.s:"")),el("div","nbn",it.h||""),
+      c.append(el("b",null,(it.folio?"Folio "+it.folio:"Sin número de reporte")+" · "+(it.eq||"Equipo")+(it.s?" · "+it.s:"")),el("div","nbn",[window.rdCierre?rdCierre.tipo(it,x.L):"",it.h].filter(Boolean).join(" · ")),
         el("div","nbn",(d<=0?"hoy":d===1?"hace 1 día":"hace "+d+" días")+" · "+(!nf?"Falta foto":falta?"Faltan "+falta+(falta===1?" hoja":" hojas"):"Falta enviar")));box.append(c)})})}
   function sucOf(x){var id=ADM.byEmail&&ADM.byEmail[str(x.email).toLowerCase()],n=id&&ADM.names[id];return str((n&&n.s)||x.zona).toUpperCase()}
   function pvN(x){var e=str(x.email).toLowerCase();return (PREV||[]).filter(function(y){return (y.tipo||"prev")==="prev"&&str(y.email).toLowerCase()===e&&prevEst(y)==="v"}).length}
@@ -3303,6 +3305,7 @@ function mark(id){CQ.d[id]=(+CQ.d[id]||0)+1;cqSave();setTimeout(cSync,300)}
 function markC(id,mot){delete CQ.d[id];CQ.c[id]=mot||"quitado";cqSave();setTimeout(cSync,300)}
 var cBusy=false,cAgain=false;
 function sola(it){return it.reps.length===1&&!it.key&&!it.fotos.length&&!(it.extras||[]).length}
+function comun(a,b){return !!a&&!!b&&a.some(function(i){return b.indexOf(i)>=0})}
 function misma(a,b){var q=(b.reps||[])[0];return a.f===b.f&&!b.key&&(b.reps||[]).length===1&&a.fn===b.fn&&q.fn===a.reps[0].fn&&!!cl(a.s)&&cl(a.s)===cl(b.s)}
 async function cSync(){var N=nbc();if(!N||!navigator.onLine)return;if(cBusy){cAgain=true;return}cBusy=true;var sb=N.sb,uid=N.uid(),r,L;
   try{
@@ -3318,10 +3321,16 @@ async function cSync(){var N=nbc();if(!N||!navigator.onLine)return;if(cBusy){cAg
     for(var id in CQ.c){r=await sb.from("por_cerrar").update({cerrado:new Date().toISOString(),motivo:CQ.c[id]}).eq("id",id);if(r.error)throw r.error;delete CQ.c[id];cqSave()}
     L=list();var ch=false;L.forEach(function(it){if(!it.uid){it.uid=uid;ch=true}if(it.uid===uid&&!it.up)CQ.d[it.id]=1});if(ch)store0(L);
     /* 23 dic: ficha que nunca se ha subido (otra copia de la app sin actualizar) y que ya está en la nube con el mismo PDF: se queda la de la nube.
+       Tiene que ser el mismo reporte (mismo id): dos reportes distintos pueden llevar el mismo nombre; si no se puede saber, se quedan las dos.
        Solo si la de aquí no tiene fotos ni extras: así no hay nada que perder y ningún otro aparato la conoce. v+1: cualquier cambio hecho a mano en otro aparato gana. */
     if(!document.querySelector(".rdcv,#rd_qt,body>input[type=file]:not([aria-hidden])")&&L.some(function(it){return it.uid===uid&&!it.up&&sola(it)})){r=await sb.from("por_cerrar").select("id,item").eq("tecnico",uid).is("cerrado",null);if(r.error)throw r.error;
+      var IDS={},A0=list().filter(function(it){return it.uid===uid&&!it.up&&sola(it)});
+      for(var i0=0;i0<A0.length;i0++)for(var i1=0;i1<(r.data||[]).length;i1++){var y0=r.data[i1];if(!y0.item||y0.id===A0[i0].id||!misma(A0[i0],y0.item))continue;
+        if(!(A0[i0].id in IDS))IDS[A0[i0].id]=await idsDe(A0[i0]);if(!(y0.id in IDS))IDS[y0.id]=await idsDe(Object.assign({},y0.item,{id:y0.id}))}
+      /* si la ficha de la nube también está aquí, manda la de aquí: puede traer cambios sin subir */
+      var suya=function(it,x){var t=L.filter(function(z){return z.id===x.id})[0];return (!t||misma(it,t))&&comun(it.reps[0].ids||IDS[it.id],(t&&t.reps[0].ids)||IDS[x.id])};
       L=list();var qt={};L.forEach(function(it){if(it.uid!==uid||it.up||!sola(it)||document.querySelector(".rdcv,#rd_qt,body>input[type=file]:not([aria-hidden])"))return;
-        var y=(r.data||[]).filter(function(x){return x.id!==it.id&&!CQ.c[x.id]&&x.item&&misma(it,x.item)})[0];if(!y)return;
+        var y=(r.data||[]).filter(function(x){return x.id!==it.id&&!CQ.c[x.id]&&x.item&&misma(it,x.item)&&suya(it,x)})[0];if(!y)return;
         var a=it.reps[0].ids||[],t=L.filter(function(z){return z.id===y.id})[0];if(!t){t=Object.assign({fotos:[],extras:[]},y.item,{uid:uid,up:1});L.push(t)}
         var q=t.reps[0],nv=q.ids?a.filter(function(i){return q.ids.indexOf(i)<0}):[];if(nv.length){q.ids=q.ids.concat(nv);t.v=(t.v||0)+1;CQ.d[t.id]=(+CQ.d[t.id]||0)+1}
         qt[it.id]=1;delete CQ.d[it.id]});
@@ -3388,28 +3397,35 @@ function add(f,fn){var RR=null;try{RR=(LS.get("nb_rid")||{})[f]}catch(e){}var I=
   /* re: se abrió desde «Mis reportes»; solo actualiza la ficha si sigue en la lista, no agrega otra */
   var re=!!(RR&&RR.re),rid=RR&&RR.id&&(!I.s||cl(RR.serie)===cl(I.s))?RR.id:null,ya=null,mio=null;if(re&&!rid)return;
   L.forEach(function(x){if(x.f!==f)return;x.reps.forEach(function(r){if(rid&&r.ids&&r.ids.indexOf(rid)>=0&&(!mio||r.fn===fn||mio.r.fn!==fn))mio={x:x,r:r}})});
-  L.forEach(function(x){x.reps.forEach(function(r){if(r.fn===fn&&!ya)ya={x:x,r:r}})});
+  /* 24 dic: el nombre del PDF puede ser igual en dos reportes distintos (mismo equipo, fecha y folio o sin folio): solo cuenta como el mismo
+     si no se puede saber (ficha anterior sin id). Una ficha de antes de que este reporte tuviera id es de otro. */
+  var otra=function(x,r){return !!rid&&(!!r.ids||(!re&&x.reps.length===1&&RR.t>x.t+1e4))},gem=L.some(function(x){return x.reps.some(function(r){return r.fn===fn})});
+  L.forEach(function(x){if(x.f===f)x.reps.forEach(function(r){if(r.fn===fn&&!ya&&!otra(x,r))ya={x:x,r:r}})});
   var sk=window.SIS&&I.h&&I.s?window.SIS[I.h+"|"+I.s.replace(/\s+/g,"")]:null,key=sk?f+"|"+I.h+"|"+sk+"|"+I.fecha:null,N={I:I,key:key,sk:sk,rep:{fn:fn,eq:I.eq,s:I.s,folio:I.folio,x:info(f,I)}};if(rid)N.rep.ids=[rid];
   if(mio){cambia(L,mio.x,mio.r,rid,N);return}
   /* fichas anteriores, sin id guardado: se busca cuál es de este reporte; con duda se quedan como están */
-  var V=rid&&window.NBrep?L.filter(function(x){return x.f===f&&x.reps.length===1&&!x.reps[0].ids&&!!cl(x.s)&&cl(x.s)===cl(I.s)&&(!x.uid||!nbc()||x.uid===nbc().uid())}):[];
-  if(ya){if(re)return;if(rid&&ya.r.ids&&ya.r.ids.indexOf(rid)<0){ya.r.ids.push(rid);ya.x.v=Date.now();store(L);mark(ya.x.id)}if(V.indexOf(ya.x)>=0)vieja([ya.x],rid,N,null);return}
-  var nid=null;if(!re){nid=pon(L,N);store(L);JTX="";JUST=Date.now();setTimeout(draw,50)}
+  var V=rid&&window.NBrep?L.filter(function(x){return x.f===f&&x.reps.length===1&&!x.reps[0].ids&&!otra(x,x.reps[0])&&!!cl(x.s)&&cl(x.s)===cl(I.s)&&(!x.uid||!nbc()||x.uid===nbc().uid())}):[];
+  if(ya){if(re)return;if(V.indexOf(ya.x)>=0)vieja([ya.x],rid,N,null,1);return}
+  var nid=null;if(!re){nid=pon(L,N);store(L);JTX=gem?JGEM:"";JUST=Date.now();setTimeout(draw,50)}
   if(V.length)vieja(V,rid,N,nid)}
+/* ficha del mismo sistema de módulos y fecha donde este módulo todavía no está (si ya está, es otro servicio y va aparte); de preferencia, del mismo tipo */
+function grupo(L,N,no){if(!N.key)return null;var c=L.filter(function(y){return y!==no&&y.key===N.key&&!y.reps.some(function(r){return cl(r.s)===cl(N.rep.s)})}),p=(N.rep.x||{}).proc;
+  return c.filter(function(y){return y.reps.some(function(r){return (r.x||{}).proc===p})})[0]||c[0]||null}
 /* agrega el reporte a su sistema de módulos o en una ficha nueva; regresa el id si creó ficha */
-function pon(L,N){var I=N.I,g=N.key?L.filter(function(x){return x.key===N.key})[0]:null;
+function pon(L,N){var I=N.I,g=grupo(L,N);
   if(g){g.reps.push(N.rep);g.n=g.reps.length;g.v=Date.now();mark(g.id);return null}
   var nid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   L.push({id:nid,v:Date.now(),t:Date.now(),f:I.f,fn:N.rep.fn,h:I.h,eq:N.sk||I.eq,s:I.s,folio:I.folio,fecha:I.fecha,key:N.key,reps:[N.rep],n:1,fotos:[]});mark(nid);return nid}
 function cabeza(x){var r=x.reps[0];x.fn=r.fn;x.s=r.s;x.folio=r.folio;if(!x.key)x.eq=r.eq;x.n=x.reps.length}
 function dats(x,r){return {fn:r.fn,h:x.h,s:r.s,folio:r.folio||"",fecha:x.fecha||""}}
 function cambia(L,x,r,rid,N){var I=N.I,ri=x.reps.indexOf(r),antes=dats(x,r),solo=x.reps.length===1,otro=r.fn!==N.rep.fn,fo=solo?x.fotos.slice():x.fotos.slice(ri,ri+1);
-  /* dos reportes con el mismo nombre en una ficha: solo se mueve el corregido */
-  if(r.ids.length>1&&otro){r.ids=r.ids.filter(function(z){return z!==rid});x.v=Date.now();mark(x.id);pon(L,N);store(L);aviso(antes,I);return}
+  /* dos reportes en una ficha (versión del 23 dic): el que se vuelve a generar sale a la suya. Con el mismo nombre, solo si faltan hojas por fotografiar */
+  if(r.ids.length>1&&(otro||fo.length<r.ids.length)){if(r.ids[0]===rid&&(r.x||{}).proc===(N.rep.x||{}).proc)r.x={};/* los datos eran de este, no del que se queda */
+    r.ids=r.ids.filter(function(z){return z!==rid});x.v=Date.now();mark(x.id);pon(L,N);store(L);if(otro)aviso(antes,I);else{JTX=JGEM;JUST=Date.now()}setTimeout(draw,50);return}
   /* mismo PDF: si ya hay foto no se cambia nada; si no, se ponen al día los datos del .txt */
   if(!otro){if(fo.length)return;r.x=N.rep.x;r.eq=N.rep.eq;x.v=Date.now();if(!x.key)x.eq=r.eq;store(L);mark(x.id);return}
   var nr=N.rep;nr.ids=r.ids;fo.forEach(function(p){if(p.va&&p.va.fn===nr.fn)delete p.va;else if(!p.va)p.va=antes});
-  var g=N.key&&N.key!==x.key?L.filter(function(y){return y.key===N.key&&y!==x})[0]:null,dest=x;
+  var g=N.key!==x.key?grupo(L,N,x):null,dest=x;
   if(N.key===(x.key||null)||(solo&&!g)){x.reps[ri]=nr;x.h=I.h;x.fecha=I.fecha;x.key=N.key;if(N.sk)x.eq=N.sk;cabeza(x)}
   else{/* un módulo de un sistema: se va con su foto a la ficha de la fecha nueva */
     if(!g){g={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:x.t,f:x.f,h:I.h,eq:N.sk||I.eq,fecha:I.fecha,key:N.key,reps:[],fotos:[]};L.push(g)}
@@ -3420,7 +3436,9 @@ function cambia(L,x,r,rid,N){var I=N.I,ri=x.reps.indexOf(r),antes=dats(x,r),solo
     if(!x.reps.length){g.extras=(g.extras||[]).concat(x.extras||[]);if(!g.extras.length)delete g.extras;L.splice(L.indexOf(x),1)}else cabeza(x)}
   if(L.indexOf(x)>=0){x.v=Date.now();mark(x.id)}else markC(x.id,"corregido");
   store(L);if(dest!==x)mark(dest.id);aviso(antes,I);if(fo.some(function(p){return p.va}))setTimeout(function(){fotoV(dest.id)},700);setTimeout(draw,50)}
-async function vieja(V,rid,N,nid){for(var i=0;i<V.length;i++){var z=null;try{z=await NBrep.find({f:V[i].f,s:V[i].reps[0].s||V[i].s,t:V[i].t})}catch(e){}if(z!==rid)continue;
+async function vieja(V,rid,N,nid,ig){for(var i=0;i<V.length;i++){var z=null;try{z=await NBrep.find({f:V[i].f,s:V[i].reps[0].s||V[i].s,t:V[i].t})}catch(e){}
+    if(ig&&z&&z!==rid){var L0=list();if(!L0.some(function(y){return y.reps.some(function(r){return r.ids&&r.ids.indexOf(rid)>=0})})){pon(L0,N);store(L0);draw()}return}/* mismo nombre, pero es de otro reporte */
+    if(z!==rid)continue;
     var L=list(),x=L.filter(function(y){return y.id===V[i].id})[0],n=nid&&L.filter(function(y){return y.id===nid})[0];if(!x||x.reps.length!==1||x.reps[0].ids)return;
     if(nid&&(!n||n.reps.length!==1||n.reps[0].fn!==N.rep.fn||n.fotos.length||(n.extras||[]).length))return;/* ya se le hizo algo a la nueva: se queda */
     if(n){L.splice(L.indexOf(n),1);store(L);markC(nid,"corregido")}
@@ -3438,7 +3456,7 @@ function fotoV(id){if(G("rd_fv"))return;var it=list().filter(function(y){return 
     btn("pri","Quitar la foto y tomar otra",function(){fin(function(t){var q=t.fotos.filter(function(x){return x.va});t.fotos=t.fotos.filter(function(x){return !x.va});return q})}),
     btn(null,"Dejar la foto que ya tengo",function(){fin(function(t){t.fotos.forEach(function(x){delete x.va})})}),el("p","rdcm","Para otra foto necesitas que firmen y sellen la hoja nueva."));
   p.append(b);o.append(p);document.body.append(o);document.body.style.overflow="hidden"}
-var JUST=0,JTX="";
+var JUST=0,JTX="",JGEM="Quedó en «Por cerrar» (Inicio), aparte del otro reporte de este equipo con la misma fecha. Cuando lo firmen y sellen, toma la foto de la hoja y compártela por correo.";
 (function wrap(){var o=window.rdOut;if(typeof o!=="function"||o.__rdF){if(typeof o!=="function")setTimeout(wrap,200);return}
   var w=function(f,fn,data){return o.apply(this,arguments).then(function(r){try{add(f,fn)}catch(e){}return r})};w.__rdF=1;window.rdOut=w})();
 
@@ -3450,9 +3468,14 @@ new MutationObserver(function(){var d=G("rd_done");if(!d||d.dataset.rdf||Date.no
 var NM={A:"Biodist",B:"Correctivo IMSS",D:"Dicipa"};
 function days(t){var a=new Date(t),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((b-a)/864e5)}
 function lbl(it,i){var r=it.reps[i];return "Hoja "+(i+1)+(it.reps.length>1&&r?" · "+String(r.eq||"").replace(/^COBAS PURE /,""):"")}
+/* tipo de servicio de la ficha; si otra tiene el mismo nombre y el mismo tipo, también la hora en que se hizo */
+var TIP={INSTALACION:"Instalación",DESINSTALACION:"Desinstalación",CAPACITACION:"Capacitación",CORTESIA:"Cortesía"};
+function tipo0(it){var o=[];(it.reps||[]).forEach(function(r){var v=String((r.x||{}).proc||"").trim();if(!v)return;v=v.split(/\s+/).map(function(w,i){var z=TIP[w]||w.toLowerCase();return i?z.toLowerCase():z.charAt(0).toUpperCase()+z.slice(1)}).join(" ");if(o.indexOf(v)<0)o.push(v)});return o.join(" y ")}
+function tipo(it,L){var t=tipo0(it),g=(L||list()).some(function(y){return y.id!==it.id&&y.fn===it.fn&&tipo0(y)===t});if(!g||!it.t)return t;
+  var d=new Date(it.t),h=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");return t?t+" · hecho a las "+h:"Hecho a las "+h}
 var sig0="";
 function draw(){var home=G("home");if(!home)return;var L=list(),pc=G("rd_pc");
-  var sg=JSON.stringify(L.map(function(x){return [x.id,x.n,x.fotos.length,(x.extras||[]).length,x.fn,x.fotos.filter(function(p){return p.va}).length]}))+days(0)+(pc?1:0);
+  var sg=JSON.stringify(L.map(function(x){return [x.id,x.n,x.fotos.length,(x.extras||[]).length,x.fn,x.fotos.filter(function(p){return p.va}).length,tipo(x,L)]}))+days(0)+(pc?1:0);
   if(!pc){pc=el("div","c rdhide");pc.id="rd_pc";var ref=G("rd_mh")||(G("rd_co")?G("rd_co").nextSibling:home.firstChild);home.insertBefore(pc,ref)}
   else if(pc.parentNode===home){var r2=G("rd_mh");if(r2&&pc.nextSibling!==r2)home.insertBefore(pc,r2)}
   if(sg===sig0&&pc.dataset.ok)return;sig0=sg;pc.dataset.ok="1";pc.textContent="";
@@ -3461,7 +3484,7 @@ function draw(){var home=G("home");if(!home)return;var L=list(),pc=G("rd_pc");
     a.append(el("b",null,it.folio?"Folio "+it.folio:"Sin número de reporte"));
     a.append(el("span","rdpc "+(falta?(d>=3?"a":""):"ok"),!nf?"Falta foto":falta?"Faltan "+falta+(falta===1?" hoja":" hojas"):"Falta enviar"));
     a.append(el("span",null,(NM[it.f]||"Reporte")+" · "+(d<=0?"hoy":d===1?"hace 1 día":"hace "+d+" días")));
-    k.append(a,el("div","rdpi2",(it.eq||"Equipo")+(it.reps.length>1?" · "+it.reps.length+" reportes":(it.s?" · "+it.s:""))),el("div","rdpi3",it.h||""));
+    k.append(a,el("div","rdpi2",(it.eq||"Equipo")+(it.reps.length>1?" · "+it.reps.length+" reportes":(it.s?" · "+it.s:""))));var tp=tipo(it,L);if(tp)k.append(el("div","rdpi3 rdpt",tp));k.append(el("div","rdpi3",it.h||""));
     if(it.reps.length>1)k.append(el("div","rdcm",it.reps.map(function(r){return String(r.eq||"").replace(/^COBAS PURE /,"")+" "+r.s}).join(" · ")));
     k.append(el("div","rdcm",it.fn));
     if(nf){var fs=el("div","rdcf");it.fotos.forEach(function(ph,i){var s=el("span");s.style.backgroundImage="url("+ph.th+")";s.append(el("b",null,String(i+1)));var x=btn(null,"×");x.setAttribute("aria-label","Quitar hoja "+(i+1));
@@ -3490,7 +3513,7 @@ async function quitar(id,b){var L=list(),it=L.filter(function(y){return y.id===i
     if(ids)for(var i=0;i<L.length;i++){var y=L[i];if(y.id===id||y.f!==it.f||!y.reps.some(function(r){return r.ids||cl(r.s)===cl(it.s)}))continue;var h=await idsDe(y);if(h&&h.some(function(z){return ids.indexOf(z)>=0}))otra=true}}catch(e){ids=null}
   b.disabled=false;b.textContent=t0;askQuitar(it,ids,otra)}
 function askQuitar(it,ids,otra){if(G("rd_qt"))return;var o=el("div","rdz"),p=el("div","rdzp"),b=el("div","rdzb rdqt"),n=ids?ids.length:0,ov0=document.body.style.overflow,close=function(){o.remove();document.body.style.overflow=ov0},
-    solo=function(){close();drop(it.id);draw()},caja=el("p","rdzm",[it.folio?"Folio "+it.folio:"",it.eq,it.reps.length===1?it.s:"",it.fecha].filter(Boolean).join(" · "));
+    solo=function(){close();drop(it.id);draw()},caja=el("p","rdzm",[it.folio?"Folio "+it.folio:"",tipo(it),it.eq,it.reps.length===1?it.s:"",it.fecha].filter(Boolean).join(" · "));
   o.id="rd_qt";o.style.zIndex="9600";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Quitar de Por cerrar");
   if(otra)b.append(el("b","rdqh","Este reporte está dos veces en la lista"),caja,btn("pri","Quitar solo este",solo));
   else b.append(el("b","rdqh","¿Por qué lo quitas?"),caja,btn("pri","Está bien, ya lo entregué",solo),
@@ -3522,7 +3545,7 @@ function alertOv(t){var o=el("div","rdz"),p=el("div","rdzp"),b=el("div","rdzb");
 function edit(id,im,url){var it=list().filter(function(y){return y.id===id})[0];if(!it){URL.revokeObjectURL(url);return}
   var MX=2200,sc=Math.min(1,MX/Math.max(im.naturalWidth,im.naturalHeight)),SW=Math.round(im.naturalWidth*sc),SH=Math.round(im.naturalHeight*sc),src=document.createElement("canvas");src.width=SW;src.height=SH;src.getContext("2d").drawImage(im,0,0,SW,SH);URL.revokeObjectURL(url);
   var o=el("div","rdcv"),h=el("div","rdcvh"),w=el("div","rdcvw"),cv=el("canvas"),ft=el("div","rdcvf"),bb=el("div","rdcvb"),bb2=el("div","rdcvb"),scan=true;o.setAttribute("role","dialog");o.setAttribute("aria-label","Ajustar la hoja");
-  var t=el("div");t.append(document.createTextNode(lbl(it,it.fotos.length)+(it.n>1?" de "+it.n:"")),el("small",null,"Arrastra los 4 puntos a las esquinas de la hoja"));h.append(t);w.append(cv);
+  var t=el("div");t.append(document.createTextNode([lbl(it,it.fotos.length)+(it.n>1?" de "+it.n:""),tipo(it)].filter(Boolean).join(" · ")),el("small",null,"Arrastra los 4 puntos a las esquinas de la hoja"));h.append(t);w.append(cv);
   var P=[[.06,.06],[.94,.06],[.94,.94],[.06,.94]].map(function(q){return [q[0]*SW,q[1]*SH]}),k=1,ox=0,oy=0,drag=-1,dpr=Math.min(2,window.devicePixelRatio||1);
   function lay(){var W=w.clientWidth,H=w.clientHeight;k=Math.min((W-24)/SW,(H-24)/SH);ox=(W-SW*k)/2;oy=(H-SH*k)/2;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";paint()}
   function paint(){var c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cv.width,cv.height);c.drawImage(src,ox,oy,SW*k,SH*k);
@@ -3647,10 +3670,10 @@ async function send(id,b){var it=list().filter(function(y){return y.id===id})[0]
     if(e&&e.name==="NotAllowedError"&&d){b.textContent="Toca otra vez: Guardar o compartir";return}
     alertOv("No se pudo: "+((e&&e.message)||e))}}
 function doneOv(it){var o=el("div","rdz"),p=el("div","rdzp"),b=el("div","rdzb"),close=function(){o.remove();document.body.style.overflow=""};o.setAttribute("role","dialog");
-  var hd=el("div","rdzh"),tt=el("div");tt.append(el("b",null,"Evidencia lista"),el("small",null,it.fn));hd.append(el("div","rdzi","✓"),tt);
+  var hd=el("div","rdzh"),tt=el("div");tt.append(el("b",null,"Evidencia lista"),el("small",null,[tipo(it),it.fn].filter(Boolean).join(" · ")));hd.append(el("div","rdzi","✓"),tt);
   b.append(hd,btn("pri","Quitar de «Por cerrar»",function(){drop(it.id,"enviado");delete PDFC[it.id];close();draw()}),btn(null,"Dejarlo en la lista",close));p.append(b);o.append(p);document.body.append(o);document.body.style.overflow="hidden"}
 setInterval(function(){try{list().forEach(function(it){if(it.fotos.length>=it.n&&it.fotos.length&&!ready(it)){var c=PDFC[it.id];if(!c||c.k!==pkey(it))prep(it).then(function(d){var c2=PDFC[it.id];if(c2&&c2.k===pkey(it))c2.d=d},function(){})}})}catch(e){}},1500);
-window.rdCierre={list:list,add:add,draw:draw,warp:warp,build:build,ab:ab,txts:txts,tdat:tdat,azul:azul,azulE:azulE,tintaE:tintaE,barra:function(cv){return barra(lumA(cv))},ready:function(id){var it=list().filter(function(y){return y.id===id})[0];return !!(it&&ready(it))}};
+window.rdCierre={tipo:tipo,list:list,add:add,draw:draw,warp:warp,build:build,ab:ab,txts:txts,tdat:tdat,azul:azul,azulE:azulE,tintaE:tintaE,barra:function(cv){return barra(lumA(cv))},ready:function(id){var it=list().filter(function(y){return y.id===id})[0];return !!(it&&ready(it))}};
 })();
 </script>
 <style id="visG">
