@@ -4124,6 +4124,18 @@ body.rdm[data-v=home] .w,body.rdm[data-v=C] .w{padding-bottom:calc(28px + env(sa
 #c_r .rs .g button{min-height:48px;font-size:15px;padding:6px 4px;border-color:var(--lf);border-radius:12px}#c_r .rs .g button:only-child{grid-column:1/-1}
 .rfm:not(.rfw){color:var(--mu)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #nr_tg button.on{background:#2f6fc4;border-color:#2f6fc4;color:#fff}:root:not([data-theme="light"]) #c_r .rm{color:#ffd58a}}
+/* 27 dic · franja oscura en las secciones de los tres reportes (la placa del equipo queda igual) */
+:is(#A,#B,#D){--s1:#1e3a6e;--s2:#fff;--s3:#a9b7cc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#A,#B,#D){--s1:#2a4f8f;--s3:#3d506b}}
+:is(#A,#B,#D)>.c.c:not(:has(>.i:not(.hide))){border:1.5px solid var(--s3);overflow:clip;margin-bottom:16px}
+:is(#A,#B,#D)>.c.c:not(:has(>.i:not(.hide)))>h2{margin:-10px -14px 0;padding:6px 14px;min-height:50px;background:var(--s1);color:var(--s2)}
+:is(#A,#B,#D)>.c.c:not(:has(>.i:not(.hide))).rzo>h2{margin-bottom:12px}
+:is(#A,#B,#D)>.c.c:not(:has(>.i:not(.hide)))>h2 :is(.rza,.rzt){color:var(--s2)}
+:is(#A,#B,#D)>.c.c:not(:has(>.i:not(.hide)))>h2 .rzb.op{background:#fff;border-color:#fff;color:#1e3a6e}
+:is(#A,#B,#D)>.c.c:not(:has(>.i:not(.hide)))>h2 .gi{background:#fff;color:#1e3a6e}
+:is(#A,#B,#D)>.c.c:not(:has(>.i:not(.hide))).rz>.rzsum{margin:8px 0 0;padding-left:40px;font-size:14px;color:var(--tx)}
+:is(#A,#B,#D) .encc.encc{border:1.5px solid var(--s3);overflow:clip}
+:is(#A,#B,#D) .encc.encc>h3{margin:-14px -16px 12px;padding:13px 16px;background:var(--s1);color:var(--s2)}
 </style>
 <script id="visIjs">
 (function(){"use strict";
