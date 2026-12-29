@@ -35,7 +35,7 @@ function resolver(p, i, C) {
   if (p.equipo) { const e = norm(p.equipo), m = L.filter(x => norm(x[2]) === e); if (m.length) L = m; else if (L.length) E.push(`La serie ${p.serie} está en la base como ${L[0][2]}, no como ${p.equipo}`); }
   if (L.length > 1) E.push("La serie está en varios lugares, indica hospital y equipo: " + L.map(x => x[0] + " · " + x[2]).join(" | "));
   else if (L.length === 1) r.eq = L[0];
-  else if (p.equipo && p.hospital && !D.e.some(x => mismaSerie(x[3], p.serie))) { r.eq = [p.hospital.toUpperCase(), (p.area || "").toUpperCase(), p.equipo.toUpperCase(), p.serie.toUpperCase()]; r.manual = true; A.push("La serie no está en la base de este formato: se captura a mano"); }
+  else if (p.equipo && p.hospital && !D.e.some(x => mismaSerie(x[3], p.serie))) { r.eq = [Object.keys(D.h || {}).find(h => sinAcento(h) === sinAcento(p.hospital)) || p.hospital.toUpperCase(), (p.area || "").toUpperCase(), p.equipo.toUpperCase(), p.serie.toUpperCase()]; r.manual = true; A.push("La serie no está en la base de este formato: se captura a mano"); }
   else {
     const cerca = D.e.filter(x => norm(x[3]).includes(norm(p.serie)) || (norm(x[3]).length > 4 && norm(p.serie).includes(norm(x[3])))).slice(0, 5);
     E.push("No encontré esa serie" + (p.hospital ? " en ese hospital" : "") + (cerca.length ? "; parecidas: " + cerca.map(x => `${x[3]} (${x[2]}, ${x[0]})`).join(" | ") : ""));
@@ -71,7 +71,7 @@ function resolver(p, i, C) {
     if (f === "A") pon("rp", p.reportadoPor); else pon("jl", p.reportadoPor);
     if (p.horas) {
       const K = f === "A" ? ["h1", "h2", "h3", "h4"] : ["hv", "h1", "h2", "h3"];
-      if (!Array.isArray(p.horas) || p.horas.length !== 4 || p.horas.some(h => h && !/^([01]\d|2[0-3]):[0-5]\d$/.test(h))) E.push("Las horas van como [traslado, inicio, final, regreso] en HH:MM");
+      if (!Array.isArray(p.horas) || p.horas.length !== 4 || p.horas.some(h => h && !/^([01]\d|2[0-3]):[0-5]0$/.test(h))) E.push("Las horas van como [traslado, inicio, final, regreso] en HH:MM, de 10 en 10 minutos (así las acepta la app)");
       else K.forEach((k, j) => pon(k, p.horas[j] || ""));
     }
   }

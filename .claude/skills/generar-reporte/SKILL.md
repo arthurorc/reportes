@@ -73,3 +73,10 @@ Estado al 22 dic 2026:
 - Procedimiento: `SE REALIZA ACTUALIZACIÓN DE SOFTWARE`, `SE INICIALIZA EL ANALIZADOR`, `SE REALIZAN PRUEBAS`, `EL EQUIPO QUEDA FUNCIONANDO CORRECTAMENTE`.
 - Es un reporte aparte del preventivo, con su propio folio. En la tarjeta del EXIAS preguntar si se hizo preventivo, actualización o ambos.
 - Un pendiente de software sin serie en `claves` no se puede ligar por serie: avisar a Arturo.
+
+## Instalación de COBAS PURE (3 reportes, según el ejemplo de Arturo)
+- Uno por módulo, `tipo` INSTALACION, sin motivo ni refacciones: analizador (C303 o E402), SSU y `COBAS PURE (COBAS LINK)`. Cada uno con su serie, fecha y horas (de 10 en 10 minutos).
+- Analizador: `SE REALIZA INSTALACION DE ACUERDO CON MANUAL DE SERVICIO`, `SE REALIZA CONFIGURACIONES INICIALES Y TAREAS DE MANTENIMIENTO`, `SE REALIZAN AJUSTES MECANICOS`, `SE REGISTRAN REACTIVOS`, `SE REALIZA INSTRUMENT CHECK`, `EL EQUIPO QUEDA FUNCIONANDO CORRECTAMENTE`.
+- SSU: las tres primeras, `SE REALIZAN PRUEBAS`, `EL EQUIPO QUEDA FUNCIONANDO CORRECTAMENTE`.
+- COBAS LINK: `SE REALIZA CONEXIONES ELECTRICAS`, `SE REALIZA RECOVERY`, `SE REALIZA ACTUALIZACION DE PARCHES`, `SE REALIZA CONFIGURACION EN LINEA`, `SE REALIZA DESCARGA DE LIBRERIAS`.
+- Preguntar: qué analizador, las 3 series, fecha y horas de cada uno, quién reporta y folios (en el ejemplo iban vacíos). Series nuevas: se capturan con `equipo`, `area` y `hospital`.
