@@ -76,6 +76,9 @@ class App {
         if (d.v[p + "ti"] !== undefined) document.getElementById(p + "ti").dispatchEvent(new Event("change", { bubbles: true }));
       }, d);
       await pg.waitForTimeout(400);
+      // lo que se pidió vacío a propósito y la app rellenó con el contacto del hospital
+      await pg.evaluate(v => ["a_rp", "a_cn", "d_jl", "d_cn", "b_rp", "b_jn"].forEach(k => { const e = v[k] === "" && document.getElementById(k); if (e && e.value) { e.value = ""; e.dispatchEvent(new Event("input", { bubbles: true })); } }), d.v);
+      await pg.waitForTimeout(100);
       // los campos que otro script de la app pudo rellenar solo (motivo, procedimiento sugerido)
       const mal = await pg.evaluate(v => Object.keys(v).filter(k => { const e = document.getElementById(k); return !e || (e.value !== v[k] && e.value.trim() !== v[k].trim()); }).map(k => k + " = " + (document.getElementById(k) || {}).value), d.v);
       if (mal.length) throw new Error("El formulario no aceptó: " + mal.join("; "));
